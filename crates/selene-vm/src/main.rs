@@ -796,6 +796,9 @@ fn cmd_image(g: ImageGroup) -> Result<()> {
 }
 
 fn cmd_gpt(g: GptGroup) -> Result<()> {
+    // The GPT is immutable factory geometry, so it is written into
+    // disk.base.img rather than the copy-on-write overlay. Flashed partition
+    // payloads and user writes still land in disk.overlay.img.
     let p = load_profile(&g.profile)?;
     let name = g.device.clone().ok_or_else(|| anyhow::anyhow!("--device is required"))?;
     let dir = device_dir(&name, &g.dir);

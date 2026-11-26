@@ -101,6 +101,36 @@ pub struct VbmetaHeader {
     pub release_string: String,
 }
 
+/// AOSP libavb requires the authentication and auxiliary data blocks to be
+/// 64-byte aligned. Header offsets are relative to their respective blocks,
+/// not absolute file offsets.
+/// Source: LineageOS/android_external_avb `libavb/avb_vbmeta_image.h`,
+/// ref `lineage-21.0` (mirror of AOSP `platform_external_avb`).
+pub const AVB_BLOCK_ALIGNMENT: u64 = 64;
+
+fn align_up_64(v: u64) -> u64 {
+    v.saturating_add(AVB_BLOCK_ALIGNMENT - 1) & !(AVB_BLOCK_ALIGNMENT - 1)
+}
+fn auth_block_start() -> u64 { AVB_VBMETA_HEADER_SIZE as u64 }
+fn aux_block_start(h: &VbmetaHeader) -> u64 {
+    auth_block_start().saturating_add(h.auth_block_size)
+}
+fn abs_hash_offset(h: &VbmetaHeader) -> u64 {
+    auth_block_start().saturating_add(h.hash_offset)
+}
+fn abs_signature_offset(h: &VbmetaHeader) -> u64 {
+    auth_block_start().saturating_add(h.signature_offset)
+}
+fn abs_public_key_offset(h: &VbmetaHeader) -> u64 {
+    aux_block_start(h).saturating_add(h.public_key_offset)
+}
+fn abs_public_key_metadata_offset(h: &VbmetaHeader) -> u64 {
+    aux_block_start(h).saturating_add(h.public_key_metadata_offset)
+}
+fn abs_descriptors_offset(h: &VbmetaHeader) -> u64 {
+    aux_block_start(h).saturating_add(h.descriptors_offset)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AvbDescriptor {
     Property { key: String, value: Vec<u8> },
@@ -181,8 +211,10 @@ pub fn parse_footer(data: &[u8]) -> Option<AvbFooter> {
 fn parse_descriptors(data: &[u8], off: u64, size: u64) -> Result<Vec<AvbDescriptor>> {
     let mut out = Vec::new();
     let mut pos = off as usize;
-    let end = (off + size) as usize;
-    if end > data.len() { bail!("descriptor area extends past the vbmeta image"); }
+    let end = off.saturating_add(size) as usize;
+    if off > data.len() as u64 || end > data.len() {
+        bail!("descriptor area extends past the vbmeta image");
+    }
     while pos + 16 <= end {
         let tag = be64(data, pos)?;
         let len = be64(data, pos + 8)? as usize;
@@ -298,7 +330,8 @@ pub fn parse_vbmeta(data: &[u8]) -> Result<VbmetaImage> {
     if header.required_libavb_version_major == 0 {
         warnings.push("required_libavb_version_major is 0; TODO(verify) against a real vbmeta.img".into());
     }
-    let descriptors = parse_descriptors(data, header.descriptors_offset, header.descriptors_size)?;
+    // AOSP offsets are block-relative; convert before slicing the file.
+    let descriptors = parse_descriptors(data, abs_descriptors_offset(&header), header.descriptors_size)?;
     let footer = parse_footer(data);
     Ok(VbmetaImage { data: data.to_vec(), header, descriptors, footer, warnings })
 }
@@ -332,11 +365,11 @@ pub fn inspect_text(img: &VbmetaImage) -> String {
     let _ = writeln!(s, "algorithm_type: {} ({})", h.algorithm_type, algorithm_name(h.algorithm_type));
     let _ = writeln!(s, "auth_block_size: 0x{:x}", h.auth_block_size);
     let _ = writeln!(s, "aux_block_size: 0x{:x}", h.aux_block_size);
-    let _ = writeln!(s, "hash: offset=0x{:x} size=0x{:x}", h.hash_offset, h.hash_size);
-    let _ = writeln!(s, "signature: offset=0x{:x} size=0x{:x}", h.signature_offset, h.signature_size);
-    let _ = writeln!(s, "public_key: offset=0x{:x} size=0x{:x}", h.public_key_offset, h.public_key_size);
-    let _ = writeln!(s, "public_key_metadata: offset=0x{:x} size=0x{:x}", h.public_key_metadata_offset, h.public_key_metadata_size);
-    let _ = writeln!(s, "descriptors: offset=0x{:x} size=0x{:x}", h.descriptors_offset, h.descriptors_size);
+    let _ = writeln!(s, "hash: offset=0x{:x} (abs 0x{:x}) size=0x{:x}", h.hash_offset, abs_hash_offset(h), h.hash_size);
+    let _ = writeln!(s, "signature: offset=0x{:x} (abs 0x{:x}) size=0x{:x}", h.signature_offset, abs_signature_offset(h), h.signature_size);
+    let _ = writeln!(s, "public_key: offset=0x{:x} (abs 0x{:x}) size=0x{:x}", h.public_key_offset, abs_public_key_offset(h), h.public_key_size);
+    let _ = writeln!(s, "public_key_metadata: offset=0x{:x} (abs 0x{:x}) size=0x{:x}", h.public_key_metadata_offset, abs_public_key_metadata_offset(h), h.public_key_metadata_size);
+    let _ = writeln!(s, "descriptors: offset=0x{:x} (abs 0x{:x}) size=0x{:x}", h.descriptors_offset, abs_descriptors_offset(h), h.descriptors_size);
     let _ = writeln!(s, "rollback_index: {} (location {})", h.rollback_index, h.rollback_index_location);
     let _ = writeln!(s, "flags: 0x{:x} ({})", h.flags, flags_text(h.flags));
     let _ = writeln!(s, "release_string: {:?}", h.release_string);
@@ -401,11 +434,13 @@ fn digest_of(alg: &str, parts: &[&[u8]]) -> Option<Vec<u8>> {
 fn computed_vbmeta_hash(img: &VbmetaImage) -> Option<Vec<u8>> {
     let h = &img.header;
     let mut scratch = img.data.clone();
-    let hs = h.hash_offset as usize;
+    let hs = abs_hash_offset(h) as usize;
     let he = hs.saturating_add(h.hash_size as usize);
-    let ss = h.signature_offset as usize;
+    let ss = abs_signature_offset(h) as usize;
     let se = ss.saturating_add(h.signature_size as usize);
-    if he > scratch.len() || se > scratch.len() { return None; }
+    if hs > scratch.len() || he > scratch.len() || ss > scratch.len() || se > scratch.len() {
+        return None;
+    }
     for b in &mut scratch[hs..he] { *b = 0; }
     for b in &mut scratch[ss..se] { *b = 0; }
     let alg = if algorithm_name(h.algorithm_type).contains("SHA512") { "sha512" } else { "sha256" };
@@ -434,11 +469,13 @@ fn verify_signature(img: &VbmetaImage, key_blob: &[u8]) -> Result<()> {
     }
     let (n, e) = parse_avb_public_key(key_blob)?;
     let klen = (n.bits() as usize + 7) / 8;
-    let hs = h.hash_offset as usize;
+    let hs = abs_hash_offset(h) as usize;
     let he = hs.saturating_add(h.hash_size as usize);
-    let ss = h.signature_offset as usize;
+    let ss = abs_signature_offset(h) as usize;
     let se = ss.saturating_add(h.signature_size as usize);
-    if he > img.data.len() || se > img.data.len() { bail!("hash/signature offsets are outside the image"); }
+    if hs > img.data.len() || he > img.data.len() || ss > img.data.len() || se > img.data.len() {
+        bail!("hash/signature offsets are outside the image");
+    }
     let stored_hash = &img.data[hs..he];
     let sig = BigUint::from_bytes_be(&img.data[ss..se]);
     let em_int = sig.modpow(&e, &n);
@@ -468,20 +505,32 @@ pub fn verify(img: &VbmetaImage, opts: &VerifyOptions) -> Vec<Issue> {
         out.push(Issue::pass(format!("vbmeta image fits in partition 0x{:x}", opts.vbmeta_partition_size_bytes)));
     }
 
-    // Header arithmetic (AOSP libavb layout).
-    let auth_ok = h.auth_block_size == h.hash_size + h.signature_size;
+    // Header arithmetic (AOSP libavb layout). Offsets are block-relative and
+    // both data blocks must be 64-byte aligned.
+    let auth_needed = h.hash_size.saturating_add(h.signature_size);
+    let auth_inside = h.hash_offset.saturating_add(h.hash_size) <= h.auth_block_size
+        && h.signature_offset.saturating_add(h.signature_size) <= h.auth_block_size;
+    let auth_ok = h.auth_block_size % AVB_BLOCK_ALIGNMENT == 0
+        && h.auth_block_size >= auth_needed && auth_inside;
     if auth_ok {
-        out.push(Issue::pass("auth_block_size == hash_size + signature_size"));
+        out.push(Issue::pass("authentication block is 64-byte aligned and bounds the hash/signature"));
     } else {
-        out.push(Issue::fail("auth_block_size != hash_size + signature_size"));
+        out.push(Issue::fail("authentication block is not AOSP-conformant (alignment or bounds)"));
     }
-    let aux_needed = h.descriptors_size + h.public_key_size + h.public_key_metadata_size;
-    if h.aux_block_size >= aux_needed {
-        out.push(Issue::pass("aux_block_size covers descriptors and key material"));
+    let aux_needed = h.descriptors_size
+        .saturating_add(h.public_key_size)
+        .saturating_add(h.public_key_metadata_size);
+    let aux_inside = h.descriptors_offset.saturating_add(h.descriptors_size) <= h.aux_block_size
+        && h.public_key_offset.saturating_add(h.public_key_size) <= h.aux_block_size
+        && h.public_key_metadata_offset.saturating_add(h.public_key_metadata_size) <= h.aux_block_size;
+    let aux_ok = h.aux_block_size % AVB_BLOCK_ALIGNMENT == 0
+        && h.aux_block_size >= aux_needed && aux_inside;
+    if aux_ok {
+        out.push(Issue::pass("auxiliary block is 64-byte aligned and bounds descriptors/key material"));
     } else {
-        out.push(Issue::fail("aux_block_size is too small for descriptors and key material"));
+        out.push(Issue::fail("auxiliary block is not AOSP-conformant (alignment or bounds)"));
     }
-    if h.descriptors_offset.saturating_add(h.descriptors_size) <= img.data.len() as u64 {
+    if abs_descriptors_offset(h).saturating_add(h.descriptors_size) <= img.data.len() as u64 {
         out.push(Issue::pass(format!("{} descriptors parsed", img.descriptors.len())));
     } else {
         out.push(Issue::fail("descriptor area extends past the image"));
@@ -510,9 +559,9 @@ pub fn verify(img: &VbmetaImage, opts: &VerifyOptions) -> Vec<Issue> {
     match computed_vbmeta_hash(img) {
         None => out.push(Issue::fail("cannot recompute the vbmeta hash (offsets are out of range)")),
         Some(computed) => {
-            let hs = h.hash_offset as usize;
+            let hs = abs_hash_offset(h) as usize;
             let he = hs.saturating_add(h.hash_size as usize);
-            if he > img.data.len() {
+            if hs > img.data.len() || he > img.data.len() {
                 out.push(Issue::fail("stored hash region is outside the image"));
             } else if img.data[hs..he] != computed[..] {
                 out.push(Issue::fail(format!("[{}] vbmeta hash MISMATCH: the image was modified after signing", state)));
@@ -530,7 +579,7 @@ pub fn verify(img: &VbmetaImage, opts: &VerifyOptions) -> Vec<Issue> {
         let key_blob: Option<Vec<u8>> = match &opts.key_path {
             Some(p) => fs::read(p).ok(),
             None if h.public_key_size > 0 => {
-                let s = h.public_key_offset as usize;
+                let s = abs_public_key_offset(h) as usize;
                 let e = s.saturating_add(h.public_key_size as usize);
                 if e <= img.data.len() { Some(img.data[s..e].to_vec()) } else { None }
             }
@@ -582,8 +631,9 @@ mod tests {
     use super::*;
     use byteorder::WriteBytesExt;
 
-    /// Build a minimal, self-consistent vbmeta image with one hash descriptor
-    /// and algorithm_type NONE (no signature).
+    /// Build a minimal, AOSP-spec-conformant vbmeta image with one hash
+    /// descriptor and algorithm_type NONE (no signature). Offsets are
+    /// block-relative and both data blocks are 64-byte aligned.
     fn build_vbmeta(image: &[u8], tamper_hash: bool) -> Vec<u8> {
         let salt = vec![0x11u8; 32];
         let alg = b"sha256\0";
@@ -610,53 +660,49 @@ mod tests {
         while payload.len() % 8 != 0 { payload.push(0); }
 
         let hash_size = 32u64;
-        let signature_size = 0u64;
-        let auth_block_size = hash_size + signature_size;
-        let descriptors_offset = AVB_VBMETA_HEADER_SIZE as u64 + auth_block_size;
-        let aux_block_size = payload.len() as u64;
+        let auth_block_size = 64u64;
+        let aux_block_size = align_up_64(payload.len() as u64);
+        let aux_pad = aux_block_size - payload.len() as u64;
         let mut header = vec![0u8; AVB_VBMETA_HEADER_SIZE];
         header[0..4].copy_from_slice(AVB_MAGIC);
-        let mut c = Cursor::new(&mut header[4..]);
-        c.write_u32::<BigEndian>(1).unwrap(); // required major
-        c.write_u32::<BigEndian>(0).unwrap(); // required minor
-        c.write_u64::<BigEndian>(auth_block_size).unwrap();
-        c.write_u64::<BigEndian>(aux_block_size).unwrap();
-        c.write_u32::<BigEndian>(AVB_ALGORITHM_TYPE_NONE).unwrap();
-        c.write_u64::<BigEndian>(AVB_VBMETA_HEADER_SIZE as u64).unwrap(); // hash_offset
-        c.write_u64::<BigEndian>(hash_size).unwrap();
-        c.write_u64::<BigEndian>((AVB_VBMETA_HEADER_SIZE as u64) + hash_size).unwrap(); // signature_offset
-        c.write_u64::<BigEndian>(signature_size).unwrap();
-        c.write_u64::<BigEndian>(descriptors_offset).unwrap(); // public_key_offset (unused, NONE)
-        c.write_u64::<BigEndian>(0).unwrap();
-        c.write_u64::<BigEndian>(descriptors_offset).unwrap();
-        c.write_u64::<BigEndian>(0).unwrap();
-        c.write_u64::<BigEndian>(descriptors_offset).unwrap();
-        c.write_u64::<BigEndian>(payload.len() as u64).unwrap();
-        c.write_u64::<BigEndian>(1).unwrap(); // rollback index
-        c.write_u32::<BigEndian>(0).unwrap(); // flags
-        c.write_u32::<BigEndian>(0).unwrap(); // rollback location
+        {
+            let mut c = Cursor::new(&mut header[4..]);
+            c.write_u32::<BigEndian>(1).unwrap(); // required major
+            c.write_u32::<BigEndian>(0).unwrap(); // required minor
+            c.write_u64::<BigEndian>(auth_block_size).unwrap();
+            c.write_u64::<BigEndian>(aux_block_size).unwrap();
+            c.write_u32::<BigEndian>(AVB_ALGORITHM_TYPE_NONE).unwrap();
+            c.write_u64::<BigEndian>(0).unwrap(); // hash_offset, relative to auth block
+            c.write_u64::<BigEndian>(hash_size).unwrap();
+            c.write_u64::<BigEndian>(0).unwrap(); // signature_offset
+            c.write_u64::<BigEndian>(0).unwrap(); // signature_size
+            c.write_u64::<BigEndian>(0).unwrap(); // public_key_offset
+            c.write_u64::<BigEndian>(0).unwrap(); // public_key_size
+            c.write_u64::<BigEndian>(0).unwrap(); // public_key_metadata_offset
+            c.write_u64::<BigEndian>(0).unwrap(); // public_key_metadata_size
+            c.write_u64::<BigEndian>(0).unwrap(); // descriptors_offset, relative to aux block
+            c.write_u64::<BigEndian>(payload.len() as u64).unwrap();
+            c.write_u64::<BigEndian>(1).unwrap(); // rollback index
+            c.write_u32::<BigEndian>(0).unwrap(); // flags
+            c.write_u32::<BigEndian>(0).unwrap(); // rollback location
+        }
         let rel = b"selene-vm-test";
         header[128..128 + rel.len()].copy_from_slice(rel);
 
+        let mut scratch = header.clone();
+        scratch.extend_from_slice(&vec![0u8; auth_block_size as usize]);
+        scratch.extend_from_slice(&payload);
+        scratch.extend_from_slice(&vec![0u8; aux_pad as usize]);
+        let hash = Sha256::digest(&scratch).to_vec();
         let mut out = header;
-        let hash = computed_hash_for(&out, &payload, hash_size);
         out.extend_from_slice(&hash);
+        out.extend_from_slice(&vec![0u8; (auth_block_size - hash_size) as usize]);
         out.extend_from_slice(&payload);
+        out.extend_from_slice(&vec![0u8; aux_pad as usize]);
         if tamper_hash {
             out[AVB_VBMETA_HEADER_SIZE] ^= 0xff;
         }
         out
-    }
-
-    /// Compute the digest the same way `computed_vbmeta_hash` does, so the
-    /// synthetic image is self-consistent.
-    fn computed_hash_for(header: &[u8], payload: &[u8], hash_size: u64) -> Vec<u8> {
-        let mut scratch = header.to_vec();
-        scratch.extend_from_slice(&vec![0u8; hash_size as usize]);
-        scratch.extend_from_slice(payload);
-        let mut h = Sha256::new();
-        h.update(&scratch);
-        h.finalize().to_vec()
     }
 
     #[test]
@@ -732,7 +778,7 @@ mod tests {
         vb[120..124].copy_from_slice(&AVB_FLAG_VERIFICATION_DISABLED.to_be_bytes());
         // Recompute the stored hash so the only failure is the flag.
         let img0 = parse_vbmeta(&vb).unwrap();
-        let hs = img0.header.hash_offset as usize;
+        let hs = abs_hash_offset(&img0.header) as usize;
         let he = hs + img0.header.hash_size as usize;
         let recomputed = computed_vbmeta_hash(&img0).unwrap();
         let mut fixed = vb.clone();

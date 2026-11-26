@@ -7,6 +7,7 @@
 use anyhow::{Context, Result};
 use byteorder::{BigEndian, LittleEndian, WriteBytesExt};
 use selene_profile::Profile;
+use selene_avb::AVB_BLOCK_ALIGNMENT;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Cursor;
@@ -74,7 +75,13 @@ pub fn make_dtbo() -> Vec<u8> {
     out
 }
 
-/// Minimal self-consistent vbmeta with one hash descriptor for `system`.
+/// Minimal AOSP-spec-conformant vbmeta with one hash descriptor for `system`.
+///
+/// Layout: 256-byte header, 64-byte-aligned authentication block (hash at
+/// block offset 0), 64-byte-aligned auxiliary block (descriptors at block
+/// offset 0). Header offsets are block-relative, not absolute file offsets.
+/// Source: LineageOS/android_external_avb `libavb/avb_vbmeta_image.h`,
+/// ref `lineage-21.0` (mirror of AOSP `platform_external_avb`).
 pub fn make_vbmeta(image: &[u8]) -> Vec<u8> {
     let salt = vec![0x11u8; 32];
     let mut hasher = Sha256::new();
@@ -104,8 +111,9 @@ pub fn make_vbmeta(image: &[u8]) -> Vec<u8> {
     while payload.len() % 8 != 0 { payload.push(0); }
 
     let hash_size = 32u64;
-    let auth_block_size = hash_size;
-    let descriptors_offset = 256u64 + auth_block_size;
+    let auth_block_size = 64u64;
+    let aux_block_size = align_up(payload.len() as u64, AVB_BLOCK_ALIGNMENT);
+    let aux_pad = aux_block_size - payload.len() as u64;
     let mut header = vec![0u8; 256];
     header[0..4].copy_from_slice(b"AVB0");
     {
@@ -113,31 +121,34 @@ pub fn make_vbmeta(image: &[u8]) -> Vec<u8> {
         c.write_u32::<BigEndian>(1).unwrap();
         c.write_u32::<BigEndian>(0).unwrap();
         c.write_u64::<BigEndian>(auth_block_size).unwrap();
-        c.write_u64::<BigEndian>(payload.len() as u64).unwrap();
+        c.write_u64::<BigEndian>(aux_block_size).unwrap();
         c.write_u32::<BigEndian>(0).unwrap(); // algorithm NONE
-        c.write_u64::<BigEndian>(256).unwrap(); // hash_offset
+        c.write_u64::<BigEndian>(0).unwrap(); // hash_offset (auth block relative)
         c.write_u64::<BigEndian>(hash_size).unwrap();
-        c.write_u64::<BigEndian>(256 + hash_size).unwrap();
-        c.write_u64::<BigEndian>(0).unwrap();
-        c.write_u64::<BigEndian>(descriptors_offset).unwrap();
-        c.write_u64::<BigEndian>(0).unwrap();
-        c.write_u64::<BigEndian>(descriptors_offset).unwrap();
-        c.write_u64::<BigEndian>(0).unwrap();
-        c.write_u64::<BigEndian>(descriptors_offset).unwrap();
+        c.write_u64::<BigEndian>(0).unwrap(); // signature_offset
+        c.write_u64::<BigEndian>(0).unwrap(); // signature_size
+        c.write_u64::<BigEndian>(0).unwrap(); // public_key_offset
+        c.write_u64::<BigEndian>(0).unwrap(); // public_key_size
+        c.write_u64::<BigEndian>(0).unwrap(); // public_key_metadata_offset
+        c.write_u64::<BigEndian>(0).unwrap(); // public_key_metadata_size
+        c.write_u64::<BigEndian>(0).unwrap(); // descriptors_offset (aux block relative)
         c.write_u64::<BigEndian>(payload.len() as u64).unwrap();
-        c.write_u64::<BigEndian>(1).unwrap();
-        c.write_u32::<BigEndian>(0).unwrap();
-        c.write_u32::<BigEndian>(0).unwrap();
+        c.write_u64::<BigEndian>(1).unwrap(); // rollback_index
+        c.write_u32::<BigEndian>(0).unwrap(); // flags
+        c.write_u32::<BigEndian>(0).unwrap(); // rollback_index_location
     }
     let rel = b"selene-vm synthetic";
     header[128..128 + rel.len()].copy_from_slice(rel);
     let mut scratch = header.clone();
-    scratch.extend_from_slice(&vec![0u8; hash_size as usize]);
+    scratch.extend_from_slice(&vec![0u8; auth_block_size as usize]);
     scratch.extend_from_slice(&payload);
+    scratch.extend_from_slice(&vec![0u8; aux_pad as usize]);
     let hash = Sha256::digest(&scratch).to_vec();
     let mut out = header;
     out.extend_from_slice(&hash);
+    out.extend_from_slice(&vec![0u8; (auth_block_size - hash_size) as usize]);
     out.extend_from_slice(&payload);
+    out.extend_from_slice(&vec![0u8; aux_pad as usize]);
     out
 }
 
