@@ -1,6 +1,8 @@
 name: Phase 1 CLI reports
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -8,6 +10,9 @@ permissions:
 
 jobs:
   cli-reports:
+    # Registered on every push so GitHub exposes workflow_dispatch on this
+    # branch; the expensive report job only runs when explicitly requested.
+    if: github.event_name == 'workflow_dispatch'
     name: Generate CLI reports
     runs-on: ubuntu-latest
     steps:
