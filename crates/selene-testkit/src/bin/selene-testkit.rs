@@ -24,3 +24,15 @@ fn main() -> Result<()> {
     print!("{}", selene_testkit::report_text(&scenario, &results));
     if results.iter().all(|r| r.passed) { Ok(()) } else { anyhow::bail!("scenario had failing steps") }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parser_accepts_a_scenario_path() {
+        let args = Args::try_parse_from(["selene-testkit", "--scenario", "phase1.toml"]).unwrap();
+        assert_eq!(args.scenario, PathBuf::from("phase1.toml"));
+        assert_eq!(args.workdir, PathBuf::from("."));
+    }
+}

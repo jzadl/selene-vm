@@ -34,6 +34,18 @@ expect_exit = 0
 expect_stdout = ["Created virtual device"]
 
 [[steps]]
+name = "create the selene-shaped GPT"
+argv = ["gpt", "create", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["wrote GPT"]
+
+[[steps]]
+name = "verify GPT CRCs and protective MBR"
+argv = ["gpt", "verify", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["primary and backup GPT headers"]
+
+[[steps]]
 name = "flash the build offline"
 argv = ["flash-offline", "build-out", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
 expect_exit = 0

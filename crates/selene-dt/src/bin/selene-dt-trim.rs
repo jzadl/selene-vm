@@ -32,3 +32,15 @@ fn main() -> Result<()> {
     println!("Wrote {} ({} node actions) and {}", args.out.display(), result.report.len(), args.report.display());
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parser_requires_explicit_source() {
+        let args = Args::try_parse_from(["selene-dt-trim"]).unwrap();
+        assert!(args.dts.is_none());
+        assert!(args.bootimg.is_none());
+    }
+}

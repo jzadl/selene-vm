@@ -43,3 +43,16 @@ fn main() -> Result<()> {
     );
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parser_leaves_dts_absent_unless_supplied() {
+        let args = Args::try_parse_from(["selene-dt-to-toml"]).unwrap();
+        assert!(args.dts.is_none());
+        let args = Args::try_parse_from(["selene-dt-to-toml", "--dts", "board.dts"]).unwrap();
+        assert_eq!(args.dts, Some(PathBuf::from("board.dts")));
+    }
+}

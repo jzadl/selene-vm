@@ -198,6 +198,12 @@ pub fn read_sparse_file(path: &Path) -> Result<SparseImage> {
     parse_sparse(&mut f)
 }
 
+/// Read just the sparse header (for streaming writes that need block_size).
+pub fn read_sparse_header(path: &Path) -> Result<SparseHeader> {
+    let mut f = File::open(path).with_context(|| format!("opening {}", path.display()))?;
+    read_header(&mut f)
+}
+
 /// Read only the header to learn the expanded size. Fails closed on a raw
 /// (non-sparse) file so callers can distinguish the two cases.
 pub fn sparse_expanded_size(path: &Path) -> Result<u64> {
