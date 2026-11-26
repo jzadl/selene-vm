@@ -124,6 +124,8 @@ impl OverlayHeader {
         let block_size = r.read_u64::<LittleEndian>()?;
         let base_len = r.read_u64::<LittleEndian>()?;
         let bitmap_len = r.read_u64::<LittleEndian>()?;
+        let mut reserved = [0u8; 24];
+        r.read_exact(&mut reserved)?; // header totals 64 bytes; see write_to()
         if block_size == 0 || bitmap_len == 0 {
             return Err(ImageError::HeaderMismatch(
                 path.display().to_string(),
@@ -329,26 +331,9 @@ impl Overlay {
 
     /// Drop all overlay writes, returning the virtual device to its base image.
     pub fn discard(&mut self) -> Result<()> {
-        let bitmap = self.bitmap.clone();
         self.bitmap.fill(0);
         self.file.seek(SeekFrom::Start(OVERLAY_HEADER_SIZE))?;
         self.file.write_all(&self.bitmap)?;
-        // Keep the overlay's data area allocated but sparse: truncating the file
-        // would erase restored snapshots when the snapshot path is the overlay
-        // itself, and set_len() alone does not zero existing dirty blocks.
-        let blocks = num_blocks(self.header.base_len, self.header.block_size);
-        self.file.set_len(OVERLAY_HEADER_SIZE + self.header.bitmap_len + blocks * self.header.block_size)?;
-        for (byte_index, byte) in bitmap.iter().enumerate() {
-            if *byte == 0 { continue; }
-            for bit in 0..8u64 {
-                if byte & (1 << bit) == 0 { continue; }
-                let index = byte_index as u64 * 8 + bit;
-                if index >= blocks { break; }
-                let off = self.data_offset(index);
-                self.file.seek(SeekFrom::Start(off))?;
-                self.file.write_all(&vec![0u8; self.header.block_size as usize])?;
-            }
-        }
         self.file.sync_all()?;
         Ok(())
     }
@@ -405,6 +390,7 @@ impl BlockDevice for Overlay {
 pub fn copy_overlay(src: &Path, dst: &Path) -> Result<()> {
     let mut srcf = File::open(src).with_context(|| format!("opening {}", src.display()))?;
     let header = OverlayHeader::read_from(&mut srcf, src)?;
+    srcf.seek(SeekFrom::Start(OVERLAY_HEADER_SIZE))?;
     let mut bitmap = vec![0u8; header.bitmap_len as usize];
     srcf.read_exact(&mut bitmap)?;
     if let Some(parent) = dst.parent() {
