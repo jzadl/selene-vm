@@ -300,10 +300,11 @@ impl Overlay {
 
     /// Merge every dirty block into the base image, then clear the overlay.
     pub fn commit(&mut self) -> Result<u64> {
-        let bs = self.header.block_size as usize;
         let blocks = num_blocks(self.header.base_len, self.header.block_size);
+        // Clone the bitmap: read_block() needs &mut self while we iterate it.
+        let bitmap = self.bitmap.clone();
         let mut committed = 0u64;
-        for (byte_index, byte) in self.bitmap.iter().enumerate() {
+        for (byte_index, byte) in bitmap.iter().enumerate() {
             if *byte == 0 { continue; }
             for bit in 0..8u64 {
                 if byte & (1 << bit) == 0 { continue; }
