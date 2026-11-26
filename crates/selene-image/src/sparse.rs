@@ -42,7 +42,7 @@ pub enum SparseChunk {
 impl SparseChunk {
     pub fn blocks(&self) -> u32 {
         match self {
-            SparseChunk::Raw(data) => 0, // size is in bytes, not blocks
+            SparseChunk::Raw(_data) => 0, // size is in bytes, not blocks
             SparseChunk::Fill { blocks, .. } | SparseChunk::DontCare { blocks } => *blocks,
             SparseChunk::Crc32(_) => 0,
         }

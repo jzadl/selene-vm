@@ -70,6 +70,7 @@ fn cstr(b: &[u8]) -> String {
     let end = b.iter().position(|x| *x == 0).unwrap_or(b.len());
     String::from_utf8_lossy(&b[..end]).trim().to_string()
 }
+#[allow(dead_code)]
 fn fixed<const N: usize>(b: &[u8]) -> [u8; N] {
     let mut o = [0u8; N];
     let n = b.len().min(N);
@@ -584,7 +585,7 @@ mod tests {
     /// Build a minimal, self-consistent vbmeta image with one hash descriptor
     /// and algorithm_type NONE (no signature).
     fn build_vbmeta(image: &[u8], tamper_hash: bool) -> Vec<u8> {
-        let mut salt = vec![0x11u8; 32];
+        let salt = vec![0x11u8; 32];
         let alg = b"sha256\0";
         let mut hasher = Sha256::new();
         hasher.update(&salt);

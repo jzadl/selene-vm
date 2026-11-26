@@ -12,7 +12,6 @@ use selene_profile::{
     diff_getvar, export_getvar_lines, parse_getvar_dump, GetvarOverrides, Profile,
 };
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 const DEFAULT_PROFILE: &str = "selene.toml";

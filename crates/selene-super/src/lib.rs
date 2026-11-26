@@ -428,7 +428,7 @@ fn build_metadata(
         c.write_u32::<LittleEndian>(tables_size).unwrap();
         // tables_checksum @48..80
         c.set_position(80);
-        for (i, t) in tables.iter().enumerate() {
+        for (i, _t) in tables.iter().enumerate() {
             c.write_u32::<LittleEndian>(offsets[i]).unwrap();
             c.write_u32::<LittleEndian>(match i {
                 0 => partitions.len() as u32,

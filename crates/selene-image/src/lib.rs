@@ -455,7 +455,7 @@ pub fn write_stream<D: BlockDevice, R: Read>(
 mod tests {
     use super::*;
 
-    fn setup(base_len: u64, block_size: u64) -> (tempfile::TempDir, PathBuf, PathBuf) {
+    fn setup(_base_len: u64, _block_size: u64) -> (tempfile::TempDir, PathBuf, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
         let base = dir.path().join("disk.base.img");
         let overlay = dir.path().join("disk.overlay.img");

@@ -563,7 +563,9 @@ pub fn validate(img: &BootImage, rules: &ValidationRules) -> Vec<Issue> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use byteorder::WriteBytesExt;
     use sha2::{Digest, Sha256};
+    use std::io::Write;
 
     fn build_v0(cmdline: &str) -> Vec<u8> {
         let page = 4096u32;
