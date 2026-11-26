@@ -10,7 +10,7 @@
 //! the boot partition size are supplied by the caller from `selene.toml`.
 
 use anyhow::{bail, Context, Result};
-use byteorder::{BigEndian, LittleEndian, ReadBytesExt, WriteBytesExt};
+use byteorder::{BigEndian, LittleEndian, ReadBytesExt};
 use std::fmt::Write as FmtWrite;
 use std::io::Cursor;
 

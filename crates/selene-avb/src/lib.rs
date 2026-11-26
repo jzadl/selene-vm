@@ -494,7 +494,7 @@ pub fn verify(img: &VbmetaImage, opts: &VerifyOptions) -> Vec<Issue> {
             out.push(Issue::pass("rollback index is not stale"));
         }
     } else {
-        out.push(Issue::warn("expected minimum rollback index is TODO(verify) in the profile".into()));
+        out.push(Issue::warn("expected minimum rollback index is TODO(verify) in the profile"));
     }
 
     if h.flags & AVB_FLAG_VERIFICATION_DISABLED != 0 {
