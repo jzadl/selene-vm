@@ -28,42 +28,74 @@ pub struct TrimResult { pub dts: String, pub report: Vec<TrimEntry> }
 struct Node { path: String, line: usize, props: Vec<(String, String)> }
 
 fn scan_nodes(text: &str) -> Vec<Node> {
+    // DTS often puts several nodes and properties on one line. A character
+    // scanner with a brace stack preserves every node path while still
+    // recording the source line for the report.
     let mut stack: Vec<String> = Vec::new();
-    let mut out = Vec::new();
+    let mut out: Vec<Node> = Vec::new();
+    let mut buffer = String::new();
     for (idx, raw) in text.lines().enumerate() {
         let line = idx + 1;
-        let t = raw.trim();
-        if t.is_empty() || t.starts_with("//") || t.starts_with("/dts-v1/") || t.starts_with("#include") {
-            continue;
-        }
-        if t.contains('{') {
-            let before = t.split('{').next().unwrap_or("").trim();
-            if before == "/" || before.is_empty() {
-                continue;
-            }
-            let parent = stack.last().cloned().unwrap_or_default();
-            let full = if parent.is_empty() || parent == "/" {
-                format!("/{}", before.trim_start_matches('/'))
-            } else {
-                format!("{}/{}", parent, before)
-            };
-            stack.push(full.clone());
-            out.push(Node { path: full, line, props: vec![] });
-            continue;
-        }
-        if t.starts_with('}') {
-            stack.pop();
-            continue;
-        }
-        if let Some((k, v)) = t.split_once('=') {
-            if let Some(current) = stack.last() {
-                if let Some(n) = out.iter_mut().find(|n| n.path == *current) {
-                    n.props.push((k.trim().to_string(), v.trim().trim_end_matches(';').trim().to_string()));
+        let line_text = match raw.find("//") {
+            Some(at) => &raw[..at],
+            None => raw,
+        };
+        for ch in line_text.chars() {
+            match ch {
+                '{' => {
+                    let before = buffer.trim();
+                    if before == "/" || before.is_empty() {
+                        if stack.is_empty() {
+                            stack.push("/".to_string());
+                        }
+                    } else {
+                        // Strip a DTS label such as `gic: interrupt-controller@`.
+                        let name = before.rsplit(':').next().unwrap_or(before).trim();
+                        let parent = stack.last().cloned().unwrap_or_else(|| "/".to_string());
+                        let full = if parent == "/" {
+                            format!("/{}", name.trim_start_matches('/'))
+                        } else {
+                            format!("{}/{}", parent, name)
+                        };
+                        stack.push(full.clone());
+                        out.push(Node { path: full, line, props: vec![] });
+                    }
+                    buffer.clear();
                 }
+                '}' => {
+                    flush_property(&buffer, &stack, &mut out);
+                    stack.pop();
+                    buffer.clear();
+                }
+                ';' => {
+                    flush_property(&buffer, &stack, &mut out);
+                    buffer.clear();
+                }
+                _ => buffer.push(ch),
+            }
+        }
+        // A property may be split across physical lines; keep the buffer until
+        // its semicolon or closing brace is seen.
+        buffer.push(' ');
+    }
+    out
+}
+
+fn flush_property(buffer: &str, stack: &[String], out: &mut [Node]) {
+    let t = buffer.trim();
+    if t.is_empty() || t.starts_with("/dts-v1/") || t.starts_with("#include") {
+        return;
+    }
+    if let Some((k, v)) = t.split_once('=') {
+        if let Some(current) = stack.last() {
+            if let Some(n) = out.iter_mut().find(|n| n.path == *current) {
+                n.props.push((
+                    k.trim().to_string(),
+                    v.trim().trim_end_matches(';').trim().to_string(),
+                ));
             }
         }
     }
-    out
 }
 
 fn prop<'a>(n: &'a Node, key: &str) -> Option<&'a str> {
