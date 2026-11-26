@@ -97,7 +97,7 @@ fn read_header<R: Read>(r: &mut R) -> Result<SparseHeader> {
     if magic != SPARSE_MAGIC {
         bail!("not an Android sparse image (magic 0x{:08x})", magic);
     }
-    Ok(SparseHeader {
+    let h = SparseHeader {
         major_version: r.read_u16::<LittleEndian>()?,
         minor_version: r.read_u16::<LittleEndian>()?,
         file_header_size: r.read_u16::<LittleEndian>()?,
@@ -106,7 +106,11 @@ fn read_header<R: Read>(r: &mut R) -> Result<SparseHeader> {
         total_blocks: r.read_u32::<LittleEndian>()?,
         total_chunks: r.read_u32::<LittleEndian>()?,
         image_checksum: r.read_u32::<LittleEndian>()?,
-    })
+    };
+    if h.block_size == 0 || h.file_header_size < 28 {
+        bail!("invalid Android sparse header: block_size={} file_header_size={}", h.block_size, h.file_header_size);
+    }
+    Ok(h)
 }
 
 fn write_header<W: Write>(w: &mut W, h: &SparseHeader) -> Result<()> {

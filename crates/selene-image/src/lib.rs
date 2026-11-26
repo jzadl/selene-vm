@@ -329,13 +329,26 @@ impl Overlay {
 
     /// Drop all overlay writes, returning the virtual device to its base image.
     pub fn discard(&mut self) -> Result<()> {
+        let bitmap = self.bitmap.clone();
         self.bitmap.fill(0);
         self.file.seek(SeekFrom::Start(OVERLAY_HEADER_SIZE))?;
         self.file.write_all(&self.bitmap)?;
-        self.file.set_len(OVERLAY_HEADER_SIZE + self.header.bitmap_len)?;
+        // Keep the overlay's data area allocated but sparse: truncating the file
+        // would erase restored snapshots when the snapshot path is the overlay
+        // itself, and set_len() alone does not zero existing dirty blocks.
         let blocks = num_blocks(self.header.base_len, self.header.block_size);
-        self.file
-            .set_len(OVERLAY_HEADER_SIZE + self.header.bitmap_len + blocks * self.header.block_size)?;
+        self.file.set_len(OVERLAY_HEADER_SIZE + self.header.bitmap_len + blocks * self.header.block_size)?;
+        for (byte_index, byte) in bitmap.iter().enumerate() {
+            if *byte == 0 { continue; }
+            for bit in 0..8u64 {
+                if byte & (1 << bit) == 0 { continue; }
+                let index = byte_index as u64 * 8 + bit;
+                if index >= blocks { break; }
+                let off = self.data_offset(index);
+                self.file.seek(SeekFrom::Start(off))?;
+                self.file.write_all(&vec![0u8; self.header.block_size as usize])?;
+            }
+        }
         self.file.sync_all()?;
         Ok(())
     }
