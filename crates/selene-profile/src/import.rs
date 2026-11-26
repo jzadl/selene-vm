@@ -36,7 +36,7 @@ pub fn generated_serialno(seed: &str) -> String {
 /// Never derived from a real device identifier.
 pub fn generated_token(seed: &str) -> String {
     let d = Sha256::digest(format!("selene-vm/token/{}", seed).as_bytes());
-    base64_encode(&d[..36])
+    base64_encode(&d)
 }
 
 fn parse_hex(s: &str, what: &str) -> Result<u64> {
@@ -441,7 +441,7 @@ mod tests {
         assert_eq!(s.len(), 12);
         assert!(s.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
         let t = generated_token("vm-one");
-        assert_eq!(t.len(), 48);
+        assert_eq!(t.len(), 44);
         assert_ne!(generated_serialno("vm-one"), generated_serialno("vm-two"));
         assert_ne!(t, "VQECIAEEJnQcUwMGc2VsZW5lAhD31ebJaztnJDZUJjMijyOf");
     }
