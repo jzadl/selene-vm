@@ -108,6 +108,7 @@ pub struct VbmetaHeader {
 /// ref `lineage-21.0` (mirror of AOSP `platform_external_avb`).
 pub const AVB_BLOCK_ALIGNMENT: u64 = 64;
 
+#[cfg(test)]
 fn align_up_64(v: u64) -> u64 {
     v.saturating_add(AVB_BLOCK_ALIGNMENT - 1) & !(AVB_BLOCK_ALIGNMENT - 1)
 }
