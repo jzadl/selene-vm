@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   cli-reports:
@@ -45,3 +45,15 @@ jobs:
           path: |
             reports/
             selene.toml
+
+      - name: Commit generated reports to this branch
+        run: |
+          git config user.name "Arena Agent"
+          git config user.email "agent@arena.ai"
+          git add reports/ selene.toml
+          if git diff --cached --quiet; then
+            echo "No report changes to commit"
+          else
+            git commit -m "Phase 1: generated CLI reports and selene.toml"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
