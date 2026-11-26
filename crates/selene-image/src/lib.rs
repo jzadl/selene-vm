@@ -286,11 +286,14 @@ impl Overlay {
 
     pub fn status(&self) -> OverlayStatus {
         let blocks = num_blocks(self.header.base_len, self.header.block_size);
+        // Iterate bitmap bytes, not logical blocks: a 116 GiB device has tens
+        // of millions of blocks and this must stay cheap.
+        let dirty_blocks = self.bitmap.iter().map(|b| b.count_ones() as u64).sum::<u64>().min(blocks);
         OverlayStatus {
             block_size: self.header.block_size,
             base_len: self.header.base_len,
             num_blocks: blocks,
-            dirty_blocks: (0..blocks).filter(|i| self.is_set(*i)).count() as u64,
+            dirty_blocks,
             bitmap_len: self.header.bitmap_len,
         }
     }
@@ -300,20 +303,23 @@ impl Overlay {
         let bs = self.header.block_size as usize;
         let blocks = num_blocks(self.header.base_len, self.header.block_size);
         let mut committed = 0u64;
-        for index in 0..blocks {
-            if !self.is_set(index) {
-                continue;
-            }
-            let block = self.read_block(index)?;
+        for (byte_index, byte) in self.bitmap.iter().enumerate() {
+            if *byte == 0 { continue; }
+            for bit in 0..8u64 {
+                if byte & (1 << bit) == 0 { continue; }
+                let index = byte_index as u64 * 8 + bit;
+                if index >= blocks { break; }
+                let block = self.read_block(index)?;
             let base_off = index * self.header.block_size;
             let avail = self
                 .header
                 .base_len
                 .saturating_sub(base_off)
                 .min(self.header.block_size) as usize;
-            self.base.file.seek(SeekFrom::Start(base_off))?;
-            self.base.file.write_all(&block[..avail])?;
-            committed += 1;
+                self.base.file.seek(SeekFrom::Start(base_off))?;
+                self.base.file.write_all(&block[..avail])?;
+                committed += 1;
+            }
         }
         self.base.file.sync_all()?;
         self.discard()?;
@@ -403,19 +409,18 @@ pub fn copy_overlay(src: &Path, dst: &Path) -> Result<()> {
     dstf.set_len(OVERLAY_HEADER_SIZE + header.bitmap_len + blocks * header.block_size)?;
     let bs = header.block_size as usize;
     let mut block = vec![0u8; bs];
-    for index in 0..blocks {
-        let byte = (index / 8) as usize;
-        if byte >= bitmap.len() || bitmap[byte] & (1 << (index % 8)) == 0 {
-            continue;
+    for (byte_index, b) in bitmap.iter().enumerate() {
+        if *b == 0 { continue; }
+        for bit in 0..8u64 {
+            if b & (1 << bit) == 0 { continue; }
+            let index = byte_index as u64 * 8 + bit;
+            if index >= blocks { break; }
+            let off = OVERLAY_HEADER_SIZE + header.bitmap_len + index * header.block_size;
+            srcf.seek(SeekFrom::Start(off))?;
+            srcf.read_exact(&mut block)?;
+            dstf.seek(SeekFrom::Start(off))?;
+            dstf.write_all(&block)?;
         }
-        srcf.seek(SeekFrom::Start(
-            OVERLAY_HEADER_SIZE + header.bitmap_len + index * header.block_size,
-        ))?;
-        srcf.read_exact(&mut block)?;
-        dstf.seek(SeekFrom::Start(
-            OVERLAY_HEADER_SIZE + header.bitmap_len + index * header.block_size,
-        ))?;
-        dstf.write_all(&block)?;
     }
     dstf.sync_all()?;
     Ok(())

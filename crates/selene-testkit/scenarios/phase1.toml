@@ -1,0 +1,64 @@
+# Phase 1 integration scenario. Run from the repository root:
+#   cargo run -p selene-vm -- testkit run --scenario crates/selene-testkit/scenarios/phase1.toml
+name = "phase1"
+description = "REF-DUMP-1 import, offline flashing, doctor, and snapshot/restore"
+
+[[steps]]
+name = "import REF-DUMP-1"
+argv = ["import-getvar", "fixtures/selene-getvar-ref1.txt", "--out", "selene.toml"]
+expect_exit = 0
+expect_stdout = ["204 getvar entries", "61 partitions"]
+
+[[steps]]
+name = "getvar re-export matches the fixture"
+argv = ["getvar-export", "--diff", "fixtures/selene-getvar-ref1.txt"]
+expect_exit = 0
+expect_stdout = ["zero differences"]
+
+[[steps]]
+name = "profile validation"
+argv = ["profile-validate"]
+expect_exit = 0
+expect_stdout = ["WARN"]
+
+[[steps]]
+name = "make a synthetic build output"
+argv = ["fixtures", "make-build", "--out", "build-out"]
+expect_exit = 0
+expect_stdout = ["wrote synthetic build output"]
+
+[[steps]]
+name = "create a virtual device"
+argv = ["device", "create", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["Created virtual device"]
+
+[[steps]]
+name = "flash the build offline"
+argv = ["flash-offline", "build-out", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["flash-offline complete"]
+
+[[steps]]
+name = "doctor reports on the build"
+argv = ["doctor", "build-out", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["PASS"]
+
+[[steps]]
+name = "snapshot"
+argv = ["image", "snapshot", "before-wipe", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["snapshot"]
+
+[[steps]]
+name = "wipe a small part of userdata"
+argv = ["device", "wipe", "phase1-test", "userdata", "--length", "4096", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["wiped"]
+
+[[steps]]
+name = "restore the snapshot"
+argv = ["image", "restore", "before-wipe", "--device", "phase1-test", "--dir", ".selene-vm/devices/phase1-test"]
+expect_exit = 0
+expect_stdout = ["restored"]
