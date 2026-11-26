@@ -1,0 +1,6 @@
+# Phase 1 CLI report: image-snapshot
+# command: selene-vm image snapshot before-wipe --device phase1-reports --dir /tmp/tmp.qiDT7r2pX1/device
+# exit_code: 0
+# generated_utc: 2026-11-26T23:35:55Z
+
+[PASS] snapshot "before-wipe" saved at /tmp/tmp.qiDT7r2pX1/device/snapshots/before-wipe

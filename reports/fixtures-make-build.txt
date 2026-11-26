@@ -1,0 +1,6 @@
+# Phase 1 CLI report: fixtures-make-build
+# command: selene-vm fixtures make-build --out /tmp/tmp.qiDT7r2pX1/build-out --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-26T23:35:54Z
+
+[PASS] wrote synthetic build output to /tmp/tmp.qiDT7r2pX1/build-out (13 files, STUB fidelity)

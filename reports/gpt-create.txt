@@ -1,0 +1,10 @@
+# Phase 1 CLI report: gpt-create
+# command: selene-vm gpt create --device phase1-reports --dir /tmp/tmp.qiDT7r2pX1/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-26T23:35:54Z
+
+[PASS] wrote GPT: 56 entries, entries_crc 0xfb3c7a18
+  Primary GPT occupies LBA 0..33 (0x4400 bytes) inside the pgpt region (0x8000)
+  Backup GPT occupies LBA 244398047..244398079 at the end of the sgpt region (0x3b08000)
+  pgpt/sgpt wrapper interpretation is DERIVED; TODO(verify) with a real GPT dump or scatter file.
+  All partition type GUIDs use the public Linux filesystem GUID; Android-specific GUIDs are TODO(verify).

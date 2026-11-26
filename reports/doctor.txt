@@ -1,0 +1,64 @@
+# Phase 1 CLI report: doctor
+# command: selene-vm doctor /tmp/tmp.qiDT7r2pX1/build-out --device phase1-reports --dir /tmp/tmp.qiDT7r2pX1/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-26T23:35:55Z
+
+selene-vm doctor: /tmp/tmp.qiDT7r2pX1/build-out
+[PASS] boot.img fits boot_a (0x2004 <= 0x4000000)
+[PASS] boot.img: image fits in boot partition 0x4000000
+[PASS] boot.img: page_size 0x1000 is sane
+[WARN] boot.img: expected header version is TODO(verify) in the profile; supply boot.img to make this a hard rule
+[PASS] boot.img: ramdisk compression detected: gzip
+[PASS] boot.img: 0 DTB(s) found
+[WARN] boot.img: expected androidboot.* cmdline keys are TODO(verify) in the profile; none checked
+[PASS] dtbo.img fits dtbo_a (0x40 <= 0x800000)
+[PASS] lk.img fits lk_a (0x2000 <= 0x200000)
+[PASS] logo.bin fits logo_a (0x2000 <= 0x800000)
+[PASS] vbmeta.img fits vbmeta_a (0x240 <= 0x800000)
+[PASS] vbmeta.img: vbmeta image fits in partition 0x800000
+[PASS] vbmeta.img: authentication block is 64-byte aligned and bounds the hash/signature
+[PASS] vbmeta.img: auxiliary block is 64-byte aligned and bounds descriptors/key material
+[PASS] vbmeta.img: 1 descriptors parsed
+[PASS] vbmeta.img: rollback_index=1 at location 0 (LOCKED)
+[WARN] vbmeta.img: expected minimum rollback index is TODO(verify) in the profile
+[PASS] vbmeta.img: vbmeta hash matches the recomputed digest
+[WARN] vbmeta.img: algorithm_type NONE: no signature present; TODO(verify) with a real vbmeta.img
+[PASS] vbmeta.img: system root digest matches
+[PASS] vbmeta_system.img fits vbmeta_system_a (0x240 <= 0x800000)
+[PASS] vbmeta_system.img: vbmeta image fits in partition 0x800000
+[PASS] vbmeta_system.img: authentication block is 64-byte aligned and bounds the hash/signature
+[PASS] vbmeta_system.img: auxiliary block is 64-byte aligned and bounds descriptors/key material
+[PASS] vbmeta_system.img: 1 descriptors parsed
+[PASS] vbmeta_system.img: rollback_index=1 at location 0 (LOCKED)
+[WARN] vbmeta_system.img: expected minimum rollback index is TODO(verify) in the profile
+[PASS] vbmeta_system.img: vbmeta hash matches the recomputed digest
+[WARN] vbmeta_system.img: algorithm_type NONE: no signature present; TODO(verify) with a real vbmeta.img
+[PASS] vbmeta_system.img: system root digest matches
+[PASS] vbmeta_vendor.img fits vbmeta_vendor_a (0x240 <= 0x800000)
+[PASS] vbmeta_vendor.img: vbmeta image fits in partition 0x800000
+[PASS] vbmeta_vendor.img: authentication block is 64-byte aligned and bounds the hash/signature
+[PASS] vbmeta_vendor.img: auxiliary block is 64-byte aligned and bounds descriptors/key material
+[PASS] vbmeta_vendor.img: 1 descriptors parsed
+[PASS] vbmeta_vendor.img: rollback_index=1 at location 0 (LOCKED)
+[WARN] vbmeta_vendor.img: expected minimum rollback index is TODO(verify) in the profile
+[PASS] vbmeta_vendor.img: vbmeta hash matches the recomputed digest
+[WARN] vbmeta_vendor.img: algorithm_type NONE: no signature present; TODO(verify) with a real vbmeta.img
+[PASS] vbmeta_vendor.img: system root digest matches
+[PASS] preloader.bin fits preloader (0x2000 <= 0x80000)
+[PASS] userdata.img fits userdata (0x100000 <= 0x1937800000)
+[PASS] super.img fits super (0x2000000 <= 0x220000000)
+[PASS] super.img: super.img fits in the 0x220000000 super partition
+[PASS] super.img: 2 logical partitions
+[PASS] super.img: logical partitions 0x300000 fit within group maximum 0x1ee0000
+[PASS] super.img: LP metadata has two slots (Virtual A/B capable, DERIVED)
+[WARN] super.img: groups with slot-suffixed names: 0
+[WARN] super.img: partitions with SLOT_SUFFIXED attribute: 0
+[WARN] super.img: metadata slot count: 2
+[WARN] super.img: REF-DUMP-1 has a single non-slotted super plus metadata, which suggests Virtual A/B (DERIVED). Confirm with LP metadata of a real super.img.
+[WARN] super.img: parser: LP checksum semantics and exact struct sizes are TODO(verify) with lpunpack/lpmake and a real super.img
+[PASS] GPT: primary and backup GPT headers and entry CRCs are valid
+[PASS] GPT: protective MBR has type 0xEE and signature 0x55AA
+[PASS] GPT: 56 GPT entries do not overlap
+[PASS] GPT: usable LBA range is sane
+[WARN] GPT: pgpt/sgpt MediaTek wrapper semantics and Android-specific type GUIDs are TODO(verify)
+[PASS] doctor summary: 43 PASS, 14 WARN, 0 FAIL
