@@ -1,0 +1,8 @@
+/target
+**/*.rs.bk
+.DS_Store
+# Virtual devices are user state, never committed.
+/.selene-vm/
+*.img
+*.qcow2
+!fixtures/*.img
