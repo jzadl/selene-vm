@@ -115,7 +115,7 @@ mod tests {
         assert!(!scenario.steps.is_empty());
         let step = &scenario.steps[0];
         assert_eq!(step.expect_exit, 0);
-        assert!(evaluate_step(step, 0, "OK 61 partitions", "").passed);
+        assert!(evaluate_step(step, 0, "OK 204 getvar entries\nOK 61 partitions", "").passed);
         assert!(!evaluate_step(step, 1, "OK 61 partitions", "").passed);
     }
 
