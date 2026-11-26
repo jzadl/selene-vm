@@ -1,0 +1,42 @@
+name: Phase 1 CLI reports
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli-reports:
+    name: Generate CLI reports
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Select stable Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Build CLI and capture build log
+        run: |
+          mkdir -p reports
+          cargo build -p selene-vm > reports/build.txt 2>&1
+          cat reports/build.txt
+
+      - name: Run workspace tests and capture log
+        run: |
+          cargo test --workspace --all-targets > reports/test.txt 2>&1
+          tail -n 40 reports/test.txt
+
+      - name: Generate CLI reports and selene.toml
+        run: bash scripts/generate_reports.sh
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-cli-reports
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            reports/
+            selene.toml
