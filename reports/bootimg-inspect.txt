@@ -1,8 +1,10 @@
 # selene-vm CLI report: bootimg-inspect
-# command: selene-vm bootimg inspect /tmp/tmp.gHeIrQHMUf/build-out/boot.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm bootimg inspect /tmp/tmp.jqzlbKfo9N/build-out/boot.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T00:44:33Z
+# generated_utc: 2026-11-27T03:23:39Z
 
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (firmware inspector failed for /tmp/tmp.jqzlbKfo9N/build-out/boot.img: expected header version 2 for supplied firmware, got 0
+)
 kind: boot
 source_len: 0x2004
 magic: ANDROID!

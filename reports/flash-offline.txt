@@ -1,8 +1,10 @@
 # selene-vm CLI report: flash-offline
-# command: selene-vm flash-offline /tmp/tmp.gHeIrQHMUf/build-out --device phase1-reports --dir /tmp/tmp.gHeIrQHMUf/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm flash-offline /tmp/tmp.jqzlbKfo9N/build-out --device phase1-reports --dir /tmp/tmp.jqzlbKfo9N/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T00:44:33Z
+# generated_utc: 2026-11-27T03:23:39Z
 
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (firmware inspector failed for /tmp/tmp.jqzlbKfo9N/build-out/boot.img: expected header version 2 for supplied firmware, got 0
+)
 [PASS] flashed boot.img -> boot_a (0x2004 / 0x4000000)
 [PASS] flashed dtbo.img -> dtbo_a (0x40 / 0x800000)
 [PASS] flashed lk.img -> lk_a (0x2000 / 0x200000)

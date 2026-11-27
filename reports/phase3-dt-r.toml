@@ -1,0 +1,5152 @@
+format_version = 1
+
+[meta]
+profile_name = "selene"
+generated_by = "selene-vm import-getvar (fixtures/selene-getvar-ref1.txt)"
+source = "REF-DUMP-1"
+notes = "Greenfield project: the attached repo intentionally contains only MIT LICENSE. All device facts come from REF-DUMP-1; everything else is TODO(verify)."
+license = "MIT (LICENSE:1-21)"
+todo_verify = ["Stock firmware (scatter, preloader.bin, lk.img, boot.img, dtbo.img, vbmeta*.img, super.img) is needed for header/AVB/LP facts.", "A selene DTS/DTB is needed for the memory map, interrupt numbers, cmdline, USB IDs, MSDC and PMIC nodes.", "Exact boot mode names and preloader/LK behavior need preloader.bin and a patched lk.img."]
+
+[device]
+product = "selene"
+kernel = "lk"
+is_userspace = false
+slot_count = 2
+current_slot = "a"
+a_b_default = true
+logical_block_size = 512
+erase_block_size = 524288
+max_download_size = 134217728
+hw_revision = "ca00"
+variant = ""
+version = "0.5"
+battery_voltage_mv = 4123
+serialno = "49f327939312"
+token = "Sn34+/nlsTjdCxWIavq8eWnfK8meo10AupQ1WMIVQMs="
+boot_modes = ["bootloader", "fastbootd", "recovery", "android", "meta", "factory"]
+
+[bootloader]
+patched = "kaeru"
+lock_state_spoofing = true
+kaeru_version = "2.1.0-gcbf51f7"
+is_spoofing = 1
+unlocked = false
+secure = false
+fuse = true
+warranty = false
+version = "0.5"
+version_baseband = "MOLY.LR12A.R3.MP.V153.12.P72"
+version_preloader = ""
+todo_verify = ["What kaeru actually spoofs, and how, is TODO(verify): needs the patched lk.img and an LK UART log. No behavior is invented.", "Model unlocked: no and secure: no exactly as reported. The semantics of that combination are TODO(verify).", "seccfg lock-state control and orange-state warnings are TODO(verify): needs lk.img and a seccfg image."]
+
+[slots]
+current = "a"
+
+[slots.a]
+successful = true
+unbootable = false
+retry_count = 1
+
+[slots.b]
+successful = false
+unbootable = true
+retry_count = 0
+
+[getvar]
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+volatile_keys = ["serialno", "token", "battery-voltage"]
+todo_verify = ["fastbootd-only variables (snapshot-update-status, super-partition-name, is-logical:*, current-fastboot-mode, version-vndk) are absent; TODO(verify) with a fastbootd dump and a real super.img", "version-bootloader payload is 59 characters and may be truncated by LK; TODO(verify) with an LK UART log"]
+
+[[getvar.entries]]
+key = "fuse"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "tokenversion"
+value = "2"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "token"
+value = "VQECIAEEJnQcUwMGc2VsZW5lAhD31ebJaztnJDZUJjMijyOf"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+volatile = true
+
+[[getvar.entries]]
+key = "max-download-size"
+value = "0x8000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "variant"
+value = ""
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "logical-block-size"
+value = "0x200"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "erase-block-size"
+value = "0x80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "hw-revision"
+value = "ca00"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "battery-soc-ok"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "battery-voltage"
+value = "4123mV"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+volatile = true
+
+[[getvar.entries]]
+key = "partition-size:sgpt"
+value = "3b08000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:sgpt"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:xnusys"
+value = "1000f8000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:xnusys"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:flashinfo"
+value = "1000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:flashinfo"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:otp"
+value = "2b00000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:otp"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:userdata"
+value = "1937800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:userdata"
+value = "f2fs"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:super"
+value = "220000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:super"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:bk"
+value = "100000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:bk"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:rescue"
+value = "8000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:rescue"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:cust"
+value = "80000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:cust"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:ffu"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:ffu"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:devinfo"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:devinfo"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:gsort"
+value = "1000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:gsort"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:tee_b"
+value = "500000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:tee_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:dtbo_b"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:dtbo_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:boot_b"
+value = "4000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:boot_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:lk_b"
+value = "200000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:lk_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:gz_b"
+value = "1000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:gz_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:sspm_b"
+value = "100000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:sspm_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:scp_b"
+value = "600000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:scp_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:spmfw_b"
+value = "100000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:spmfw_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:md1img_b"
+value = "8000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:md1img_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:logo_b"
+value = "880000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:logo_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:logo_a"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:logo_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:nvram"
+value = "4000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:nvram"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:boot_para"
+value = "1a00000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:boot_para"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:efuse"
+value = "80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:efuse"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:proinfo"
+value = "300000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:proinfo"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:sec1"
+value = "200000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:sec1"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:tee_a"
+value = "600000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:tee_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:dtbo_a"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:dtbo_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:boot_a"
+value = "4000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:boot_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:lk_a"
+value = "200000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:lk_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:gz_a"
+value = "1000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:gz_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:sspm_a"
+value = "100000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:sspm_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:scp_a"
+value = "600000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:scp_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:spmfw_a"
+value = "100000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:spmfw_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:md1img_a"
+value = "8000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:md1img_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:seccfg"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:seccfg"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:protect2"
+value = "95e000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:protect2"
+value = "ext4"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:protect1"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:protect1"
+value = "ext4"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:persistbak"
+value = "3000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:persistbak"
+value = "ext4"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:persist"
+value = "3000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:persist"
+value = "ext4"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:nvdata"
+value = "4000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:nvdata"
+value = "ext4"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:nvcfg"
+value = "2000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:nvcfg"
+value = "ext4"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:metadata"
+value = "2000000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:metadata"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:md_udc"
+value = "169a000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:md_udc"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:vbmeta_vendor_b"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:vbmeta_vendor_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:vbmeta_system_b"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:vbmeta_system_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:vbmeta_b"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:vbmeta_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:vbmeta_vendor_a"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:vbmeta_vendor_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:vbmeta_system_a"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:vbmeta_system_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:vbmeta_a"
+value = "800000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:vbmeta_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:frp"
+value = "100000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:frp"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:expdb"
+value = "1400000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:expdb"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:para"
+value = "80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:para"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:countrycode"
+value = "200000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:countrycode"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:misc"
+value = "80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:misc"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:pgpt"
+value = "8000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:pgpt"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:preloader_b"
+value = "80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:preloader_b"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:preloader_a"
+value = "80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:preloader_a"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-size:preloader"
+value = "80000"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "partition-type:preloader"
+value = "raw data"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "serialno"
+value = "65cb03c00702"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+volatile = true
+
+[[getvar.entries]]
+key = "off-mode-charge"
+value = "1"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "warranty"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "unlocked"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "secure"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "rollback_ver_avb"
+value = "0"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "rollback_ver_nosec"
+value = "1"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "anti"
+value = "1"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "rollback_ver"
+value = "1"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "kernel"
+value = "lk"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "product"
+value = "selene"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "is-userspace"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-retry-count:b"
+value = "0"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-retry-count:a"
+value = "1"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-unbootable:b"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-unbootable:a"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-successful:b"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-successful:a"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "slot-count"
+value = "2"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "current-slot"
+value = "a"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:sgpt"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:xnusys"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:flashinfo"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:otp"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:userdata"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:super"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:bk"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:rescue"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:cust"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:ffu"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:devinfo"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:gsort"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:logo"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:nvram"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:boot_para"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:efuse"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:proinfo"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:sec1"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:tee"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:dtbo"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:boot"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:lk"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:gz"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:sspm"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:scp"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:spmfw"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:md1img"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:seccfg"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:protect2"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:protect1"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:persistbak"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:persist"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:nvdata"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:nvcfg"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:metadata"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:md_udc"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:vbmeta_vendor"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:vbmeta_system"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:vbmeta"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:frp"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:expdb"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:para"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:countrycode"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:misc"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:pgpt"
+value = "no"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "has-slot:preloader"
+value = "yes"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "version-baseband"
+value = "MOLY.LR12A.R3.MP.V153.12.P72"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "version-bootloader"
+value = "selene-f7e84c13d-20230328191338-2024042"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "version-preloader"
+value = ""
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "version"
+value = "0.5"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "is-spoofing"
+value = "1"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[[getvar.entries]]
+key = "kaeru-version"
+value = "2.1.0-gcbf51f7"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+
+[usb]
+ids_provenance = "TODO(verify)"
+ids_fidelity = "UNSUPPORTED"
+todo_verify = ["USB IDs are not in the repo (main contains only LICENSE) and not in REF-DUMP-1. TODO(verify) with `lsusb -v` from a working device or a named public mtkclient source.", "Until verified, Phase 2 uses the TCP transport and USB/IP stays UNSUPPORTED."]
+ids = []
+
+[[usb.draft_values]]
+mode = "brom"
+vid = "0x0E8D"
+pid = "0x0003"
+provenance = "DRAFT (section 2, unverified)"
+
+[[usb.draft_values]]
+mode = "preloader"
+vid = "0x0E8D"
+pid = "0x2000"
+provenance = "DRAFT (section 2, unverified)"
+
+[[usb.draft_values]]
+mode = "fastboot"
+vid = "0x18D1"
+pid = "0xD00D"
+provenance = "DRAFT (section 2, unverified)"
+
+[memory_map]
+source = "/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB)"
+fidelity = "EXACT"
+interrupts = ["/cache_parity interrupts = <0x00 0x16 0x04 0x00 0x17 0x04 0x00 0x18 0x04 0x00 0x19 0x04 0x00 0x1a 0x04 0x00 0x1b 0x04 0x00 0x1c 0x04 0x00 0x1d 0x04 0x00 0x13 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:227))", "/mobicore interrupts = <0x00 0x129 0x01> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:242))", "/tee_sanity interrupts = <0x00 0x12a 0x01> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:247))", "/utos interrupts = <0x00 0x12b 0x01 0x00 0x12c 0x01> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:252))", "/pmu interrupts = <0x01 0x07 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:262))", "/dsu-pmu-0 interrupts = <0x00 0x12 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:267))", "/timer interrupts = <0x01 0x0d 0x08 0x01 0x0e 0x08 0x01 0x0b 0x08 0x01 0x0a 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:372))", "/infracfg_ao@10001000 interrupts = <0x00 0x47 0x01> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:380))", "/pinctrl interrupts = <0x00 0xba 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:496))", "/sleep@10006000 interrupts = <0x00 0xc3 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:910))", "/toprgu@10007000 interrupts = <0x00 0x9c 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:917))", "/apxgpt@10008000 interrupts = <0x00 0xb9 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:946))", "/hacc@1000a000 interrupts = <0x00 0xcb 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:953))", "/apirq@1000b000 interrupts = <0x00 0xba 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:959))", "/pwrap@1000d000 interrupts = <0x00 0xc2 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:979))", "/pwrap@1000d000/mt6358-pmic interrupts = <0x90 0x04 0x90 0x00> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:987))", "/pwrap@1000d000/mt6358-pmic/mt-pmic interrupts = <0x30 0x04 0x32 0x04 0x31 0x04 0x33 0x04 0x70 0x04 0x71 0x04 0x52 0x04 0x53 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:998))", "/pwrap@1000d000/mt6358-pmic/mt6358_rtc interrupts = <0x40 0x00> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1428))", "/kp@10010000 interrupts = <0x00 0x49 0x02> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1474))", "/sys_timer@10017000 interrupts = <0x00 0xcf 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1535))", "/sys_cirq@10204000 interrupts = <0x00 0x127 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1604))", "/m4u@10205000 interrupts = <0x00 0xae 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1622))", "/ap_ccif0@10209000 interrupts = <0x00 0xa4 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1648))", "/ap_ccif1@1020b000 interrupts = <0x00 0xa6 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1659))", "/trng@1020f000 interrupts = <0x00 0xb0 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1680))", "/dxcc_sec@10210000 interrupts = <0x00 0xb1 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1686))", "/apcldmamisc@1021b800 interrupts = <0x00 0xb4 0x04> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1762))", "/gce@10238000 interrupts = <0x00 0xaa 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1862))", "/gce_mbox@10238000 interrupts = <0x00 0xaa 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2018))", "/gce_mbox_svp@10238000 interrupts = <0x00 0xaa 0x08 0x00 0xab 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2048))", "/ap_ccif2@1023c000 interrupts = <0x00 0xa0 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2058))", "/ap_ccif3@1023e000 interrupts = <0x00 0xa3 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2069))", "/dbg_dem@0d0a0000 interrupts = <0x00 0x9d 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2262))", "/ap_dma@11000000 interrupts = <0x00 0x66 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2483))", "/auxadc@11001000 interrupts = <0x00 0x42 0x02> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2489))", "/serial@11002000 interrupts = <0x00 0x70 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2514))", "/serial@11003000 interrupts = <0x00 0x71 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2525))", "/pwm@11006000 interrupts = <0x00 0x62 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2550))", "/spi0@1100a000 interrupts = <0x00 0x8a 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2734))", "/eem_fsm@1100b000 interrupts = <0x00 0x8e 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2743))", "/therm_ctrl@1100b000 interrupts = <0x00 0x63 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2763))", "/spi1@11010000 interrupts = <0x00 0x8b 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2841))", "/spi2@11012000 interrupts = <0x00 0x91 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2851))", "/spi3@11013000 interrupts = <0x00 0x92 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2861))", "/spi4@11014000 interrupts = <0x00 0x74 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2871))", "/spi5@11015000 interrupts = <0x00 0x75 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2881))", "/msdc@11230000 interrupts = <0x00 0x64 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2916))", "/msdc@11240000 interrupts = <0x00 0x65 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2945))", "/mt6768-afe-pcm@11220000 interrupts = <0x00 0xa9 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3004))", "/mali@13040000 interrupts = <0x00 0x112 0x08 0x00 0x113 0x08 0x00 0x114 0x08 0x00 0x115 0x08 0x00 0x116 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3136))", "/mmsys_config@14000000 interrupts = <0x00 0xf0 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3149))", "/disp_mutex0@14001000 interrupts = <0x00 0xdf 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3159))", "/mdp_rdma0@14004000 interrupts = <0x00 0xe0 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3206))", "/mdp_ccorr0@14005000 interrupts = <0x00 0xef 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3215))", "/mdp_rsz0@14006000 interrupts = <0x00 0xe1 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3224))", "/mdp_rsz1@14007000 interrupts = <0x00 0xe2 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3233))", "/mdp_wdma0@14008000 interrupts = <0x00 0xe5 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3242))", "/mdp_wrot0@14009000 interrupts = <0x00 0xe4 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3251))", "/disp_ovl0@1400b000 interrupts = <0x00 0xe6 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3268))", "/disp_rdma0@1400d000 interrupts = <0x00 0xe7 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3274))", "/disp_wdma0@1400e000 interrupts = <0x00 0xe8 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3280))", "/disp_color0@1400f000 interrupts = <0x00 0xe9 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3286))", "/disp_ccorr0@14010000 interrupts = <0x00 0xea 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3295))", "/disp_aal0@14011000 interrupts = <0x00 0xeb 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3301))", "/disp_gamma0@14012000 interrupts = <0x00 0xec 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3307))", "/disp_dither0@14013000 interrupts = <0x00 0xed 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3313))", "/dsi0@14014000 interrupts = <0x00 0xee 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3319))", "/disp_ovl0_2l@1400c000 interrupts = <0x00 0xf2 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3325))", "/disp_rsz0@14015000 interrupts = <0x00 0x125 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3331))", "/dip1@15022000 interrupts = <0x00 0x10e 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3380))", "/fdvt@1502b000 interrupts = <0x00 0x111 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3386))", "/dpe@15028000 interrupts = <0x00 0x10f 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3394))", "/smi_larb1@16010000 interrupts = <0x00 0xf7 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3435))", "/vdec@16020000 interrupts = <0x00 0xf6 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3445))", "/venc@17020000 interrupts = <0x00 0xf3 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3482))", "/venc_jpg@17030000 interrupts = <0x00 0xf5 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3488))", "/wifi@18000000 interrupts = <0x00 0x11d 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3516))", "/cam1@1a003000 interrupts = <0x00 0xfa 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3539))", "/cam2@1a004000 interrupts = <0x00 0xfb 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3545))", "/cam3@1a005000 interrupts = <0x00 0xfc 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3551))", "/camsv1@1a050000 interrupts = <0x00 0x102 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3681))", "/camsv2@1a051000 interrupts = <0x00 0x103 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3687))", "/camsv3@1a052000 interrupts = <0x00 0x100 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3693))", "/camsv4@1a053000 interrupts = <0x00 0x101 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3699))", "/ccu@1a0b1000 interrupts = <0x00 0x105 0x08> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3705))", "/atf_logger interrupts = <0x00 0x128 0x01> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3712))", "/amms_control interrupts = <0x00 0x131 0x01> (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3717))"]
+todo_verify = ["CPU topology, GIC type, timer, UART, MSDC, and PMIC register maps: TODO(verify) from this DTS and the kernel drivers.", "cmdline: TODO(verify) from boot.img / chosen/bootargs; provenance FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB)", 'chosen/bootargs found: "console=tty0 console=ttyS0,921600n1 root=/dev/ram vmalloc=400M slub_debug=OFZPU swiotlb=noforce cgroup.memory=nosocket,nokmem firmware_class.path=/vendor/firmware page_owner=on loop.max_part=7"; TODO(verify) against boot.img cmdline']
+
+[[memory_map.regions]]
+name = "/cpus/cpu@000"
+node = "/cpus/cpu@000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:24)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@001"
+node = "/cpus/cpu@001"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:34)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@002"
+node = "/cpus/cpu@002"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:44)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@003"
+node = "/cpus/cpu@003"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:54)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@100"
+node = "/cpus/cpu@100"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:64)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@101"
+node = "/cpus/cpu@101"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:74)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@102"
+node = "/cpus/cpu@102"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:84)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cpus/cpu@103"
+node = "/cpus/cpu@103"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:94)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/cache_parity"
+node = "/cache_parity"
+base = "0xc530000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:224)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "dram_or_reserved"
+node = "/memory"
+base = "0x40000000"
+size = "0x3e605000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:232)"
+fidelity = "EXACT"
+note = "Memory/reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cpu_dbgapb@0e010000"
+node = "/cpu_dbgapb@0e010000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:338)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/interrupt-controller"
+node = "/interrupt-controller"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:350)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/intpol-controller@0"
+node = "/intpol-controller@0"
+base = "0xc53a650"
+size = "0x50"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:360)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/chipid@08000000"
+node = "/chipid@08000000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:366)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/infracfg_ao@10001000"
+node = "/infracfg_ao@10001000"
+base = "0x10001000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:379)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/scpsys@10001000"
+node = "/scpsys@10001000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:387)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/mcdi@0010fc00"
+node = "/mcdi@0010fc00"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:395)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/scp@10500000"
+node = "/scp@10500000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:402)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/topckgen@10000000"
+node = "/topckgen@10000000"
+base = "0x10000000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:416)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_lt@10002000"
+node = "/io_cfg_lt@10002000"
+base = "0x10002000"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:423)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_lm@10002200"
+node = "/io_cfg_lm@10002200"
+base = "0x10002200"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:429)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_lb@10002400"
+node = "/io_cfg_lb@10002400"
+base = "0x10002400"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:435)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_bl@10002600"
+node = "/io_cfg_bl@10002600"
+base = "0x10002600"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:441)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_rm@10002800"
+node = "/io_cfg_rm@10002800"
+base = "0x10002800"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:447)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_rb@10002a00"
+node = "/io_cfg_rb@10002a00"
+base = "0x10002a00"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:453)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_rt@10002c00"
+node = "/io_cfg_rt@10002c00"
+base = "0x10002c00"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:459)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/io_cfg_tl@10002e00"
+node = "/io_cfg_tl@10002e00"
+base = "0x10002e00"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:465)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/pericfg@10003000"
+node = "/pericfg@10003000"
+base = "0x10003000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:471)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/efuse_dbg@10004000"
+node = "/efuse_dbg@10004000"
+base = "0x10004000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:478)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/gpio@10005000"
+node = "/gpio@10005000"
+base = "0x10005000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:483)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/sleep@10006000"
+node = "/sleep@10006000"
+base = "0x10006000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:909)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/toprgu@10007000"
+node = "/toprgu@10007000"
+base = "0x10007000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:916)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apxgpt@10008000"
+node = "/apxgpt@10008000"
+base = "0x10008000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:945)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/hacc@1000a000"
+node = "/hacc@1000a000"
+base = "0x1000a000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:952)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apirq@1000b000"
+node = "/apirq@1000b000"
+base = "0x1000b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:958)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apmixed@1000c000"
+node = "/apmixed@1000c000"
+base = "0x1000c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:965)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/fhctl@1000ce00"
+node = "/fhctl@1000ce00"
+base = "0x1000ce00"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:972)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/pwrap@1000d000"
+node = "/pwrap@1000d000"
+base = "0x1000d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:977)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/pwrap_mpu@1000d000"
+node = "/pwrap_mpu@1000d000"
+base = "0x1000d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1453)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/pwrap_p2p@1005cb000"
+node = "/pwrap_p2p@1005cb000"
+base = "0x105cb000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1458)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/pwrap_md32@10448000"
+node = "/pwrap_md32@10448000"
+base = "0x10448000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1463)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/sleep_reg_md@1000f000"
+node = "/sleep_reg_md@1000f000"
+base = "0x1000f000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1468)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/kp@10010000"
+node = "/kp@10010000"
+base = "0x10010000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1473)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/topmisc@10011000"
+node = "/topmisc@10011000"
+base = "0x10011000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1487)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dvfsrc@10012000"
+node = "/dvfsrc@10012000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1492)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/mbist_ao@10013000"
+node = "/mbist_ao@10013000"
+base = "0x10013000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1498)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmain_ao@10014000"
+node = "/apcldmain_ao@10014000"
+base = "0x10014000"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1503)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmaout_ao@10014400"
+node = "/apcldmaout_ao@10014400"
+base = "0x10014400"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1508)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmamisc_ao@10014800"
+node = "/apcldmamisc_ao@10014800"
+base = "0x10014800"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1513)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmamisc_ao@10014c00"
+node = "/apcldmamisc_ao@10014c00"
+base = "0x10014c00"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1518)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/ddrphy@10015000"
+node = "/ddrphy@10015000"
+base = "0x10015000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1523)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/aes_top0@10016000"
+node = "/aes_top0@10016000"
+base = "0x10016000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1528)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/sys_timer@10017000"
+node = "/sys_timer@10017000"
+base = "0x10017000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1533)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/modem_temp_share@10018000"
+node = "/modem_temp_share@10018000"
+base = "0x10018000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1541)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/security_ao@1001a000"
+node = "/security_ao@1001a000"
+base = "0x1001a000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1546)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/topckgen_ao@1001b000"
+node = "/topckgen_ao@1001b000"
+base = "0x1001b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1551)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/iocfg_0@10002000"
+node = "/iocfg_0@10002000"
+base = "0x10002000"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1556)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/iocfg_1@10002200"
+node = "/iocfg_1@10002200"
+base = "0x10002200"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1561)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/iocfg_2@10002400"
+node = "/iocfg_2@10002400"
+base = "0x10002400"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1566)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/iocfg_3@10002600"
+node = "/iocfg_3@10002600"
+base = "0x10002600"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1571)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/iocfg_4@10002800"
+node = "/iocfg_4@10002800"
+base = "0x10002800"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1576)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/iocfg_5@10002a00"
+node = "/iocfg_5@10002a00"
+base = "0x10002a00"
+size = "0x200"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1581)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmain_ao@10015000"
+node = "/mdcldmain_ao@10015000"
+base = "0x10015000"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1586)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmaout_ao@10015400"
+node = "/mdcldmaout_ao@10015400"
+base = "0x10015400"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1591)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmamisc_ao@10015800"
+node = "/mdcldmamisc_ao@10015800"
+base = "0x10015800"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1596)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/sys_cirq@10204000"
+node = "/sys_cirq@10204000"
+base = "0x10204000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1601)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mcucfg_mp0_counter@0c530000"
+node = "/mcucfg_mp0_counter@0c530000"
+base = "0xc530000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1609)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mcucfg@0c530000"
+node = "/mcucfg@0c530000"
+base = "0xc530000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1614)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/m4u@10205000"
+node = "/m4u@10205000"
+base = "0x10205000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1621)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/devapc@10207000"
+node = "/devapc@10207000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1627)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/bus_dbg@10208000"
+node = "/bus_dbg@10208000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1640)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/ap_ccif0@10209000"
+node = "/ap_ccif0@10209000"
+base = "0x10209000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1647)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/md_ccif0@1020a000"
+node = "/md_ccif0@1020a000"
+base = "0x1020a000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1653)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/ap_ccif1@1020b000"
+node = "/ap_ccif1@1020b000"
+base = "0x1020b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1658)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/md_ccif1@1020c000"
+node = "/md_ccif1@1020c000"
+base = "0x1020c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1664)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_mbist@1020d000"
+node = "/infra_mbist@1020d000"
+base = "0x1020d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1669)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infracfg@1020e000"
+node = "/infracfg@1020e000"
+base = "0x1020e000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1674)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/trng@1020f000"
+node = "/trng@1020f000"
+base = "0x1020f000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1679)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dxcc_sec@10210000"
+node = "/dxcc_sec@10210000"
+base = "0x10210000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1685)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mcupm_sram2@10211000"
+node = "/mcupm_sram2@10211000"
+base = "0x10211000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1691)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cq_dma@10212000"
+node = "/cq_dma@10212000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1696)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/mcupm_sram3@10213000"
+node = "/mcupm_sram3@10213000"
+base = "0x10213000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1705)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/sramrom@10214000"
+node = "/sramrom@10214000"
+base = "0x10214000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1710)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mcupm_reg@10216000"
+node = "/mcupm_reg@10216000"
+base = "0x10216000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1715)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mcupm_sram0@10217000"
+node = "/mcupm_sram0@10217000"
+base = "0x10217000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1720)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mcupm_sram1@10218000"
+node = "/mcupm_sram1@10218000"
+base = "0x10218000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1725)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/emi@10219000"
+node = "/emi@10219000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1730)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/chn_emi@1021a000"
+node = "/chn_emi@1021a000"
+base = "0x1021a000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1736)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmain@1021b000"
+node = "/apcldmain@1021b000"
+base = "0x1021b000"
+size = "0x100"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1741)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmain@1021b100"
+node = "/apcldmain@1021b100"
+base = "0x1021b100"
+size = "0x100"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1746)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmaout@1021b400"
+node = "/apcldmaout@1021b400"
+base = "0x1021b400"
+size = "0x100"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1751)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmaout@1021b500"
+node = "/apcldmaout@1021b500"
+base = "0x1021b500"
+size = "0x100"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1756)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmamisc@1021b800"
+node = "/apcldmamisc@1021b800"
+base = "0x1021b800"
+size = "0x100"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1761)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/apcldmamisc@1021b900"
+node = "/apcldmamisc@1021b900"
+base = "0x1021b900"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1767)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmain@1021c000"
+node = "/mdcldmain@1021c000"
+base = "0x1021c000"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1772)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmaout@1021c400"
+node = "/mdcldmaout@1021c400"
+base = "0x1021c400"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1777)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmamisc@1021c000"
+node = "/mdcldmamisc@1021c000"
+base = "0x1021c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1782)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldmamisc@1021c900"
+node = "/mdcldmamisc@1021c900"
+base = "0x1021c900"
+size = "0x400"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1787)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdcldma@10014000"
+node = "/mdcldma@10014000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1792)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/bpi_bsi_slv0@1021e000"
+node = "/bpi_bsi_slv0@1021e000"
+base = "0x1021e000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1810)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/bpi_bsi_slv1@1021f000"
+node = "/bpi_bsi_slv1@1021f000"
+base = "0x1021f000"
+size = "0x6000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1815)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/bpi_bsi_slv2@10225000"
+node = "/bpi_bsi_slv2@10225000"
+base = "0x10225000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1820)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/emi_mpu@10226000"
+node = "/emi_mpu@10226000"
+base = "0x10226000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1825)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dvfsp@10227000"
+node = "/dvfsp@10227000"
+base = "0x10227000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1830)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dvfsp@00110800"
+node = "/dvfsp@00110800"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1835)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/dramc@1022a000"
+node = "/dramc@1022a000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1855)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/gce@10238000"
+node = "/gce@10238000"
+base = "0x10238000"
+size = "0x4000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:1860)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/gce_mbox@10238000"
+node = "/gce_mbox@10238000"
+base = "0x10238000"
+size = "0x4000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2017)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/gce_mbox_svp@10238000"
+node = "/gce_mbox_svp@10238000"
+base = "0x10238000"
+size = "0x4000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2047)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/ap_ccif2@1023c000"
+node = "/ap_ccif2@1023c000"
+base = "0x1023c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2057)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/md_ccif2@1023d000"
+node = "/md_ccif2@1023d000"
+base = "0x1023d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2063)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/ap_ccif3@1023e000"
+node = "/ap_ccif3@1023e000"
+base = "0x1023e000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2068)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/md_ccif3@1023f000"
+node = "/md_ccif3@1023f000"
+base = "0x1023f000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2203)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/sspm@10440000"
+node = "/sspm@10440000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2208)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/gic500@0c000000"
+node = "/gic500@0c000000"
+base = "0xc000000"
+size = "0x400000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2216)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/gic_cpu@0c400000"
+node = "/gic_cpu@0c400000"
+base = "0xc400000"
+size = "0x40000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2221)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/lastbus@10001000"
+node = "/lastbus@10001000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2226)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/dfd@10200b00"
+node = "/dfd@10200b00"
+base = "0x10200b00"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2231)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_cti@0d020000"
+node = "/dbg_cti@0d020000"
+base = "0xd020000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2246)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_etr@0d030000"
+node = "/dbg_etr@0d030000"
+base = "0xd030000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2251)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_funnel@0d040000"
+node = "/dbg_funnel@0d040000"
+base = "0xd040000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2256)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_dem@0d0a0000"
+node = "/dbg_dem@0d0a0000"
+base = "0xd0a0000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2261)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_mdsys1@0d0c0000"
+node = "/dbg_mdsys1@0d0c0000"
+base = "0xd0c0000"
+size = "0x40000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2267)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d400000"
+node = "/dbg_apmcu_mp0@0d400000"
+base = "0xd400000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2272)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d410000"
+node = "/dbg_apmcu_mp0@0d410000"
+base = "0xd410000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2277)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d420000"
+node = "/dbg_apmcu_mp0@0d420000"
+base = "0xd420000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2282)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d430000"
+node = "/dbg_apmcu_mp0@0d430000"
+base = "0xd430000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2287)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d440000"
+node = "/dbg_apmcu_mp0@0d440000"
+base = "0xd440000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2292)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d510000"
+node = "/dbg_apmcu_mp0@0d510000"
+base = "0xd510000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2297)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d520000"
+node = "/dbg_apmcu_mp0@0d520000"
+base = "0xd520000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2302)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d530000"
+node = "/dbg_apmcu_mp0@0d530000"
+base = "0xd530000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2307)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d540000"
+node = "/dbg_apmcu_mp0@0d540000"
+base = "0xd540000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2312)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d610000"
+node = "/dbg_apmcu_mp0@0d610000"
+base = "0xd610000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2317)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d620000"
+node = "/dbg_apmcu_mp0@0d620000"
+base = "0xd620000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2322)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d630000"
+node = "/dbg_apmcu_mp0@0d630000"
+base = "0xd630000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2327)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d640000"
+node = "/dbg_apmcu_mp0@0d640000"
+base = "0xd640000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2332)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d710000"
+node = "/dbg_apmcu_mp0@0d710000"
+base = "0xd710000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2337)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d720000"
+node = "/dbg_apmcu_mp0@0d720000"
+base = "0xd720000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2342)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d730000"
+node = "/dbg_apmcu_mp0@0d730000"
+base = "0xd730000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2347)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp0@0d740000"
+node = "/dbg_apmcu_mp0@0d740000"
+base = "0xd740000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2352)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d800000"
+node = "/dbg_apmcu_mp1@0d800000"
+base = "0xd800000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2357)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d810000"
+node = "/dbg_apmcu_mp1@0d810000"
+base = "0xd810000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2362)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d820000"
+node = "/dbg_apmcu_mp1@0d820000"
+base = "0xd820000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2367)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d830000"
+node = "/dbg_apmcu_mp1@0d830000"
+base = "0xd830000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2372)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d840000"
+node = "/dbg_apmcu_mp1@0d840000"
+base = "0xd840000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2377)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d910000"
+node = "/dbg_apmcu_mp1@0d910000"
+base = "0xd910000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2382)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d920000"
+node = "/dbg_apmcu_mp1@0d920000"
+base = "0xd920000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2387)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d930000"
+node = "/dbg_apmcu_mp1@0d930000"
+base = "0xd930000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2392)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0d940000"
+node = "/dbg_apmcu_mp1@0d940000"
+base = "0xd940000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2397)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0da10000"
+node = "/dbg_apmcu_mp1@0da10000"
+base = "0xda10000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2402)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0da20000"
+node = "/dbg_apmcu_mp1@0da20000"
+base = "0xda20000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2407)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0da30000"
+node = "/dbg_apmcu_mp1@0da30000"
+base = "0xda30000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2412)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0da40000"
+node = "/dbg_apmcu_mp1@0da40000"
+base = "0xda40000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2417)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0db10000"
+node = "/dbg_apmcu_mp1@0db10000"
+base = "0xdb10000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2422)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0db20000"
+node = "/dbg_apmcu_mp1@0db20000"
+base = "0xdb20000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2427)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0db30000"
+node = "/dbg_apmcu_mp1@0db30000"
+base = "0xdb30000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2432)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dbg_apmcu_mp1@0db40000"
+node = "/dbg_apmcu_mp1@0db40000"
+base = "0xdb40000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2437)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu0@0e000000"
+node = "/infra_dbgsystop_cpu0@0e000000"
+base = "0xe000000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2442)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu1@0e100000"
+node = "/infra_dbgsystop_cpu1@0e100000"
+base = "0xe100000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2447)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu2@0e200000"
+node = "/infra_dbgsystop_cpu2@0e200000"
+base = "0xe200000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2452)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu3@0e300000"
+node = "/infra_dbgsystop_cpu3@0e300000"
+base = "0xe300000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2457)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu4@0e400000"
+node = "/infra_dbgsystop_cpu4@0e400000"
+base = "0xe400000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2462)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu5@0e500000"
+node = "/infra_dbgsystop_cpu5@0e500000"
+base = "0xe500000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2467)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu6@0e600000"
+node = "/infra_dbgsystop_cpu6@0e600000"
+base = "0xe600000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2472)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/infra_dbgsystop_cpu7@0e700000"
+node = "/infra_dbgsystop_cpu7@0e700000"
+base = "0xe700000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2477)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/ap_dma@11000000"
+node = "/ap_dma@11000000"
+base = "0x11000000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2482)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/auxadc@11001000"
+node = "/auxadc@11001000"
+base = "0x11001000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2488)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dma-controller@11000980"
+node = "/dma-controller@11000980"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2502)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/serial@11002000"
+node = "/serial@11002000"
+base = "0x11002000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2513)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/serial@11003000"
+node = "/serial@11003000"
+base = "0x11003000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2524)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/pwm@11006000"
+node = "/pwm@11006000"
+base = "0x11006000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2549)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/i2c0@11007000"
+node = "/i2c0@11007000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2558)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c1@11008000"
+node = "/i2c1@11008000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2577)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c2@11009000"
+node = "/i2c2@11009000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2596)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c3@1100f000"
+node = "/i2c3@1100f000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2617)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c4@11011000"
+node = "/i2c4@11011000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2638)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c5@11016000"
+node = "/i2c5@11016000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2659)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c6@1100d000"
+node = "/i2c6@1100d000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2678)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c7@11004000"
+node = "/i2c7@11004000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2697)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/i2c8@11005000"
+node = "/i2c8@11005000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2721)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/spi0@1100a000"
+node = "/spi0@1100a000"
+base = "0x1100a000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2733)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/eem_fsm@1100b000"
+node = "/eem_fsm@1100b000"
+base = "0x1100b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2742)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/therm_ctrl@1100b000"
+node = "/therm_ctrl@1100b000"
+base = "0x1100b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2762)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/btif@1100c000"
+node = "/btif@1100c000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2814)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/consys@18002000"
+node = "/consys@18002000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2824)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/disp_pwm@1100e000"
+node = "/disp_pwm@1100e000"
+base = "0x1100e000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2834)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/spi1@11010000"
+node = "/spi1@11010000"
+base = "0x11010000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2840)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/spi2@11012000"
+node = "/spi2@11012000"
+base = "0x11012000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2850)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/spi3@11013000"
+node = "/spi3@11013000"
+base = "0x11013000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2860)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/spi4@11014000"
+node = "/spi4@11014000"
+base = "0x11014000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2870)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/spi5@11015000"
+node = "/spi5@11015000"
+base = "0x11015000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2880)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/imp_iic@11017000"
+node = "/imp_iic@11017000"
+base = "0x11017000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2889)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/nfi@11018000"
+node = "/nfi@11018000"
+base = "0x11018000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2894)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/nfiecc@11019000"
+node = "/nfiecc@11019000"
+base = "0x11019000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2899)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/usb0@11200000"
+node = "/usb0@11200000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2904)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/msdc@11230000"
+node = "/msdc@11230000"
+base = "0x11230000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2915)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/msdc@11240000"
+node = "/msdc@11240000"
+base = "0x11240000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2944)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/msdc0_top@11cd0000"
+node = "/msdc0_top@11cd0000"
+base = "0x11cd0000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2976)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/msdc1_top@11c90000"
+node = "/msdc1_top@11c90000"
+base = "0x11c90000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2981)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/usb1p_sif@11210000"
+node = "/usb1p_sif@11210000"
+base = "0x11210000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2991)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/audio@11220000"
+node = "/audio@11220000"
+base = "0x11220000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:2996)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mt6768-afe-pcm@11220000"
+node = "/mt6768-afe-pcm@11220000"
+base = "0x11220000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3003)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/audio_sram@11221000"
+node = "/audio_sram@11221000"
+base = "0x11221000"
+size = "0x9000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3055)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mtk-btcvsd-snd@18050000"
+node = "/mtk-btcvsd-snd@18050000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3063)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/mipi_rx_ana_csi0a@11c10000"
+node = "/mipi_rx_ana_csi0a@11c10000"
+base = "0x11c10000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3076)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mipi_rx_ana_csi0b@11c11000"
+node = "/mipi_rx_ana_csi0b@11c11000"
+base = "0x11c11000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3083)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mipi_rx_ana_csi1a@11c12000"
+node = "/mipi_rx_ana_csi1a@11c12000"
+base = "0x11c12000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3090)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mipi_rx_ana_csi1b@11c13000"
+node = "/mipi_rx_ana_csi1b@11c13000"
+base = "0x11c13000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3097)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mipi_rx_ana_csi2a@11c14000"
+node = "/mipi_rx_ana_csi2a@11c14000"
+base = "0x11c14000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3104)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mipi_rx_ana_csi2b@11c15000"
+node = "/mipi_rx_ana_csi2b@11c15000"
+base = "0x11c15000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3111)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mipi_tx0@11c80000"
+node = "/mipi_tx0@11c80000"
+base = "0x11c80000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3118)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/efusec@11ce0000"
+node = "/efusec@11ce0000"
+base = "0x11ce0000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3123)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mfg_cfg@13000000"
+node = "/mfg_cfg@13000000"
+base = "0x13000000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3128)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mali@13040000"
+node = "/mali@13040000"
+base = "0x13040000"
+size = "0x4000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3135)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mmsys_config@14000000"
+node = "/mmsys_config@14000000"
+base = "0x14000000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3148)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_mutex0@14001000"
+node = "/disp_mutex0@14001000"
+base = "0x14001000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3158)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/smi_common@14002000"
+node = "/smi_common@14002000"
+base = "0x14002000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3165)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/smi_larb0@14003000"
+node = "/smi_larb0@14003000"
+base = "0x14003000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3196)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_rdma0@14004000"
+node = "/mdp_rdma0@14004000"
+base = "0x14004000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3205)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_ccorr0@14005000"
+node = "/mdp_ccorr0@14005000"
+base = "0x14005000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3214)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_rsz0@14006000"
+node = "/mdp_rsz0@14006000"
+base = "0x14006000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3223)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_rsz1@14007000"
+node = "/mdp_rsz1@14007000"
+base = "0x14007000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3232)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_wdma0@14008000"
+node = "/mdp_wdma0@14008000"
+base = "0x14008000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3241)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_wrot0@14009000"
+node = "/mdp_wrot0@14009000"
+base = "0x14009000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3250)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mdp_tdshp0@1400a000"
+node = "/mdp_tdshp0@1400a000"
+base = "0x1400a000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3259)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_ovl0@1400b000"
+node = "/disp_ovl0@1400b000"
+base = "0x1400b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3267)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_rdma0@1400d000"
+node = "/disp_rdma0@1400d000"
+base = "0x1400d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3273)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_wdma0@1400e000"
+node = "/disp_wdma0@1400e000"
+base = "0x1400e000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3279)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_color0@1400f000"
+node = "/disp_color0@1400f000"
+base = "0x1400f000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3285)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_ccorr0@14010000"
+node = "/disp_ccorr0@14010000"
+base = "0x14010000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3294)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_aal0@14011000"
+node = "/disp_aal0@14011000"
+base = "0x14011000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3300)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_gamma0@14012000"
+node = "/disp_gamma0@14012000"
+base = "0x14012000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3306)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_dither0@14013000"
+node = "/disp_dither0@14013000"
+base = "0x14013000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3312)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dsi0@14014000"
+node = "/dsi0@14014000"
+base = "0x14014000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3318)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_ovl0_2l@1400c000"
+node = "/disp_ovl0_2l@1400c000"
+base = "0x1400c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3324)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/disp_rsz0@14015000"
+node = "/disp_rsz0@14015000"
+base = "0x14015000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3330)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mm_mutex@14016000"
+node = "/mm_mutex@14016000"
+base = "0x14016000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3365)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/imgsys@15020000"
+node = "/imgsys@15020000"
+base = "0x15020000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3370)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dip1@15022000"
+node = "/dip1@15022000"
+base = "0x15022000"
+size = "0x3000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3379)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/fdvt@1502b000"
+node = "/fdvt@1502b000"
+base = "0x1502b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3385)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/dpe@15028000"
+node = "/dpe@15028000"
+base = "0x15028000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3393)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/smi_larb2@15021000"
+node = "/smi_larb2@15021000"
+base = "0x15021000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3401)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/vcu@16000000"
+node = "/vcu@16000000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3412)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/vdec_gcon@16000000"
+node = "/vdec_gcon@16000000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3422)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/smi_larb1@16010000"
+node = "/smi_larb1@16010000"
+base = "0x16010000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3434)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/vdec@16020000"
+node = "/vdec@16020000"
+base = "0x16020000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3444)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/reserve@16030000"
+node = "/reserve@16030000"
+base = "0x16030000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3450)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/vdec_mbist_ctrl@16001000"
+node = "/vdec_mbist_ctrl@16001000"
+base = "0x16001000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3455)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/venc_gcon@17000000"
+node = "/venc_gcon@17000000"
+base = "TODO(verify)"
+size = "TODO(verify)"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3460)"
+fidelity = "EXACT"
+note = "reg cell count was not 2 or 4; needs #address-cells/#size-cells resolution"
+
+[[memory_map.regions]]
+name = "/smi_larb4@17010000"
+node = "/smi_larb4@17010000"
+base = "0x17010000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3472)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/venc@17020000"
+node = "/venc@17020000"
+base = "0x17020000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3481)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/venc_jpg@17030000"
+node = "/venc_jpg@17030000"
+base = "0x17030000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3487)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mbist@17040000"
+node = "/mbist@17040000"
+base = "0x17040000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3495)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mbist@17050000"
+node = "/mbist@17050000"
+base = "0x17050000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3500)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mbist@17060000"
+node = "/mbist@17060000"
+base = "0x17060000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3505)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/mbist@17070000"
+node = "/mbist@17070000"
+base = "0x17070000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3510)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/wifi@18000000"
+node = "/wifi@18000000"
+base = "0x18000000"
+size = "0x100000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3515)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camsys@1a000000"
+node = "/camsys@1a000000"
+base = "0x1a000000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3522)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/smi_larb3@1a002000"
+node = "/smi_larb3@1a002000"
+base = "0x1a002000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3529)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cam1@1a003000"
+node = "/cam1@1a003000"
+base = "0x1a003000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3538)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cam2@1a004000"
+node = "/cam2@1a004000"
+base = "0x1a004000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3544)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cam3@1a005000"
+node = "/cam3@1a005000"
+base = "0x1a005000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3550)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cam_set@1a00b000"
+node = "/cam_set@1a00b000"
+base = "0x1a00b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3556)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cama_set@1a00c000"
+node = "/cama_set@1a00c000"
+base = "0x1a00c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3561)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camb_set@1a00d000"
+node = "/camb_set@1a00d000"
+base = "0x1a00d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3566)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cam_inner@1a013000"
+node = "/cam_inner@1a013000"
+base = "0x1a013000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3571)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cama_inner@1a014000"
+node = "/cama_inner@1a014000"
+base = "0x1a014000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3576)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camb_inner@1a015000"
+node = "/camb_inner@1a015000"
+base = "0x1a015000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3581)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cam_clear@1a01b000"
+node = "/cam_clear@1a01b000"
+base = "0x1a01b000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3586)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cama_clear@1a01c000"
+node = "/cama_clear@1a01c000"
+base = "0x1a01c000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3591)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camb_clear@1a01d000"
+node = "/camb_clear@1a01d000"
+base = "0x1a01d000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3596)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/cama_ext@1a024000"
+node = "/cama_ext@1a024000"
+base = "0x1a024000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3601)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camb_ext@1a025000"
+node = "/camb_ext@1a025000"
+base = "0x1a025000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3606)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/seninf1@1a040000"
+node = "/seninf1@1a040000"
+base = "0x1a040000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3611)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/seninf2@1a041000"
+node = "/seninf2@1a041000"
+base = "0x1a041000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3616)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/seninf3@1a042000"
+node = "/seninf3@1a042000"
+base = "0x1a042000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3621)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/seninf4@1a043000"
+node = "/seninf4@1a043000"
+base = "0x1a043000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3626)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/kd_camera_hw1@1a040000"
+node = "/kd_camera_hw1@1a040000"
+base = "0x1a040000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3631)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camsv1@1a050000"
+node = "/camsv1@1a050000"
+base = "0x1a050000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3680)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camsv2@1a051000"
+node = "/camsv2@1a051000"
+base = "0x1a051000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3686)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camsv3@1a052000"
+node = "/camsv3@1a052000"
+base = "0x1a052000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3692)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/camsv4@1a053000"
+node = "/camsv4@1a053000"
+base = "0x1a053000"
+size = "0x1000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3698)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[[memory_map.regions]]
+name = "/ccu@1a0b1000"
+node = "/ccu@1a0b1000"
+base = "0x1a0b1000"
+size = "0x10000"
+provenance = "FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:boot.img DTB) (/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts:3704)"
+fidelity = "EXACT"
+note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB"
+
+[boot]
+header_version = "TODO(verify)"
+recovery_location = "TODO(verify): REF-DUMP-1 has no recovery partition; check boot.img ramdisk"
+vendor_boot_partition = false
+init_boot_partition = false
+boot_partition_size_bytes = 67108864
+vbmeta_partition_size_bytes = 8388608
+super_partition_size_bytes = 9126805504
+expected_cmdline_keys = []
+todo_verify = ["Boot image header version, page size, and ramdisk/DTB layout: TODO(verify) with boot.img.", "Expected androidboot.* cmdline keys: TODO(verify) with boot.img / BoardConfig; empty list means the doctor rule emits WARN, not FAIL.", "AVB version, flags, and public keys: TODO(verify) with vbmeta.img.", "LP metadata (logical partitions, groups, Virtual A/B): TODO(verify) with a real super.img."]
+
+[storage]
+emmc_boot1_size_bytes = 1048576
+emmc_boot2_size_bytes = 524288
+mapping_provenance = "DERIVED"
+todo_verify = ["Mapping of preloader, preloader_a, preloader_b to BOOT1/BOOT2 backing files is DERIVED. TODO(verify) with a scatter file or EXT_CSD."]
+
+[[storage.preloader_map]]
+partition = "preloader"
+backing_file = "emmc-boot1.img"
+offset_bytes = 0
+provenance = "DERIVED"
+
+[[storage.preloader_map]]
+partition = "preloader_a"
+backing_file = "emmc-boot1.img"
+offset_bytes = 524288
+provenance = "DERIVED"
+
+[[storage.preloader_map]]
+partition = "preloader_b"
+backing_file = "emmc-boot2.img"
+offset_bytes = 0
+provenance = "DERIVED"
+
+[derived]
+all_partition_sum_bytes = 125133389824
+user_area_size_bytes = 125131816960
+disk_size_bytes = 125131816960
+order = "DERIVED: reverse of the REF-DUMP-1 partition-size listing, with preloader* excluded from the user area; offsets are cumulative size sums with no invented alignment gaps"
+provenance = "DERIVED"
+todo_verify = ["Real start LBAs, GPT alignment gaps, and eMMC capacity: TODO(verify) with a scatter file or a real GPT dump.", "Computed user area is 0x1d22700000 (125.13 GB / 116.54 GiB), consistent with a 128 GB class device but not proven."]
+
+[[fidelity.entries]]
+feature = "getvar table (content and order)"
+label = "EXACT"
+note = "REF-DUMP-1"
+
+[[fidelity.entries]]
+feature = "partition names, sizes, types, has-slot"
+label = "EXACT"
+note = "REF-DUMP-1"
+
+[[fidelity.entries]]
+feature = "slot state"
+label = "EXACT"
+note = "REF-DUMP-1; initial state is a profile option"
+
+[[fidelity.entries]]
+feature = "bootloader flags (kaeru, spoofing)"
+label = "EXACT"
+note = "Reported values only; behavior UNSUPPORTED, TODO(verify)"
+
+[[fidelity.entries]]
+feature = "partition offsets / on-disk order"
+label = "FAITHFUL"
+note = "DERIVED cumulative sums; TODO(verify) with scatter/GPT dump"
+
+[[fidelity.entries]]
+feature = "preloader BOOT1/BOOT2 backing files"
+label = "FAITHFUL"
+note = "DERIVED mapping; TODO(verify)"
+
+[[fidelity.entries]]
+feature = "pgpt/sgpt GPT wrapper regions"
+label = "FAITHFUL"
+note = "Sizes EXACT, interpretation DERIVED; TODO(verify)"
+
+[[fidelity.entries]]
+feature = "GPT structures (MBR, CRCs, GUIDs)"
+label = "FAITHFUL"
+note = "UEFI/Android spec; GUIDs are deterministic virtual defaults, TODO(verify) with a real GPT"
+
+[[fidelity.entries]]
+feature = "sparse images, raw images, COW overlay"
+label = "FAITHFUL"
+note = "Android sparse spec; overlay is a host-side implementation detail"
+
+[[fidelity.entries]]
+feature = "boot.img / vendor_boot / init_boot / dtbo parsing"
+label = "FAITHFUL"
+note = "AOSP bootimg.h layouts; exact header version TODO(verify)"
+
+[[fidelity.entries]]
+feature = "AVB vbmeta parsing and verification"
+label = "FAITHFUL"
+note = "AOSP libavb formats; keys/flags TODO(verify)"
+
+[[fidelity.entries]]
+feature = "LP (super) metadata"
+label = "FAITHFUL"
+note = "AOSP platform_system_core (aosp-mirror/platform_system_core), fs_mgr/liblp/include/liblp/metadata_format.h, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d, blob 8d77097ed67b047603d4571e514730ca98b63cf8; TODO(verify) with lpunpack and a real super.img"
+
+[[fidelity.entries]]
+feature = "USB IDs"
+label = "UNSUPPORTED"
+note = "TODO(verify); TCP fastboot transport needs none"
+
+[[fidelity.entries]]
+feature = "memory map / interrupts / MSDC / PMIC"
+label = "UNSUPPORTED"
+note = "TODO(verify); DTS generator fails closed"
+
+[[fidelity.entries]]
+feature = "fastbootd-only variables"
+label = "STUB"
+note = "dormant until real super.img LP metadata is supplied; is-logical:* can then be derived from AOSP liblp; other fastbootd variables TODO(verify)"
+
+[[fidelity.entries]]
+feature = "BROM / preloader / peripheral models"
+label = "STUB"
+note = "Phase 2 scatter parser is input-driven STUB; real BROM/DA/USB and peripheral models remain UNSUPPORTED/TODO(verify)"
+
+[vendor_generation]
+manifest = "profiles/selene/generations.toml"
+keys = ["s", "r"]
+selected = ""
+detection = "DERIVED (generation manifest); use --generation or boot.img detection to select a key"
+provenance = "DERIVED"
+fidelity = "FAITHFUL"
+
+[[partitions]]
+name = "sgpt"
+base_name = "sgpt"
+slot = ""
+slotted = false
+size_bytes = 61898752
+size_hex = "0x3b08000"
+fs_type = "raw data"
+gpt_entry = false
+flashable = true
+custom = false
+optional = false
+offset_bytes = 125069918208
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "MediaTek GPT wrapper region; sizes are EXACT but the interpretation is DERIVED. TODO(verify) with a real GPT dump."
+
+[[partitions]]
+name = "xnusys"
+base_name = "xnusys"
+slot = ""
+slotted = false
+size_bytes = 4295983104
+size_hex = "0x1000f8000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = true
+optional = true
+offset_bytes = 120773935104
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "flashinfo"
+base_name = "flashinfo"
+slot = ""
+slotted = false
+size_bytes = 16777216
+size_hex = "0x1000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 120757157888
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "otp"
+base_name = "otp"
+slot = ""
+slotted = false
+size_bytes = 45088768
+size_hex = "0x2b00000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 120712069120
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "userdata"
+base_name = "userdata"
+slot = ""
+slotted = false
+size_bytes = 108305317888
+size_hex = "0x1937800000"
+fs_type = "f2fs"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 12406751232
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "super"
+base_name = "super"
+slot = ""
+slotted = false
+size_bytes = 9126805504
+size_hex = "0x220000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 3279945728
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "bk"
+base_name = "bk"
+slot = ""
+slotted = false
+size_bytes = 1048576
+size_hex = "0x100000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 3278897152
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "rescue"
+base_name = "rescue"
+slot = ""
+slotted = false
+size_bytes = 134217728
+size_hex = "0x8000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 3144679424
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "cust"
+base_name = "cust"
+slot = ""
+slotted = false
+size_bytes = 2147483648
+size_hex = "0x80000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 997195776
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "ffu"
+base_name = "ffu"
+slot = ""
+slotted = false
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 988807168
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "devinfo"
+base_name = "devinfo"
+slot = ""
+slotted = false
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 980418560
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "gsort"
+base_name = "gsort"
+slot = ""
+slotted = false
+size_bytes = 16777216
+size_hex = "0x1000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 963641344
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "tee_b"
+base_name = "tee"
+slot = "b"
+slotted = true
+size_bytes = 5242880
+size_hex = "0x500000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 958398464
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "dtbo_b"
+base_name = "dtbo"
+slot = "b"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 950009856
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "boot_b"
+base_name = "boot"
+slot = "b"
+slotted = true
+size_bytes = 67108864
+size_hex = "0x4000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 882900992
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "lk_b"
+base_name = "lk"
+slot = "b"
+slotted = true
+size_bytes = 2097152
+size_hex = "0x200000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 880803840
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "gz_b"
+base_name = "gz"
+slot = "b"
+slotted = true
+size_bytes = 16777216
+size_hex = "0x1000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 864026624
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "sspm_b"
+base_name = "sspm"
+slot = "b"
+slotted = true
+size_bytes = 1048576
+size_hex = "0x100000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 862978048
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "scp_b"
+base_name = "scp"
+slot = "b"
+slotted = true
+size_bytes = 6291456
+size_hex = "0x600000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 856686592
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "spmfw_b"
+base_name = "spmfw"
+slot = "b"
+slotted = true
+size_bytes = 1048576
+size_hex = "0x100000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 855638016
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "md1img_b"
+base_name = "md1img"
+slot = "b"
+slotted = true
+size_bytes = 134217728
+size_hex = "0x8000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 721420288
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "logo_b"
+base_name = "logo"
+slot = "b"
+slotted = true
+size_bytes = 8912896
+size_hex = "0x880000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 712507392
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "logo_a"
+base_name = "logo"
+slot = "a"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 704118784
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "nvram"
+base_name = "nvram"
+slot = ""
+slotted = false
+size_bytes = 67108864
+size_hex = "0x4000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 637009920
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "boot_para"
+base_name = "boot_para"
+slot = ""
+slotted = false
+size_bytes = 27262976
+size_hex = "0x1a00000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 609746944
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "efuse"
+base_name = "efuse"
+slot = ""
+slotted = false
+size_bytes = 524288
+size_hex = "0x80000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 609222656
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "proinfo"
+base_name = "proinfo"
+slot = ""
+slotted = false
+size_bytes = 3145728
+size_hex = "0x300000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 606076928
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "sec1"
+base_name = "sec1"
+slot = ""
+slotted = false
+size_bytes = 2097152
+size_hex = "0x200000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 603979776
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "tee_a"
+base_name = "tee"
+slot = "a"
+slotted = true
+size_bytes = 6291456
+size_hex = "0x600000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 597688320
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "dtbo_a"
+base_name = "dtbo"
+slot = "a"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 589299712
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "boot_a"
+base_name = "boot"
+slot = "a"
+slotted = true
+size_bytes = 67108864
+size_hex = "0x4000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 522190848
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "lk_a"
+base_name = "lk"
+slot = "a"
+slotted = true
+size_bytes = 2097152
+size_hex = "0x200000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 520093696
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "gz_a"
+base_name = "gz"
+slot = "a"
+slotted = true
+size_bytes = 16777216
+size_hex = "0x1000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 503316480
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "sspm_a"
+base_name = "sspm"
+slot = "a"
+slotted = true
+size_bytes = 1048576
+size_hex = "0x100000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 502267904
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "scp_a"
+base_name = "scp"
+slot = "a"
+slotted = true
+size_bytes = 6291456
+size_hex = "0x600000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 495976448
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "spmfw_a"
+base_name = "spmfw"
+slot = "a"
+slotted = true
+size_bytes = 1048576
+size_hex = "0x100000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 494927872
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "md1img_a"
+base_name = "md1img"
+slot = "a"
+slotted = true
+size_bytes = 134217728
+size_hex = "0x8000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 360710144
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "seccfg"
+base_name = "seccfg"
+slot = ""
+slotted = false
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 352321536
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "protect2"
+base_name = "protect2"
+slot = ""
+slotted = false
+size_bytes = 9822208
+size_hex = "0x95e000"
+fs_type = "ext4"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 342499328
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "protect1"
+base_name = "protect1"
+slot = ""
+slotted = false
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "ext4"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 334110720
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "persistbak"
+base_name = "persistbak"
+slot = ""
+slotted = false
+size_bytes = 50331648
+size_hex = "0x3000000"
+fs_type = "ext4"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 283779072
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "persist"
+base_name = "persist"
+slot = ""
+slotted = false
+size_bytes = 50331648
+size_hex = "0x3000000"
+fs_type = "ext4"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 233447424
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "nvdata"
+base_name = "nvdata"
+slot = ""
+slotted = false
+size_bytes = 67108864
+size_hex = "0x4000000"
+fs_type = "ext4"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 166338560
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "nvcfg"
+base_name = "nvcfg"
+slot = ""
+slotted = false
+size_bytes = 33554432
+size_hex = "0x2000000"
+fs_type = "ext4"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 132784128
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "metadata"
+base_name = "metadata"
+slot = ""
+slotted = false
+size_bytes = 33554432
+size_hex = "0x2000000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 99229696
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "md_udc"
+base_name = "md_udc"
+slot = ""
+slotted = false
+size_bytes = 23699456
+size_hex = "0x169a000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 75530240
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "vbmeta_vendor_b"
+base_name = "vbmeta_vendor"
+slot = "b"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 67141632
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "vbmeta_system_b"
+base_name = "vbmeta_system"
+slot = "b"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 58753024
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "vbmeta_b"
+base_name = "vbmeta"
+slot = "b"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 50364416
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "vbmeta_vendor_a"
+base_name = "vbmeta_vendor"
+slot = "a"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 41975808
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "vbmeta_system_a"
+base_name = "vbmeta_system"
+slot = "a"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 33587200
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "vbmeta_a"
+base_name = "vbmeta"
+slot = "a"
+slotted = true
+size_bytes = 8388608
+size_hex = "0x800000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 25198592
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "frp"
+base_name = "frp"
+slot = ""
+slotted = false
+size_bytes = 1048576
+size_hex = "0x100000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 24150016
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "expdb"
+base_name = "expdb"
+slot = ""
+slotted = false
+size_bytes = 20971520
+size_hex = "0x1400000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 3178496
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "para"
+base_name = "para"
+slot = ""
+slotted = false
+size_bytes = 524288
+size_hex = "0x80000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 2654208
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "countrycode"
+base_name = "countrycode"
+slot = ""
+slotted = false
+size_bytes = 2097152
+size_hex = "0x200000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 557056
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "misc"
+base_name = "misc"
+slot = ""
+slotted = false
+size_bytes = 524288
+size_hex = "0x80000"
+fs_type = "raw data"
+gpt_entry = true
+flashable = true
+custom = false
+optional = false
+offset_bytes = 32768
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "Real start LBA and any GPT alignment gap are unknown; offset is DERIVED from cumulative sizes. TODO(verify) with a scatter file or GPT dump."
+
+[[partitions]]
+name = "pgpt"
+base_name = "pgpt"
+slot = ""
+slotted = false
+size_bytes = 32768
+size_hex = "0x8000"
+fs_type = "raw data"
+gpt_entry = false
+flashable = true
+custom = false
+optional = false
+offset_bytes = 0
+offset_provenance = "DERIVED"
+location = "user_area"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "MediaTek GPT wrapper region; sizes are EXACT but the interpretation is DERIVED. TODO(verify) with a real GPT dump."
+
+[[partitions]]
+name = "preloader_b"
+base_name = "preloader"
+slot = "b"
+slotted = true
+size_bytes = 524288
+size_hex = "0x80000"
+fs_type = "raw data"
+gpt_entry = false
+flashable = true
+custom = false
+optional = false
+offset_provenance = "DERIVED"
+location = "emmc_boot_partition"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "preloader* most likely live in eMMC BOOT1/BOOT2, not the user-area GPT (DERIVED). TODO(verify) with a scatter file, EXT_CSD, or mtkclient printgpt."
+
+[[partitions]]
+name = "preloader_a"
+base_name = "preloader"
+slot = "a"
+slotted = true
+size_bytes = 524288
+size_hex = "0x80000"
+fs_type = "raw data"
+gpt_entry = false
+flashable = true
+custom = false
+optional = false
+offset_provenance = "DERIVED"
+location = "emmc_boot_partition"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "preloader* most likely live in eMMC BOOT1/BOOT2, not the user-area GPT (DERIVED). TODO(verify) with a scatter file, EXT_CSD, or mtkclient printgpt."
+
+[[partitions]]
+name = "preloader"
+base_name = "preloader"
+slot = ""
+slotted = true
+size_bytes = 524288
+size_hex = "0x80000"
+fs_type = "raw data"
+gpt_entry = false
+flashable = true
+custom = false
+optional = false
+offset_provenance = "DERIVED"
+location = "emmc_boot_partition"
+provenance = "REF-DUMP-1"
+fidelity = "EXACT"
+todo_verify = "preloader* most likely live in eMMC BOOT1/BOOT2, not the user-area GPT (DERIVED). TODO(verify) with a scatter file, EXT_CSD, or mtkclient printgpt."

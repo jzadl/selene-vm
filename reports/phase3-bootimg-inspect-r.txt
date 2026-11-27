@@ -1,0 +1,40 @@
+# selene-vm CLI report: phase3-bootimg-inspect-r
+# command: selene-vm bootimg inspect /home/runner/work/selene-vm/selene-vm/firmware/r/12.5.12.0.RKUCNXM_boot.img
+# exit_code: 0
+# generated_utc: 2026-11-27T03:23:44Z
+
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (boot.img detection matched no generation overlay. Supply --generation explicitly; no closest match was chosen.)
+kind: boot
+source_len: 0x4000000
+magic: ANDROID!
+header_version: 2
+page_size: 0x800
+header_size: 0x67c
+kernel_size: 0xa130cf
+kernel_addr: 0x40080000
+ramdisk_size: 0x13230d3
+ramdisk_addr: 0x47c80000
+second_size: 0x0
+second_addr: 0x0
+tags_addr: 0x4bc80000
+os_version: 0x16000164
+name: 
+cmdline: bootopt=64S3,32N2,64N2
+extra_cmdline: 
+id: da7aa503d18fc044cf747c6eefdfdaf48b408af4000000000000000000000000
+recovery_dtbo_size: 0x0
+recovery_dtbo_offset: 0x0
+dtb_size: 0x21653
+dtb_addr: 0x4bc80000
+os_version: 11.0.0, patch 2022-04 (raw 0x16000164)
+cmdline: "bootopt=64S3,32N2,64N2"
+extra_cmdline: ""
+kernel_size: 0xa130cf
+ramdisk_size: 0x13230d3 (gzip)
+vendor_ramdisk_size: 0x0 (empty)
+second_size: 0x0
+dtb_size: 0x21653
+recovery_dtbo_size: 0x0
+signature_size: 0x0
+dt_entry_count: 0
+fdt_magic_count: 1

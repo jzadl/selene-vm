@@ -1,0 +1,11 @@
+{
+  "tag": "before-fail",
+  "qmp_actions": [
+    "{\"execute\":\"qmp_capabilities\"}",
+    "{\"arguments\":{\"tag\":\"before-fail\"},\"execute\":\"loadvm\"}"
+  ],
+  "overlay_rewind": "DERIVED: restore the copy-on-write overlay image from the named snapshot; no full disk copy",
+  "estimated_seconds": 2,
+  "fidelity": "STUB",
+  "provenance": "DERIVED"
+}

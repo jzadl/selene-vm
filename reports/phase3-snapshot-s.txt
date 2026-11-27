@@ -1,0 +1,8 @@
+# selene-vm CLI report: phase3-snapshot-s
+# command: selene-vm phase3 snapshot --generation s --action load --tag before-fail
+# exit_code: 0
+# generated_utc: 2026-11-27T03:23:43Z
+
+generation s (explicit --generation)
+detection: explicit; no closest match was chosen
+[SKIP] generation s: QMP socket /home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../.selene-vm/qmp-s.sock is absent; savevm/loadvm SKIP (estimated rewind 2s)

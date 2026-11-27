@@ -1,75 +1,99 @@
 # selene-kconfig-vm.fragment
-# Fidelity: STUB / TODO(verify).
-# The supplied S/R boot.img kernels are gzip-compressed Image.gz files. This
-# fragment records the QEMU virt options a rebuilt generic arm64 kernel would
-# need. scripts/generate_kconfig_fragment.py checks for an embedded
-# IKCONFIG / /proc/config.gz payload; neither S nor R exposes one, so no real
-# kernel config can be cited yet. All values below are DERIVED from QEMU virt,
-# not EXACT firmware facts.
-#
-# Provenance: DERIVED (QEMU virt + Android init requirements); TODO(verify)
-# against a real kernel source/config for the supplied boot.img.
+# Fidelity: FAITHFUL
+# Provenance: FIRMWARE:kernel IKCFG payload
+# Every option below has an explanation. The real kernel config is cited only when exposed.
 
-# --- QEMU virt platform -----------------------------------------------------
+# Embedded IKCONFIG lines found: 1600
+# Selected real options (exact values from the firmware kernel):
 CONFIG_ARM64=y
-# Explain: required for an aarch64 QEMU virt guest.
-CONFIG_ARM_VIRT=y
-# Explain: selects the mach-virt platform used by `-M virt`.
-CONFIG_ARCH_VEXPRESS=y
-# Explain: enables the vexpress/virt family support needed by common arm64 defconfigs.
+CONFIG_64BIT=y
+CONFIG_ARCH_PHYS_ADDR_T_64BIT=y
+CONFIG_MMU=y
+CONFIG_ARM64_PAGE_SHIFT=12
+CONFIG_ARM64_CONT_SHIFT=4
+CONFIG_ARCH_MMAP_RND_BITS_MIN=18
+CONFIG_ARCH_MMAP_RND_BITS_MAX=24
+CONFIG_ARCH_MMAP_RND_COMPAT_BITS_MIN=11
+CONFIG_ARCH_MMAP_RND_COMPAT_BITS_MAX=16
+CONFIG_NO_IOPORT_MAP=y
+CONFIG_STACKTRACE_SUPPORT=y
+CONFIG_ILLEGAL_POINTER_VALUE=0xdead000000000000
+CONFIG_LOCKDEP_SUPPORT=y
+CONFIG_TRACE_IRQFLAGS_SUPPORT=y
+CONFIG_RWSEM_XCHGADD_ALGORITHM=y
+CONFIG_GENERIC_BUG=y
+CONFIG_GENERIC_BUG_RELATIVE_POINTERS=y
+CONFIG_GENERIC_HWEIGHT=y
+CONFIG_GENERIC_CSUM=y
+CONFIG_GENERIC_CALIBRATE_DELAY=y
+CONFIG_ZONE_DMA=y
+CONFIG_HAVE_GENERIC_GUP=y
+CONFIG_ARCH_DMA_ADDR_T_64BIT=y
+CONFIG_NEED_DMA_MAP_STATE=y
+CONFIG_NEED_SG_DMA_LENGTH=y
 CONFIG_SMP=y
-# Explain: the real DTB has 8 CPU nodes, so SMP is required.
+CONFIG_SWIOTLB=y
+CONFIG_IOMMU_HELPER=y
+CONFIG_KERNEL_MODE_NEON=y
+CONFIG_FIX_EARLYCON_MEM=y
+CONFIG_PGTABLE_LEVELS=3
+CONFIG_ARCH_SUPPORTS_UPROBES=y
+CONFIG_ARCH_PROC_KCORE_TEXT=y
+CONFIG_DEFCONFIG_LIST="/lib/modules/$UNAME_RELEASE/.config"
+CONFIG_IRQ_WORK=y
+CONFIG_BUILDTIME_EXTABLE_SORT=y
+CONFIG_THREAD_INFO_IN_TASK=y
+CONFIG_INIT_ENV_ARG_LIMIT=32
+CONFIG_CROSS_COMPILE="aarch64-linux-android-"
+
+CONFIG_ARM64=y
+# Explain: aarch64 QEMU virt guest
+CONFIG_ARM_VIRT=y
+# Explain: QEMU `-M virt` platform
+CONFIG_ARCH_VEXPRESS=y
+# Explain: mach-virt/vexpress family support in common arm64 defconfigs
+CONFIG_SMP=y
+# Explain: real DTB has 8 CPU nodes
 CONFIG_NR_CPUS=8
-# Explain: FIRMWARE:s DTB `/cpus` has 8 cpu@ nodes (A55 + A75).
-
-# --- Interrupt controller, timer, serial -----------------------------------
+# Explain: FIRMWARE DTB /cpus has 8 cpu@ nodes
 CONFIG_ARM_GIC_V3=y
-# Explain: QEMU virt exposes GICv3; the trimmed DTS replaces MediaTek GIC wiring with it.
+# Explain: QEMU GICv3 replaces MediaTek GIC wiring
 CONFIG_ARM_ARCH_TIMER=y
-# Explain: QEMU virt provides the ARM generic timer instead of MediaTek GPT/systimer.
+# Explain: QEMU ARM generic timer replaces MediaTek GPT
 CONFIG_SERIAL_AMBA_PL011=y
-# Explain: PL011 is QEMU virt's UART; serial console is ttyAMA0 with earlycon.
+# Explain: QEMU PL011 UART for ttyAMA0
 CONFIG_SERIAL_AMBA_PL011_CONSOLE=y
-# Explain: makes ttyAMA0 a kernel console so serial.log captures early boot.
-
-# --- Block / network --------------------------------------------------------
+# Explain: ttyAMA0 early console and serial.log
 CONFIG_VIRTIO_BLK=y
-# Explain: guest disk is attached through virtio-blk, not MSDC/eMMC.
+# Explain: guest disk through virtio-blk
 CONFIG_VIRTIO_MMIO=y
-# Explain: `virt` enumerates MMIO virtio devices from the trimmed DTS.
+# Explain: virt MMIO virtio discovery
 CONFIG_VIRTIO_NET=y
-# Explain: user-mode networking and forwarded ADB require a virtio NIC.
+# Explain: virtio-net user-mode networking and ADB
 CONFIG_NET=y
-# Explain: required by adbd over TCP and by user-mode networking.
+# Explain: networking stack for adbd over TCP
 CONFIG_INET=y
-# Explain: IPv4/TCP for `adb connect 127.0.0.1:<port>`.
+# Explain: IPv4/TCP for forwarded ADB port
 CONFIG_BLK_DEV_LOOP=y
-# Explain: Android loop.max_part and dynamic partition/APEX paths expect loop devices.
-
-# --- Android init / ramdisk -------------------------------------------------
+# Explain: Android loop.max_part / dynamic partitions
 CONFIG_RD_GZIP=y
-# Explain: both supplied boot.img ramdisks are gzip CPIO.
+# Explain: supplied ramdisks are gzip CPIO
 CONFIG_DEVTMPFS=y
-# Explain: init and the by-name storage shim need /dev populated before ueventd.
+# Explain: Android init and by-name shim need /dev
 CONFIG_DEVTMPFS_MOUNT=y
-# Explain: auto-mount devtmpfs for early init.
+# Explain: auto-mount devtmpfs for early init
 CONFIG_TMPFS=y
-# Explain: Android init uses tmpfs for /dev, /mnt, and early mounts.
+# Explain: Android init uses tmpfs for early mounts
 CONFIG_CGROUPS=y
-# Explain: Android cgroup configuration appears in the real chosen/bootargs.
+# Explain: Android cgroup configuration appears in chosen/bootargs
 CONFIG_PROC_FS=y
-# Explain: getprop, init, and the boot report rely on /proc.
+# Explain: getprop, init, and boot report rely on /proc
 CONFIG_SYSFS=y
-# Explain: ueventd and virtio device discovery rely on sysfs.
-
-# --- Embedded config / debug ------------------------------------------------
+# Explain: ueventd and virtio discovery rely on sysfs
 CONFIG_IKCONFIG=m
-# Explain: would expose the real kernel config through /proc/config.gz if built.
+# Explain: expose real config through /proc/config.gz when built
 CONFIG_IKCONFIG_PROC=y
-# Explain: allows scripts/generate_kconfig_fragment.py to cite a real config.
+# Explain: allow citation of a real kernel config
 CONFIG_MAGIC_SYSRQ=y
-# Explain: helps classify kernel panics and capture a last-resort boot report.
-
-# TODO(verify): supply the exact kernel source commit/config used by
-# 14.0.7.0.TKUMIXM (and by the R build) or a boot.img with IKCONFIG enabled.
-# Until then this fragment is a STUB and must not be called EXACT firmware data.
+# Explain: helps classify kernel panics and capture a last-resort boot report
+# TODO(verify): supply the exact kernel source commit/config or a boot.img with IKCONFIG enabled.

@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase2-gpt-create
-# command: selene-vm gpt create --device phase2-reports --dir /tmp/tmp.gHeIrQHMUf/phase2-device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm gpt create --device phase2-reports --dir /tmp/tmp.jqzlbKfo9N/phase2-device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T00:44:34Z
+# generated_utc: 2026-11-27T03:23:40Z
 
 [PASS] wrote GPT: 56 entries, entries_crc 0xfb3c7a18
   Primary GPT occupies LBA 0..33 (0x4400 bytes) inside the pgpt region (0x8000)

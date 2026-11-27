@@ -21,13 +21,64 @@ missing GSI/system, vbmeta, super/LP metadata, and host tools are
 ## 2. `selene-vm bootimg inspect` — real output
 
 ```text
-SKIP: reports/phase3-bootimg-inspect-s.txt was not generated
+# selene-vm CLI report: phase3-bootimg-inspect-s
+# command: selene-vm bootimg inspect /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img
+# exit_code: 0
+# generated_utc: 2026-11-27T03:23:44Z
+
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (boot.img detection matched no generation overlay. Supply --generation explicitly; no closest match was chosen.)
+kind: boot
+source_len: 0x4000000
+magic: ANDROID!
+header_version: 2
+page_size: 0x800
+header_size: 0x67c
+kernel_size: 0xa2c1d5
+kernel_addr: 0x40080000
+ramdisk_size: 0x14827fb
+ramdisk_addr: 0x47c80000
+second_size: 0x0
+second_addr: 0x0
+tags_addr: 0x4bc80000
+os_version: 0x18000184
+name: 
+cmdline: bootopt=64S3,32N2,64N2 buildvariant=user
+extra_cmdline: 
+id: 6612878494dcca5b8a863ca35785f00c21ea291d000000000000000000000000
+recovery_dtbo_size: 0x0
+recovery_dtbo_offset: 0x0
+dtb_size: 0x218e7
+dtb_addr: 0x4bc80000
+os_version: 12.0.0, patch 2024-04 (raw 0x18000184)
+cmdline: "bootopt=64S3,32N2,64N2 buildvariant=user"
+extra_cmdline: ""
+kernel_size: 0xa2c1d5
+ramdisk_size: 0x14827fb (gzip)
+vendor_ramdisk_size: 0x0 (empty)
+second_size: 0x0
+dtb_size: 0x218e7
+recovery_dtbo_size: 0x0
+signature_size: 0x0
+dt_entry_count: 0
+fdt_magic_count: 1
 ```
 
 ## 3. `selene-vm bootimg validate --generation s` — real output
 
 ```text
-SKIP: reports/phase3-bootimg-validate-s.txt was not generated
+# selene-vm CLI report: phase3-bootimg-validate-s
+# command: selene-vm bootimg validate /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img --generation s
+# exit_code: 0
+# generated_utc: 2026-11-27T03:23:44Z
+
+generation s (explicit --generation)
+detection: explicit; no closest match was chosen
+[PASS] image fits in boot partition 0x4000000
+[PASS] page_size 0x800 is sane
+[PASS] header_version 2 matches the profile
+[PASS] ramdisk compression detected: gzip
+[PASS] 1 DTB(s) found
+[WARN] expected androidboot.* cmdline keys are TODO(verify) in the profile; none checked
 ```
 
 ## 4. Decoded S firmware facts and provenance
@@ -65,7 +116,7 @@ SKIP: reports/phase3-bootimg-validate-s.txt was not generated
 
 ## 5. DTB extraction, decompile, and DTS-to-TOML
 
-- DTB decompiler: `python-fdt==0.3.3 STUB`; fidelity `STUB`; format `android_dt_table`. See `reports/s-dtb-decompile.json`.
+- DTB decompiler: `dtc`; fidelity `FAITHFUL`; format `android_dt_table`. See `reports/s-dtb-decompile.json`.
 - DTS: `reports/s-dtb.dts`. Nodes parsed: `572`; CPUs: `8`; CPU compatible: `arm,cortex-a55, arm,cortex-a75`.
 - `chosen/bootargs`: `console=tty0 console=ttyS0,921600n1 root=/dev/ram vmalloc=400M slub_debug=OFZPU swiotlb=noforce cgroup.memory=nosocket,nokmem firmware_class.path=/vendor/firmware page_owner=on loop.max_part=7` (`FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:dtb:/chosen:bootargs)`).
 - Memory map, interrupt map, UART, MSDC, PMIC, and reserved-memory values are cited node/property in `docs/DTB_S_REPORT.md` and generated into `profiles/selene/dt-s.toml`. Every one is `FIRMWARE:s` plus file/field; DTB gaps stay `TODO(verify)`.

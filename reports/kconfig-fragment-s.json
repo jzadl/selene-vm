@@ -1,0 +1,8 @@
+{
+  "embedded_ikconfig_found": true,
+  "fidelity": "FAITHFUL",
+  "fragment": "/home/runner/work/selene-vm/selene-vm/selene-kconfig-vm.fragment",
+  "kernel": "/home/runner/work/selene-vm/selene-vm/firmware/s/extracted/kernel.gz",
+  "option_count": 25,
+  "provenance": "FIRMWARE:kernel IKCFG payload"
+}

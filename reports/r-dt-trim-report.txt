@@ -1,0 +1,577 @@
+selene-dt-trim node report
+KEEP: CPU, memory, chosen, reserved-memory, firmware, cmdline nodes
+REPLACE: GICv3, ARM generic timer, PL011 UART, virtio-mmio (QEMU 'virt' SPEC)
+DISABLE/STUB: clocks, regulators, PMIC, MSDC, USB, display, GPU, camera, modem, audio, sensors, thermal
+
+KEEP        /chosen:11 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus:17 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@000:21 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@001:31 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@002:41 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@003:51 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@100:61 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@101:71 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@102:81 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu@103:91 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map:101 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0:103 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/core0:105 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/core1:109 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/core2:113 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/core3:117 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/core4:121 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/core5:125 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster0/doe:129 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster1:134 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster1/core0:136 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster1/core1:140 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/cpu-map/cluster1/doe:144 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states:150 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/standby:153 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/mcdi-cpu:162 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/mcdi-cluster:171 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/idledram:180 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/idlesyspll:190 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/idlebus26m:200 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /cpus/idle-states/suspend:210 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+DISABLE        /cache_parity:221 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+KEEP        /memory:230 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /psci:235 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+DISABLE        /mobicore:240 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /tee_sanity:245 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /utos:250 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /utos_tester:255 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /pmu:259 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dsu-pmu-0:265 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+KEEP        /reserved-memory:271 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/zmc-default:277 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/reserve-memory-sspm_share:284 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/reserve-memory-scp_share:293 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/ion-carveout-heap:301 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/consys-reserve-memory:309 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/wifi-reserve-memory:317 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+KEEP        /reserved-memory/soter-shared-mem:326 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+DISABLE        /cpu_dbgapb@0e010000:335 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+REPLACE        /interrupt-controller:342 — MediaTek GIC wiring is replaced by QEMU's arm,gic-v3 (SPEC)
+DISABLE        /intpol-controller@0:355 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /chipid@08000000:364 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+REPLACE        /timer:369 — MediaTek systimer/GPT is replaced by the ARM generic timer (SPEC)
+DISABLE        /infracfg_ao@10001000:377 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /scpsys@10001000:385 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mcdi@0010fc00:392 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /scp@10500000:399 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /scp_dvfs:408 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /topckgen@10000000:414 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /io_cfg_lt@10002000:421 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_lm@10002200:427 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_lb@10002400:433 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_bl@10002600:439 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_rm@10002800:445 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_rb@10002a00:451 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_rt@10002c00:457 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /io_cfg_tl@10002e00:463 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /pericfg@10003000:469 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /efuse_dbg@10004000:476 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /gpio@10005000:481 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl:487 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_mosi_off:500 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_mosi_off/pins_cmd0_dat:503 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_mosi_on:508 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_mosi_on/pins_cmd0_dat:511 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_mosi_on/pins_cmd1_dat:516 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_miso_off:522 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_miso_off/pins_cmd0_dat:525 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_miso_on:530 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_miso_on/pins_cmd0_dat:533 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_clk_miso_on/pins_cmd1_dat:538 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_off:544 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_off/pins_cmd0_dat:547 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_off/pins_cmd1_dat:554 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_off/pins_cmd2_dat:561 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_off/pins_cmd3_dat:568 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_on:576 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_on/pins_cmd0_dat:579 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_on/pins_cmd1_dat:584 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_on/pins_cmd2_dat:589 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_mosi_on/pins_cmd3_dat:594 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_off:600 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_off/pins_cmd0_dat:603 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_off/pins_cmd1_dat:610 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_off/pins_cmd2_dat:617 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_off/pins_cmd3_dat:624 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_on:632 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_on/pins_cmd0_dat:635 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_on/pins_cmd1_dat:640 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_on/pins_cmd2_dat:645 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_dat_miso_on/pins_cmd3_dat:650 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s0_off:656 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s0_off/pins_cmd_dat:659 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s0_on:664 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s0_on/pins_cmd_dat:667 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s1_off:672 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s1_on:676 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s2_off:680 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s2_on:684 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s3_off:688 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s3_off/pins_cmd_dat:691 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s3_on:696 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/aud_gpio_i2s3_on/pins_cmd_dat:699 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_dat_miso_off:704 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_dat_miso_off/pins_cmd1_dat:707 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_dat_miso_on:712 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_dat_miso_on/pins_cmd1_dat:715 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_clk_miso_off:720 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_clk_miso_off/pins_cmd3_dat:723 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_clk_miso_on:728 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/vow_clk_miso_on/pins_cmd3_dat:731 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/reverse_high:736 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/reverse_high/pins_cmd_dat:739 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/reverse_low:746 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pinctrl/reverse_low/pins_cmd_dat:749 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+REPLACE        /pinctrl/msdc0@default:756 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@default/pins_cmd:759 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@default/pins_dat:763 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@default/pins_clk:767 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@default/pins_rst:771 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@default/pins_ds:775 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs400:780 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs400/pins_cmd:783 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs400/pins_dat:787 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs400/pins_clk:791 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs400/pins_rst:795 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs400/pins_ds:799 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs200:804 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs200/pins_cmd:807 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs200/pins_dat:811 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs200/pins_clk:815 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs200/pins_rst:819 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@hs200/pins_ds:823 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc0@register_default:828 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@default:835 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@default/pins_cmd:838 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@default/pins_dat:842 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@default/pins_clk:846 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr104:851 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr104/pins_cmd:854 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr104/pins_dat:858 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr104/pins_clk:862 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr50:867 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr50/pins_cmd:870 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr50/pins_dat:874 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@sdr50/pins_clk:878 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@ddr50:883 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@ddr50/pins_cmd:886 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@ddr50/pins_dat:890 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@ddr50/pins_clk:894 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /pinctrl/msdc1@register_default:899 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+DISABLE        /sleep@10006000:907 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /toprgu@10007000:914 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /clocks:921 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /clocks/clk26m:923 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /clocks/clk32k:930 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /dcm:938 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /apxgpt@10008000:943 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /hacc@1000a000:950 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /apirq@1000b000:956 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /apmixed@1000c000:963 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /fhctl@1000ce00:970 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /pwrap@1000d000:975 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic:984 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt-pmic:996 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc:1003 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/batadc:1008 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/vcdt:1014 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/bat_temp:1018 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/chip_temp:1023 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/vcore_temp:1027 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/vproc_temp:1031 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/vgpu_temp:1035 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/accdet:1039 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/dcxo_volt:1043 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/tsx_temp:1048 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/hpofs_cal:1053 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/dcxo_temp:1058 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt635x-auxadc/vbif:1063 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator:1069 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vdram1:1073 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vcore:1081 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vpa:1089 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vproc11:1097 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vproc12:1105 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vgpu:1113 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vs2:1121 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vmodem:1129 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/buck_vs1:1137 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vdram2:1145 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vsim1:1153 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vibr:1161 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vrf12:1169 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vio18:1178 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vusb:1187 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcamio:1195 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcamd:1204 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcn18:1212 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vfe28:1221 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vsram_proc11:1230 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcn28:1238 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vsram_others:1247 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vsram_gpu:1255 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vxo22:1263 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vefuse:1272 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vaux18:1280 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vmch:1289 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vbif28:1297 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vsram_proc12:1306 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcama1:1314 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vemc:1322 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vio28:1330 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_va12:1339 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vrf18:1348 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcn33_bt:1357 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcn33_wifi:1365 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vcama2:1373 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vmc:1381 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vldo28:1389 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vaud28:1398 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_vsim2:1407 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358regulator/ldo_va09:1415 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358_rtc:1426 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap@1000d000/mt6358-pmic/mt6358_misc:1435 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwraphal@:1445 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap_mpu@1000d000:1451 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap_p2p@1005cb000:1456 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwrap_md32@10448000:1461 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /sleep_reg_md@1000f000:1466 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /kp@10010000:1471 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mrdump_ext_rst:1478 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /topmisc@10011000:1485 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dvfsrc@10012000:1490 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mbist_ao@10013000:1496 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /apcldmain_ao@10014000:1501 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmaout_ao@10014400:1506 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmamisc_ao@10014800:1511 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmamisc_ao@10014c00:1516 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /ddrphy@10015000:1521 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /aes_top0@10016000:1526 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+REPLACE        /sys_timer@10017000:1531 — MediaTek systimer/GPT is replaced by the ARM generic timer (SPEC)
+DISABLE        /modem_temp_share@10018000:1539 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /security_ao@1001a000:1544 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /topckgen_ao@1001b000:1549 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /iocfg_0@10002000:1554 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /iocfg_1@10002200:1559 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /iocfg_2@10002400:1564 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /iocfg_3@10002600:1569 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /iocfg_4@10002800:1574 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /iocfg_5@10002a00:1579 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mdcldmain_ao@10015000:1584 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldmaout_ao@10015400:1589 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldmamisc_ao@10015800:1594 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /sys_cirq@10204000:1599 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mcucfg_mp0_counter@0c530000:1607 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mcucfg@0c530000:1612 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /m4u@10205000:1618 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /devapc@10207000:1625 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /hwrng:1633 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /bus_dbg@10208000:1638 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /ap_ccif0@10209000:1645 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /md_ccif0@1020a000:1651 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /ap_ccif1@1020b000:1656 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /md_ccif1@1020c000:1662 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_mbist@1020d000:1667 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infracfg@1020e000:1672 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /trng@1020f000:1677 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dxcc_sec@10210000:1683 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mcupm_sram2@10211000:1689 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cq_dma@10212000:1694 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mcupm_sram3@10213000:1703 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /sramrom@10214000:1708 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mcupm_reg@10216000:1713 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mcupm_sram0@10217000:1718 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mcupm_sram1@10218000:1723 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /emi@10219000:1728 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /chn_emi@1021a000:1734 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /apcldmain@1021b000:1739 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmain@1021b100:1744 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmaout@1021b400:1749 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmaout@1021b500:1754 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmamisc@1021b800:1759 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /apcldmamisc@1021b900:1765 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldmain@1021c000:1770 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldmaout@1021c400:1775 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldmamisc@1021c000:1780 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldmamisc@1021c900:1785 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdcldma@10014000:1790 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /md_auxadc:1801 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /bpi_bsi_slv0@1021e000:1808 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /bpi_bsi_slv1@1021f000:1813 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /bpi_bsi_slv2@10225000:1818 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /emi_mpu@10226000:1823 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dvfsp@10227000:1828 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dvfsp@00110800:1833 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt_cpufreq:1848 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dramc@1022a000:1853 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /gce@10238000:1858 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /gce_mbox@10238000:2015 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /gce_mbox_bdg:2028 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cmdq-bdg-test:2037 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /gce_mbox_svp@10238000:2045 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /ap_ccif2@1023c000:2055 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /md_ccif2@1023d000:2061 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /ap_ccif3@1023e000:2066 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /fingerprint:2072 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /accdet:2078 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /swtp:2083 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6358_gauge:2089 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+REPLACE        /gauge_timer:2095 — MediaTek systimer/GPT is replaced by the ARM generic timer (SPEC)
+DISABLE        /simtray:2099 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /battery:2104 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /md_ccif3@1023f000:2201 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /sspm@10440000:2206 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+REPLACE        /gic500@0c000000:2214 — MediaTek GIC wiring is replaced by QEMU's arm,gic-v3 (SPEC)
+REPLACE        /gic_cpu@0c400000:2219 — MediaTek GIC wiring is replaced by QEMU's arm,gic-v3 (SPEC)
+DISABLE        /lastbus@10001000:2224 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dfd@10200b00:2229 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dfd_cache:2237 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_cti@0d020000:2244 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_etr@0d030000:2249 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_funnel@0d040000:2254 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_dem@0d0a0000:2259 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_mdsys1@0d0c0000:2265 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d400000:2270 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d410000:2275 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d420000:2280 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d430000:2285 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d440000:2290 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d510000:2295 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d520000:2300 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d530000:2305 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d540000:2310 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d610000:2315 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d620000:2320 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d630000:2325 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d640000:2330 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d710000:2335 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d720000:2340 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d730000:2345 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp0@0d740000:2350 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d800000:2355 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d810000:2360 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d820000:2365 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d830000:2370 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d840000:2375 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d910000:2380 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d920000:2385 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d930000:2390 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0d940000:2395 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0da10000:2400 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0da20000:2405 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0da30000:2410 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0da40000:2415 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0db10000:2420 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0db20000:2425 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0db30000:2430 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dbg_apmcu_mp1@0db40000:2435 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu0@0e000000:2440 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu1@0e100000:2445 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu2@0e200000:2450 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu3@0e300000:2455 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu4@0e400000:2460 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu5@0e500000:2465 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu6@0e600000:2470 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /infra_dbgsystop_cpu7@0e700000:2475 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /ap_dma@11000000:2480 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /auxadc@11001000:2486 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+REPLACE        /dma-controller@11000980:2500 — MediaTek UART is replaced by QEMU PL011 (arm,pl011) (SPEC)
+REPLACE        /serial@11002000:2511 — MediaTek UART is replaced by QEMU PL011 (arm,pl011) (SPEC)
+REPLACE        /serial@11003000:2522 — MediaTek UART is replaced by QEMU PL011 (arm,pl011) (SPEC)
+DISABLE        /i2c_common:2533 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pwm@11006000:2547 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /i2c0@11007000:2555 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c1@11008000:2574 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c2@11009000:2593 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c3@1100f000:2614 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c4@11011000:2635 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c5@11016000:2656 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c6@1100d000:2675 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c7@11004000:2694 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c7@11004000/speaker_amp@34:2712 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /i2c8@11005000:2718 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /spi0@1100a000:2730 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /eem_fsm@1100b000:2740 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /therm_ctrl@1100b000:2760 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /thermal-sensor1:2768 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /thermal-sensor2:2775 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /drcc:2782 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /btif@1100c000:2812 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /consys@18002000:2820 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /disp_pwm@1100e000:2832 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /spi1@11010000:2837 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /spi2@11012000:2847 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /spi3@11013000:2857 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /spi4@11014000:2867 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /spi5@11015000:2877 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /imp_iic@11017000:2887 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /nfi@11018000:2892 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /nfiecc@11019000:2897 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /usb0@11200000:2902 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+REPLACE        /msdc@11230000:2913 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /msdc@11240000:2942 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /msdc0_top@11cd0000:2974 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /msdc1_top@11c90000:2979 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+REPLACE        /msdc1_ins@0:2984 — MSDC eMMC host is replaced by virtio-blk/virtio-mmio (SPEC)
+DISABLE        /usb1p_sif@11210000:2989 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /audio@11220000:2994 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mt6768-afe-pcm@11220000:3001 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6358_snd:3033 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /sound:3039 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /snd_scp_spk:3048 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /audio_sram@11221000:3053 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mtk-btcvsd-snd@18050000:3061 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt_soc_playback_offload:3070 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_rx_ana_csi0a@11c10000:3074 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_rx_ana_csi0b@11c11000:3081 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_rx_ana_csi1a@11c12000:3088 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_rx_ana_csi1b@11c13000:3095 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_rx_ana_csi2a@11c14000:3102 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_rx_ana_csi2b@11c15000:3109 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mipi_tx0@11c80000:3116 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /efusec@11ce0000:3121 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mfg_cfg@13000000:3126 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mali@13040000:3133 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /gpufreq:3140 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mmsys_config@14000000:3146 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /disp_mutex0@14001000:3156 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /smi_common@14002000:3163 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mmdvfs_pmqos:3172 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /smi_larb0@14003000:3194 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mdp_rdma0@14004000:3203 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdp_ccorr0@14005000:3212 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mdp_rsz0@14006000:3221 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mdp_rsz1@14007000:3230 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mdp_wdma0@14008000:3239 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mdp_wrot0@14009000:3248 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mdp_tdshp0@1400a000:3257 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /disp_ovl0@1400b000:3265 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_rdma0@1400d000:3271 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_wdma0@1400e000:3277 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_color0@1400f000:3283 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_ccorr0@14010000:3292 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_aal0@14011000:3298 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_gamma0@14012000:3304 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_dither0@14013000:3310 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /dsi0@14014000:3316 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_ovl0_2l@1400c000:3322 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /disp_rsz0@14015000:3328 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mtkfb@0:3334 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dispsys:3339 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /dsi_te:3351 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /dsi_err_flag:3357 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mm_mutex@14016000:3363 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /imgsys@15020000:3368 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dip1@15022000:3377 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /fdvt@1502b000:3383 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /dpe@15028000:3391 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /smi_larb2@15021000:3399 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /vcu@16000000:3408 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /vdec_gcon@16000000:3420 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /smi_larb1@16010000:3432 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /vdec@16020000:3442 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /reserve@16030000:3448 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /vdec_mbist_ctrl@16001000:3453 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /venc_gcon@17000000:3458 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /smi_larb4@17010000:3470 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /venc@17020000:3479 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /venc_jpg@17030000:3485 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mbist@17040000:3493 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mbist@17050000:3498 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mbist@17060000:3503 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mbist@17070000:3508 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /wifi@18000000:3513 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camsys@1a000000:3520 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /smi_larb3@1a002000:3527 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cam1@1a003000:3536 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cam2@1a004000:3542 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cam3@1a005000:3548 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cam_set@1a00b000:3554 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cama_set@1a00c000:3559 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camb_set@1a00d000:3564 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cam_inner@1a013000:3569 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cama_inner@1a014000:3574 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camb_inner@1a015000:3579 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cam_clear@1a01b000:3584 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cama_clear@1a01c000:3589 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camb_clear@1a01d000:3594 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /cama_ext@1a024000:3599 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camb_ext@1a025000:3604 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /seninf1@1a040000:3609 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /seninf2@1a041000:3614 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /seninf3@1a042000:3619 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /seninf4@1a043000:3624 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /kd_camera_hw1@1a040000:3629 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /flashlight_core:3637 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /flashlights_led191:3642 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /flashlights_led191/channel@1:3647 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /flashlights_led191/channel@2:3653 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /flashlights_mt6370:3660 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /flashlights_mt6370/channel@1:3665 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /flashlights_mt6370/channel@2:3671 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camsv1@1a050000:3678 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camsv2@1a051000:3684 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camsv3@1a052000:3690 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /camsv4@1a053000:3696 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /ccu@1a0b1000:3702 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /atf_logger:3710 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /amms_control:3715 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /odm:3720 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+KEEP        /memory-ssmr-features:3725 — CPU, memory, chosen, reserved-memory, firmware and cmdline nodes are needed for QEMU boot
+DISABLE        /radio_md_cfg:3740 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt_charger:3745 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /onewire_gpio:3750 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /maxim_ds28e16:3755 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /lk_charger:3760 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /charger:3780 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /pd_adapter:3864 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /rt9465_slave_chr:3870 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /rt-pd-manager:3875 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_eint:3879 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /tcpc_pd_eint:3883 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /irtx_pwm:3887 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /pmic_clock_buffer_ctrl:3894 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /touch:3902 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /xiaomi_touch:3907 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /irq_nfc:3913 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /smart_pa:3918 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /board_id:3922 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /blk_thermal:3927 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /gpio:3935 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /md1_sim1_hot_plug_eint:3940 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /md1_sim2_hot_plug_eint:3944 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mt6370_pmu_dts:3948 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/core:3955 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/charger:3965 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /mt6370_pmu_dts/mt6370_pmu_fled1:3985 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/mt6370_pmu_fled2:3994 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/ldo:4002 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/ldo/mt6370_ldo:4008 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/rgbled:4015 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/bled:4022 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/dsv:4043 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/dsv/mt6370_dsvp:4061 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /mt6370_pmu_dts/dsv/mt6370_dsvn:4067 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /type_c_port0:4075 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /type_c_port0/pd-data:4086 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /type_c_port0/pd-data/bat-info0:4101 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /type_c_port0/dpm_caps:4109 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /type_c_port0/displayport:4122 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /type_c_port0/displayport/ufp_d:4129 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /type_c_port0/displayport/dfp_d:4132 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /rt1711_type_c_port0:4141 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /rt1711_type_c_port0/pd-data:4152 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /rt1711_type_c_port0/pd-data/bat-info0:4167 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /rt1711_type_c_port0/dpm_caps:4175 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+DISABLE        /rt1711_type_c_port0/displayport:4188 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /rt1711_type_c_port0/displayport/ufp_d:4194 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /rt1711_type_c_port0/displayport/dfp_d:4197 — driver would hang or busy-loop without real MediaTek hardware; disabled or stubbed
+DISABLE        /__symbols__:4205 — unknown MediaTek peripheral; disabled because QEMU cannot model it (TODO(verify))
+
+totals: 42 kept, 50 replaced, 478 disabled/stubbed

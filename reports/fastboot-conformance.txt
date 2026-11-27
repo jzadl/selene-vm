@@ -1,7 +1,7 @@
 # selene-vm CLI report: fastboot-conformance
 # command: selene-vm fastboot conformance
 # exit_code: 0
-# generated_utc: 2026-11-27T00:44:35Z
+# generated_utc: 2026-11-27T03:23:40Z
 
 [SKIP] external fastboot binary not found; conformance SKIP
   public source: AOSP platform_system_core (aosp-mirror/platform_system_core), fastboot/README.md, fastboot/device/commands.cpp, fastboot/fastboot.cpp, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d

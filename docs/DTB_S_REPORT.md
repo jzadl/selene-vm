@@ -12,36 +12,36 @@
 
 | Node | reg | Base | Size | Provenance |
 | --- | --- | --- | --- | --- |
-| `/memory` | from DTB | `0x40000000` | `0x3e605000` | `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/memory:reg:line 200 = <0x0 0x40000000 0x0 0x3E605000>` |
+| `/memory` | from DTB | `0x40000000` | `0x3e605000` | `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/memory:reg:line 230 = <0x00 0x40000000 0x00 0x3e605000>` |
 
 ## Interrupt map (first entries)
 
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/cache_parity:interrupts:line 192 = <0x0 0x16 0x4 0x0 0x17 0x4 0x0 0x18 0x4 0x0 0x19 0x4 0x0 0x1A 0x4 0x0 0x1B 0x4 0x0 0x1C 0x4 0x0 0x1D 0x4 0x0 0x13 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/mobicore:interrupts:line 208 = <0x0 0x129 0x1>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/tee_sanity:interrupts:line 212 = <0x0 0x12A 0x1>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/utos:interrupts:line 216 = <0x0 0x12B 0x1 0x0 0x12C 0x1>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pmu:interrupts:line 223 = <0x1 0x7 0x8>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/dsu-pmu-0:interrupts:line 228 = <0x0 0x12 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/interrupt-controller:interrupts:line 302 = <0x1 0x9 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/timer:interrupts:line 326 = <0x1 0xD 0x8 0x1 0xE 0x8 0x1 0xB 0x8 0x1 0xA 0x8>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/infracfg_ao@10001000:interrupts:line 333 = <0x0 0x47 0x1>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/scp@10500000:interrupts:line 352 = <0x0 0xCD 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pinctrl:interrupts:line 426 = <0x0 0xBA 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sleep@10006000:interrupts:line 755 = <0x0 0xC3 0x8>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/toprgu@10007000:interrupts:line 761 = <0x0 0x9C 0x8>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apxgpt@10008000:interrupts:line 785 = <0x0 0xB9 0x8>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/hacc@1000a000:interrupts:line 791 = <0x0 0xCB 0x8>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apirq@1000b000:interrupts:line 796 = <0x0 0xBA 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000:interrupts:line 812 = <0x0 0xC2 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic:interrupts:line 820 = <0x90 0x4 0x90 0x0>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt-pmic:interrupts:line 831 = <0x30 0x4 0x32 0x4 0x31 0x4 0x33 0x4 0x70 0x4 0x71 0x4 0x52 0x4 0x53 0x4>`
-- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt6358_rtc:interrupts:line 1202 = <0x40 0x0>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/cache_parity:interrupts:line 221 = <0x00 0x16 0x04 0x00 0x17 0x04 0x00 0x18 0x04 0x00 0x19 0x04 0x00 0x1a 0x04 0x00 0x1b 0x04 0x00 0x1c 0x04 0x00 0x1d 0x04 0x00 0x13 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/mobicore:interrupts:line 240 = <0x00 0x129 0x01>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/tee_sanity:interrupts:line 245 = <0x00 0x12a 0x01>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/utos:interrupts:line 250 = <0x00 0x12b 0x01 0x00 0x12c 0x01>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pmu:interrupts:line 259 = <0x01 0x07 0x08>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/dsu-pmu-0:interrupts:line 265 = <0x00 0x12 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/interrupt-controller:interrupts:line 350 = <0x01 0x09 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/timer:interrupts:line 377 = <0x01 0x0d 0x08 0x01 0x0e 0x08 0x01 0x0b 0x08 0x01 0x0a 0x08>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/infracfg_ao@10001000:interrupts:line 385 = <0x00 0x47 0x01>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/scp@10500000:interrupts:line 407 = <0x00 0xcd 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pinctrl:interrupts:line 495 = <0x00 0xba 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sleep@10006000:interrupts:line 915 = <0x00 0xc3 0x08>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/toprgu@10007000:interrupts:line 922 = <0x00 0x9c 0x08>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apxgpt@10008000:interrupts:line 951 = <0x00 0xb9 0x08>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/hacc@1000a000:interrupts:line 958 = <0x00 0xcb 0x08>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apirq@1000b000:interrupts:line 964 = <0x00 0xba 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000:interrupts:line 983 = <0x00 0xc2 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic:interrupts:line 992 = <0x90 0x04 0x90 0x00>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt-pmic:interrupts:line 1004 = <0x30 0x04 0x32 0x04 0x31 0x04 0x33 0x04 0x70 0x04 0x71 0x04 0x52 0x04 0x53 0x04>`
+- `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt6358_rtc:interrupts:line 1433 = <0x40 0x00>`
 
 ## UART nodes
 
-- `/dma-controller@11000980`: compatible `"mediatek,mt6577-uart-dma"`, reg `<0x0 0x11000980 0x0 0x80 0x0 0x11000A00 0x0 0x80 0x0 0x11000A80 0x0 0x80 0x0 0x11000B00 0x0 0x80>`
-- `/serial@11002000`: compatible `"mediatek,mt6577-uart"`, reg `<0x0 0x11002000 0x0 0x1000>`
-- `/serial@11003000`: compatible `"mediatek,mt6577-uart"`, reg `<0x0 0x11003000 0x0 0x1000>`
+- `/dma-controller@11000980`: compatible `"mediatek,mt6577-uart-dma"`, reg `<0x00 0x11000980 0x00 0x80 0x00 0x11000a00 0x00 0x80 0x00 0x11000a80 0x00 0x80 0x00 0x11000b00 0x00 0x80>`
+- `/serial@11002000`: compatible `"mediatek,mt6577-uart"`, reg `<0x00 0x11002000 0x00 0x1000>`
+- `/serial@11003000`: compatible `"mediatek,mt6577-uart"`, reg `<0x00 0x11003000 0x00 0x1000>`
 
 ## MSDC / storage nodes
 
