@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-bootimg-inspect-r
 # command: selene-vm bootimg inspect /home/runner/work/selene-vm/selene-vm/firmware/r/12.5.12.0.RKUCNXM_boot.img
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:33Z
+# generated_utc: 2026-11-27T03:43:41Z
 
 generation r (detected from boot.img)
 detection: android_version=11.0.0 (FIRMWARE:r (/home/runner/work/selene-vm/selene-vm/firmware/r/12.5.12.0.RKUCNXM_boot.img:header.os_version))

@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-bootimg-inspect-s
 # command: selene-vm bootimg inspect /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:32Z
+# generated_utc: 2026-11-27T03:43:40Z
 
 generation s (detected from boot.img)
 detection: android_version=12.0.0 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.os_version))

@@ -1,7 +1,7 @@
 # Firmware S report — real `bootimg` release assets
 
 **Fidelity ladder:** release asset bytes and header fields are `EXACT`;
-DTB decompilation and trim are `FAITHFUL` when `dtc` is present;
+CI installed `dtc`, so DTB decompilation and trim are `FAITHFUL`;
 QEMU virt replacements and init service stubs are `STUB`/`SPEC`;
 missing GSI/system, vbmeta, super/LP metadata, and host tools are
 `UNSUPPORTED` or `TODO(verify)` and cause `SKIP`, never a false `PASS`.
@@ -28,7 +28,7 @@ string. No closest-match fallback is permitted.
 # selene-vm CLI report: phase3-bootimg-inspect-s
 # command: selene-vm bootimg inspect /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:32Z
+# generated_utc: 2026-11-27T03:43:40Z
 
 generation s (detected from boot.img)
 detection: android_version=12.0.0 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.os_version))
@@ -80,7 +80,7 @@ fdt_magic_count: 1
 # selene-vm CLI report: phase3-bootimg-validate-s
 # command: selene-vm bootimg validate /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img --generation s
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:32Z
+# generated_utc: 2026-11-27T03:43:40Z
 
 generation s (explicit --generation)
 detection: explicit; no closest match was chosen

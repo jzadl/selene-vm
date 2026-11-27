@@ -1,6 +1,6 @@
 # selene-vm workspace binary report: phase3-selene-dt-to-toml-s
 # command: /home/runner/work/selene-vm/selene-vm/target/debug/selene-dt-to-toml --dts /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts --profile /home/runner/work/selene-vm/selene-vm/selene.toml --out /home/runner/work/selene-vm/selene-vm/reports/phase3-selene-dt-to-toml-s.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:33Z
+# generated_utc: 2026-11-27T03:43:41Z
 
 Wrote 283 memory-map regions from /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts into /home/runner/work/selene-vm/selene-vm/reports/phase3-selene-dt-to-toml-s.toml

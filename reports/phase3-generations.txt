@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-generations
 # command: selene-vm phase3 generations
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:31Z
+# generated_utc: 2026-11-27T03:43:39Z
 
 vendor-generation axis: s, r
 manifest: profiles/selene/generations.toml

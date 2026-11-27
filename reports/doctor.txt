@@ -1,11 +1,11 @@
 # selene-vm CLI report: doctor
-# command: selene-vm doctor /tmp/tmp.Kl5ndn9faN/build-out --device phase1-reports --dir /tmp/tmp.Kl5ndn9faN/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm doctor /tmp/tmp.VRT0xOAWId/build-out --device phase1-reports --dir /tmp/tmp.VRT0xOAWId/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:25Z
+# generated_utc: 2026-11-27T03:43:33Z
 
-[ASK] supply --generation or a matching boot.img; no closest match was chosen (firmware inspector failed for /tmp/tmp.Kl5ndn9faN/build-out/boot.img: expected header version 2 for supplied firmware, got 0
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (firmware inspector failed for /tmp/tmp.VRT0xOAWId/build-out/boot.img: expected header version 2 for supplied firmware, got 0
 )
-selene-vm doctor: /tmp/tmp.Kl5ndn9faN/build-out
+selene-vm doctor: /tmp/tmp.VRT0xOAWId/build-out
 [PASS] boot.img fits boot_a (0x2004 <= 0x4000000)
 [PASS] boot.img: image fits in boot partition 0x4000000
 [PASS] boot.img: page_size 0x1000 is sane

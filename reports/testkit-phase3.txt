@@ -1,7 +1,7 @@
 # selene-vm CLI report: testkit-phase3
 # command: selene-vm testkit run --scenario /home/runner/work/selene-vm/selene-vm/crates/selene-testkit/scenarios/phase3.toml --selene-vm /home/runner/work/selene-vm/selene-vm/target/debug/selene-vm --workdir /home/runner/work/selene-vm/selene-vm
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:35Z
+# generated_utc: 2026-11-27T03:43:44Z
 
 scenario: phase3 (17 / 17 steps passed)
 [PASS] generation axis status — OK (exit 0)

@@ -1,11 +1,11 @@
 # selene-vm CLI report: phase3-boot-s
 # command: selene-vm boot --generation s --headless --kernel-only --mode android
 # exit_code: 0
-# generated_utc: 2026-11-27T03:35:31Z
+# generated_utc: 2026-11-27T03:43:39Z
 
 generation s (explicit --generation)
 detection: explicit; no closest match was chosen
-missing: system.img or GSI system.img, qemu-system-aarch64, dtc
+missing: system.img or GSI system.img
 missing tools: qemu-system-aarch64, fastboot, adb
 missing files: system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)
 boot stages: [DirectKernel]
