@@ -124,11 +124,92 @@ we refuse to make** (`TODO(verify)`, `UNSUPPORTED`, fail-closed).
 ## Inputs and facts NOT consulted or NOT copied
 
 - REF-DUMP-1 is user-supplied fixture data, not a public source; it is treated
-  as the only exact hardware evidence.
+  as the only exact fastboot evidence.
+- The `bootimg` Release assets and the connected-Dropbox mirror are
+  user-supplied firmware, not public hardware documentation. Their exact file
+  names, sizes, and SHA-256 values are in `firmware/MANIFEST.toml` and
+  `docs/FIRMWARE_S_REPORT.md`; binaries are gitignored and never committed.
 - No MediaTek datasheet, real selene scatter file, GPT/EXT_CSD dump,
   `preloader.bin`, `lk.img`, USB descriptor dump, USB trace, BROM/LK trace,
-  vendor DTS, defconfig, fstab, stock firmware, AVB key, or real `super.img`
-  LP metadata was supplied.
-- No real device USB ID, DA payload, BROM register, hwcode, memory address,
-  interrupt, or Android-specific GPT GUID was invented. All remain
-  `TODO(verify)` / `UNSUPPORTED` or are explicit synthetic STUB inputs.
+  AVB key, real `vbmeta.img`, real `super.img` LP metadata, `vendor_boot.img`,
+  full vendor/system/GSI image, or stock kernel source/defconfig was supplied.
+- No real device USB ID, DA payload, BROM register, hwcode, Android-specific
+  GPT GUID, logical partition size/group, Virtual A/B snapshot value, or QEMU
+  hardware register was invented. Those remain `TODO(verify)` / `UNSUPPORTED`
+  or are explicit `STUB`/`SPEC` QEMU substitutions.
+- USB, UDP, USB/IP, real BROM/preloader handshake, DA loading, and
+  hardware-in-the-loop conformance remain `UNSUPPORTED`.
+
+## 7. Android boot image header (Phase 3)
+
+- **Source:** AOSP `system/tools/mkbootimg`, file
+  `include/bootimg/bootimg.h`, mirrored as
+  `LineageOS/android_system_tools_mkbootimg`, ref `lineage-21.0`, commit
+  `90054adc0017398ae868e990e85fd8dc58020c75`, blob
+  `8ad95a8eeaaf1397160cdb26f3a8bfddabd27fc0`.
+- **URL:** `https://github.com/LineageOS/android_system_tools_mkbootimg/blob/lineage-21.0/include/bootimg/bootimg.h`
+- **What it established:** v0/v1/v2 field offsets used by `selene-bootimg`
+  and `scripts/firmware_inspect.py`: kernel/ramdisk/second sizes, page size,
+  header version, `os_version`, cmdline, v1 recovery DTBO, v2 `dtb_size` and
+  `dtb_addr`; `os_version` encodes Android `A.B.C`, year-2000, and month.
+- **Where used:** `crates/selene-bootimg/src/lib.rs`,
+  `scripts/firmware_inspect.py`, `docs/FIRMWARE_S_REPORT.md`, and generation
+  detection in `crates/selene-profile/src/generation.rs`.
+
+## 8. Android DT table / DTBO format (Phase 3)
+
+- **Sources:** Android Open Source Project “DTB and DTBO partitions”
+  documentation, `https://source.android.com/docs/core/architecture/dto/partitions`;
+  AOSP `platform/system/libufdt` `utils/README.md` and `utils/src/dt_table.h`,
+  e.g. tag `android-9.0.0_r47` at
+  `https://android.googlesource.com/platform/system/libufdt/+/refs/tags/android-9.0.0_r47/utils/README.md`;
+  U-Boot's mirrored `include/dt_table.h` at
+  `https://github.com/u-boot/u-boot/blob/master/include/dt_table.h`.
+- **What it established:** `DT_TABLE_MAGIC 0xd7b7ab1e`, 32-byte
+  `dt_table_header`, 32-byte `dt_table_entry`, `dt_entry_count`,
+  `dt_entries_offset`, `dt_size`, and `dt_offset`; a single DTB still uses the
+  table with `dt_entry_count = 1`.
+- **Where used:** `crates/selene-bootimg::android_dt_fdt_blob`,
+  `scripts/firmware_inspect.py`, `scripts/dtb_to_dts.py`, and the real S/R
+  DTB reports. No FDT offset was guessed.
+
+## 9. QEMU `virt`, device-tree compiler, and Python fallback (Phase 3)
+
+- **Sources:** QEMU ARM `virt` documentation,
+  `https://qemu.readthedocs.io/en/v7.2.19/system/arm/virt.html` and
+  `https://wiki.qemu.org/index.php/Documentation/Platforms/ARM`; QEMU 10.1
+  `virt` page `https://qemu.eu/doc/10.1/system/arm/virt.html`; Device Tree
+  Compiler (`dtc`) shipped by Ubuntu's `device-tree-compiler` package;
+  Python `fdt==0.3.3` from PyPI (`https://pypi.org/project/fdt/`).
+- **What it established:** `virt` is a generic platform with PL011, GICv3,
+  virtio-mmio, KVM on aarch64 hosts, and TCG elsewhere; supported CPU models
+  include `cortex-a76` but not a full A75/A55 big.LITTLE reproduction. The
+  `dtc -I dtb -O dts` command is the real decompiler; Python `fdt` is a
+  labelled STUB fallback used only when `dtc` is absent.
+- **Where used:** `profiles/selene/gen-s.toml`, `profiles/selene/gen-r.toml`,
+  `crates/selene-qemu/src/lib.rs`, `crates/selene-dt/src/lib.rs`,
+  `scripts/dtb_to_dts.py`, `scripts/dtb_report.py`,
+  `docs/DTB_S_REPORT.md`, `docs/DTB_R_REPORT.md`.
+
+## 10. Generic arm64 kernel fallback source
+
+- **Source:** `gregkh/linux` Linux stable mirror, tag `v6.6`, commit
+  `5260836abb7056beed3f3f0d0e4262c11f36f0d0`, exact tarball
+  `https://codeload.github.com/gregkh/linux/tar.gz/refs/tags/v6.6`.
+- **SHA-256:** `9a72c005a62f109f96ee00552502d16c4f06c248e6baba1629506627396ac0a7`;
+  size 229,314,609 bytes.
+- **Where used:** `docs/GENERIC_KERNEL_FALLBACK.md` only. It is a documented
+  STUB fallback, not a substitute for the S/R boot.img kernels; exact stock
+  kernel source/config remains `TODO(verify)`.
+
+## 11. Public MIUI listing used only for conflict notice
+
+- **Source:** XiaomiROM download page
+  `https://xiaomirom.com/en/download/redmi-10-10-2022-10-prime-selene-stable-V14.0.7.0.TKUMIXM/`
+  and mirom.ezbox.idv.tw selene listing
+  `https://mirom.ezbox.idv.tw/en/phone/selene/`.
+- **What it established:** public listings describe
+  `V14.0.7.0.TKUMIXM` as MIUI 14 / Android 13 / April 2024. The real boot.img
+  header says Android 12.0.0 / 2024-04 and the ramdisk contains conflicting
+  `13` build props. `docs/FIRMWARE_S_REPORT.md` reports the conflict and
+  detection continues with firmware values, not the public listing.

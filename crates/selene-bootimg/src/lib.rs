@@ -472,6 +472,59 @@ fn count_fdt(d: &[u8]) -> usize {
     d.windows(4).filter(|w| u32::from_be_bytes([w[0], w[1], w[2], w[3]]) == FDT_MAGIC).count()
 }
 
+
+/// Split a real FDT blob out of an Android DT table (`dt_table.h`).
+///
+/// The S/R boot.img v2 `dtb` section is a DT table wrapper, not a bare FDT.
+/// This function never guesses an offset: it reads `dt_entries_offset`,
+/// `dt_entry_count`, and the first entry's `dt_size`/`dt_offset` from the
+/// header, then validates the FDT magic. A bare FDT is returned unchanged.
+pub fn android_dt_fdt_blob(dtb: &[u8]) -> Result<Vec<u8>> {
+    if dtb.len() >= 4 {
+        let mut c = Cursor::new(&dtb[0..4]);
+        if c.read_u32::<BigEndian>()? == FDT_MAGIC {
+            return Ok(dtb.to_vec());
+        }
+    }
+    if dtb.len() < 32 {
+        bail!("TODO(verify): DTB section is only {} bytes; no Android DT table header", dtb.len());
+    }
+    let mut c = Cursor::new(&dtb[0..32]);
+    let magic = c.read_u32::<BigEndian>()?;
+    if magic != DT_TABLE_MAGIC {
+        bail!("TODO(verify): DTB section magic 0x{:08x} is neither FDT nor Android DT table", magic);
+    }
+    let total_size = c.read_u32::<BigEndian>()? as usize;
+    let header_size = c.read_u32::<BigEndian>()? as usize;
+    let entry_size = c.read_u32::<BigEndian>()? as usize;
+    let count = c.read_u32::<BigEndian>()? as usize;
+    let entries_offset = c.read_u32::<BigEndian>()? as usize;
+    let _page_size = c.read_u32::<BigEndian>()?;
+    let _version = c.read_u32::<BigEndian>()?;
+    if total_size > dtb.len() || header_size > dtb.len() || entries_offset > dtb.len() || count == 0 {
+        bail!("TODO(verify): Android DT table header is inconsistent (total_size {}, header_size {}, count {})", total_size, header_size, count);
+    }
+    if count > 1 {
+        bail!("TODO(verify): Android DT table has {} entries; select one DTB explicitly instead of concatenating blobs", count);
+    }
+    let mut out = Vec::new();
+    for i in 0..count {
+        let off = entries_offset.saturating_add(i.saturating_mul(entry_size));
+        let raw = dtb.get(off..off.saturating_add(32)).context("truncated Android DT table entry")?;
+        let mut e = Cursor::new(raw);
+        let dt_size = e.read_u32::<BigEndian>()? as usize;
+        let dt_offset = e.read_u32::<BigEndian>()? as usize;
+        let _id = e.read_u32::<BigEndian>()?;
+        let _rev = e.read_u32::<BigEndian>()?;
+        let blob = slice(dtb, dt_offset, dt_size, "Android DT table FDT")?;
+        if blob.len() < 4 || u32::from_be_bytes([blob[0], blob[1], blob[2], blob[3]]) != FDT_MAGIC {
+            bail!("TODO(verify): Android DT table entry {} is not an FDT at 0x{:x}", i, dt_offset);
+        }
+        out.extend_from_slice(&blob);
+    }
+    Ok(out)
+}
+
 /// Print every header field and all derived sizes.
 pub fn inspect_text(img: &BootImage) -> String {
     let mut s = String::new();
@@ -725,4 +778,27 @@ mod tests {
         assert_eq!(img.dtb.len(), 4);
         assert!(img.warnings.iter().any(|w| w.contains("TODO(verify)")));
     }
+    #[test]
+    fn android_dt_table_is_split_without_guessing_offsets() {
+        let fdt = vec![0xd0, 0x0d, 0xfe, 0xed, 0, 0, 0, 8];
+        let mut table = vec![0u8; 96];
+        let mut c = Cursor::new(&mut table[0..32]);
+        c.write_u32::<BigEndian>(DT_TABLE_MAGIC).unwrap();
+        c.write_u32::<BigEndian>(96).unwrap();
+        c.write_u32::<BigEndian>(32).unwrap(); // header_size
+        c.write_u32::<BigEndian>(32).unwrap(); // entry_size
+        c.write_u32::<BigEndian>(1).unwrap(); // entry_count
+        c.write_u32::<BigEndian>(32).unwrap(); // entries_offset
+        c.write_u32::<BigEndian>(2048).unwrap();
+        c.write_u32::<BigEndian>(0).unwrap();
+        let mut e = Cursor::new(&mut table[32..64]);
+        e.write_u32::<BigEndian>(fdt.len() as u32).unwrap();
+        e.write_u32::<BigEndian>(64).unwrap();
+        // id/rev/custom remain zero.
+        table[64..64 + fdt.len()].copy_from_slice(&fdt);
+        let out = android_dt_fdt_blob(&table).unwrap();
+        assert_eq!(out, fdt);
+        assert_eq!(android_dt_fdt_blob(&fdt).unwrap(), fdt);
+    }
+
 }

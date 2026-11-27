@@ -159,27 +159,50 @@ pub fn parse_dts(path: &Path) -> Result<DtsFacts> {
     Ok(facts)
 }
 
-/// Build the `memory_map` profile section from a DTS. Fails closed on a
-/// missing or unusable DTS; never fills gaps from memory.
-pub fn build_memory_map(dts_path: &Path) -> Result<MemoryMap> {
-    let facts = parse_dts(dts_path)?;
+/// Build the `memory_map` profile section from a DTS, with an explicit
+/// provenance label. Phase 3 passes `FIRMWARE:<generation>` so every value
+/// cites the real boot.img DTB. Fails closed on a missing or unusable DTS;
+/// never fills gaps from memory.
+pub fn build_memory_map_with_provenance(dts_path: &Path, provenance: &str) -> Result<MemoryMap> {
+    let mut facts = parse_dts(dts_path)?;
+    let prefix = format!("{} (", provenance);
+    for region in &mut facts.memory {
+        region.provenance = region.provenance.replacen("REPO (", &prefix, 1);
+        if provenance.starts_with("FIRMWARE:") {
+            region.fidelity = FIDELITY_EXACT.to_string();
+            if region.note.starts_with("Memory node from DTS") {
+                region.note = "Memory/reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB".to_string();
+            } else if region.note.starts_with("Peripheral reg from DTS") {
+                region.note = "Peripheral reg value read from the real boot.img DTB; QEMU virt replacement is SPEC/STUB".to_string();
+            }
+        }
+    }
+    for irq in &mut facts.interrupts {
+        *irq = irq.replacen("REPO (", &prefix, 1);
+    }
     let mut todo = vec![
         "CPU topology, GIC type, timer, UART, MSDC, and PMIC register maps: TODO(verify) from this DTS and the kernel drivers.".into(),
-        "cmdline: TODO(verify) from boot.img / chosen/bootargs.".into(),
+        format!("cmdline: TODO(verify) from boot.img / chosen/bootargs; provenance {}", provenance),
     ];
     if let Some(bootargs) = &facts.chosen_bootargs {
         todo.push(format!("chosen/bootargs found: {:?}; TODO(verify) against boot.img cmdline", bootargs));
     } else {
         todo.push("No chosen/bootargs in the DTS; TODO(verify) cmdline from boot.img.".into());
     }
+    let fidelity = if provenance.starts_with("FIRMWARE:") { FIDELITY_EXACT } else { FIDELITY_FAITHFUL };
     Ok(MemoryMap {
         source: facts.path.clone(),
-        provenance: PROV_REPO.to_string(),
-        fidelity: FIDELITY_FAITHFUL.to_string(),
+        provenance: provenance.to_string(),
+        fidelity: fidelity.to_string(),
         interrupts: facts.interrupts.clone(),
         todo_verify: todo,
         regions: facts.memory.clone(),
     })
+}
+
+/// Backwards-compatible wrapper used by older callers and unit tests.
+pub fn build_memory_map(dts_path: &Path) -> Result<MemoryMap> {
+    build_memory_map_with_provenance(dts_path, PROV_REPO)
 }
 
 #[cfg(test)]

@@ -1,0 +1,61 @@
+# Generated from reports/r-dtb.dts by scripts/dtb_report.py. Do not edit by hand.
+[memory_map]
+source = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts)"
+provenance = "FIRMWARE:r"
+fidelity = "FAITHFUL"
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/cache_parity:interrupts:line 192 = <0x0 0x16 0x4 0x0 0x17 0x4 0x0 0x18 0x4 0x0 0x19 0x4 0x0 0x1A 0x4 0x0 0x1B 0x4 0x0 0x1C 0x4 0x0 0x1D 0x4 0x0 0x13 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/mobicore:interrupts:line 208 = <0x0 0x129 0x1>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/tee_sanity:interrupts:line 212 = <0x0 0x12A 0x1>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/utos:interrupts:line 216 = <0x0 0x12B 0x1 0x0 0x12C 0x1>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pmu:interrupts:line 223 = <0x1 0x7 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/dsu-pmu-0:interrupts:line 228 = <0x0 0x12 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/interrupt-controller:interrupts:line 295 = <0x1 0x9 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/timer:interrupts:line 319 = <0x1 0xD 0x8 0x1 0xE 0x8 0x1 0xB 0x8 0x1 0xA 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/infracfg_ao@10001000:interrupts:line 326 = <0x0 0x47 0x1>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/scp@10500000:interrupts:line 345 = <0x0 0xCD 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pinctrl:interrupts:line 419 = <0x0 0xBA 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sleep@10006000:interrupts:line 748 = <0x0 0xC3 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/toprgu@10007000:interrupts:line 754 = <0x0 0x9C 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/apxgpt@10008000:interrupts:line 778 = <0x0 0xB9 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/hacc@1000a000:interrupts:line 784 = <0x0 0xCB 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/apirq@1000b000:interrupts:line 789 = <0x0 0xBA 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000:interrupts:line 805 = <0x0 0xC2 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000/mt6358-pmic:interrupts:line 813 = <0x90 0x4 0x90 0x0>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt-pmic:interrupts:line 824 = <0x30 0x4 0x32 0x4 0x31 0x4 0x33 0x4 0x70 0x4 0x71 0x4 0x52 0x4 0x53 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt6358_rtc:interrupts:line 1196 = <0x40 0x0>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/kp@10010000:interrupts:line 1234 = <0x0 0x49 0x2>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sys_timer@10017000:interrupts:line 1283 = <0x0 0xCF 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sys_cirq@10204000:interrupts:line 1338 = <0x0 0x127 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/m4u@10205000:interrupts:line 1354 = <0x0 0xAE 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/devapc@10207000:interrupts:line 1360 = <0x0 0x9F 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/bus_dbg@10208000:interrupts:line 1371 = <0x0 0x9E 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif0@10209000:interrupts:line 1377 = <0x0 0xA4 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif1@1020b000:interrupts:line 1386 = <0x0 0xA6 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/trng@1020f000:interrupts:line 1403 = <0x0 0xB0 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/dxcc_sec@10210000:interrupts:line 1408 = <0x0 0xB1 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/cq_dma@10212000:interrupts:line 1417 = <0x0 0x86 0x8 0x0 0x87 0x8 0x0 0x88 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/emi@10219000:interrupts:line 1445 = <0x0 0xA1 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/apcldmamisc@1021b800:interrupts:line 1470 = <0x0 0xB4 0x4>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/mdcldma@10014000:interrupts:line 1495 = <0x0 0xB4 0x4 0x0 0xA4 0x8 0x0 0xA5 0x8 0x0 0x4B 0x2>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/gce@10238000:interrupts:line 1553 = <0x0 0xAA 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/gce_mbox@10238000:interrupts:line 1709 = <0x0 0xAA 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/gce_mbox_svp@10238000:interrupts:line 1736 = <0x0 0xAA 0x8 0x0 0xAB 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif2@1023c000:interrupts:line 1745 = <0x0 0xA0 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif3@1023e000:interrupts:line 1754 = <0x0 0xA3 0x8>
+# interrupt: FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sspm@10440000:interrupts:line 1885 = <0x0 0xD7 0x4 0x0 0xDA 0x4 0x0 0xDB 0x4 0x0 0xDC 0x4 0x0 0xDD 0x4 0x0 0xDE 0x4>
+interrupts = ["FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/cache_parity:interrupts:line 192 = <0x0 0x16 0x4 0x0 0x17 0x4 0x0 0x18 0x4 0x0 0x19 0x4 0x0 0x1A 0x4 0x0 0x1B 0x4 0x0 0x1C 0x4 0x0 0x1D 0x4 0x0 0x13 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/mobicore:interrupts:line 208 = <0x0 0x129 0x1>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/tee_sanity:interrupts:line 212 = <0x0 0x12A 0x1>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/utos:interrupts:line 216 = <0x0 0x12B 0x1 0x0 0x12C 0x1>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pmu:interrupts:line 223 = <0x1 0x7 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/dsu-pmu-0:interrupts:line 228 = <0x0 0x12 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/interrupt-controller:interrupts:line 295 = <0x1 0x9 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/timer:interrupts:line 319 = <0x1 0xD 0x8 0x1 0xE 0x8 0x1 0xB 0x8 0x1 0xA 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/infracfg_ao@10001000:interrupts:line 326 = <0x0 0x47 0x1>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/scp@10500000:interrupts:line 345 = <0x0 0xCD 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pinctrl:interrupts:line 419 = <0x0 0xBA 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sleep@10006000:interrupts:line 748 = <0x0 0xC3 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/toprgu@10007000:interrupts:line 754 = <0x0 0x9C 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/apxgpt@10008000:interrupts:line 778 = <0x0 0xB9 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/hacc@1000a000:interrupts:line 784 = <0x0 0xCB 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/apirq@1000b000:interrupts:line 789 = <0x0 0xBA 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000:interrupts:line 805 = <0x0 0xC2 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000/mt6358-pmic:interrupts:line 813 = <0x90 0x4 0x90 0x0>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt-pmic:interrupts:line 824 = <0x30 0x4 0x32 0x4 0x31 0x4 0x33 0x4 0x70 0x4 0x71 0x4 0x52 0x4 0x53 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt6358_rtc:interrupts:line 1196 = <0x40 0x0>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/kp@10010000:interrupts:line 1234 = <0x0 0x49 0x2>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sys_timer@10017000:interrupts:line 1283 = <0x0 0xCF 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sys_cirq@10204000:interrupts:line 1338 = <0x0 0x127 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/m4u@10205000:interrupts:line 1354 = <0x0 0xAE 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/devapc@10207000:interrupts:line 1360 = <0x0 0x9F 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/bus_dbg@10208000:interrupts:line 1371 = <0x0 0x9E 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif0@10209000:interrupts:line 1377 = <0x0 0xA4 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif1@1020b000:interrupts:line 1386 = <0x0 0xA6 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/trng@1020f000:interrupts:line 1403 = <0x0 0xB0 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/dxcc_sec@10210000:interrupts:line 1408 = <0x0 0xB1 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/cq_dma@10212000:interrupts:line 1417 = <0x0 0x86 0x8 0x0 0x87 0x8 0x0 0x88 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/emi@10219000:interrupts:line 1445 = <0x0 0xA1 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/apcldmamisc@1021b800:interrupts:line 1470 = <0x0 0xB4 0x4>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/mdcldma@10014000:interrupts:line 1495 = <0x0 0xB4 0x4 0x0 0xA4 0x8 0x0 0xA5 0x8 0x0 0x4B 0x2>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/gce@10238000:interrupts:line 1553 = <0x0 0xAA 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/gce_mbox@10238000:interrupts:line 1709 = <0x0 0xAA 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/gce_mbox_svp@10238000:interrupts:line 1736 = <0x0 0xAA 0x8 0x0 0xAB 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif2@1023c000:interrupts:line 1745 = <0x0 0xA0 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/ap_ccif3@1023e000:interrupts:line 1754 = <0x0 0xA3 0x8>", "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/sspm@10440000:interrupts:line 1885 = <0x0 0xD7 0x4 0x0 0xDA 0x4 0x0 0xDB 0x4 0x0 0xDC 0x4 0x0 0xDD 0x4 0x0 0xDE 0x4>"]
+todo_verify = ["QEMU GICv3, arch timer, PL011, and virtio-mmio replacements are SPEC/STUB, not hardware facts.", "The MT6768 clocks, regulators, PMIC driver semantics, and MSDC timing remain TODO(verify) with a real kernel/driver source."]
+
+[chosen]
+bootargs = "console=tty0 console=ttyS0,921600n1 root=/dev/ram vmalloc=400M slub_debug=OFZPU swiotlb=noforce cgroup.memory=nosocket,nokmem firmware_class.path=/vendor/firmware page_owner=on loop.max_part=7"
+bootargs_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/chosen:bootargs"
+
+[[memory_map.regions]]
+name = "/memory"
+node = "/memory"
+base = "0x40000000"
+size = "0x3e605000"
+provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts):/memory:reg:line 200 = <0x0 0x40000000 0x0 0x3E605000>"
+fidelity = "EXACT"
+note = "memory/reserved-memory region from the real boot.img DTB"
+

@@ -3,6 +3,15 @@
 .DS_Store
 # Virtual devices are user state, never committed.
 /.selene-vm/
+# Firmware binaries come from Releases/Dropbox and are never committed.
+/firmware/s/
+/firmware/r/
+/firmware/tmp/
+/dropbox/
 *.img
 *.qcow2
+*.zip
 !fixtures/*.img
+# Generated QEMU/initramfs scratch artifacts are binary, never committed.
+*.cpio
+__pycache__/

@@ -1,0 +1,46 @@
+# Guest storage shim configuration. Fidelity: STUB/SPEC.
+# The shim creates /dev/block/by-name/* symlinks so a stock fstab can be tried
+# unmodified under QEMU virtio-blk. It does not emulate eMMC boot areas.
+
+[storage]
+backend = "virtio-blk"
+device = "/dev/vda"
+partition_table = "GPT from the Phase 1 overlay disk"
+fidelity = "STUB"
+provenance = "DERIVED (QEMU virtio-blk mapping; real device eMMC layout is EXACT from REF-DUMP-1)"
+
+[by_name]
+# name = GPT partition name; slotted names get _a/_b aliases from the current slot.
+boot = "boot"
+dtbo = "dtbo"
+lk = "lk"
+logo = "logo"
+md1img = "md1img"
+metadata = "metadata"
+nvdata = "nvdata"
+nvram = "nvram"
+persist = "persist"
+protect1 = "protect1"
+protect2 = "protect2"
+super = "super"
+system = "system"
+vendor = "vendor"
+product = "product"
+userdata = "userdata"
+vbmeta = "vbmeta"
+vbmeta_system = "vbmeta_system"
+vbmeta_vendor = "vbmeta_vendor"
+
+[ab]
+active_slot = "a"
+slot_count = 2
+suffixes = ["_a", "_b"]
+create_unsuffixed_alias_for_active_slot = true
+provenance = "REF-DUMP-1 (slot-count:2, current-slot:a)"
+
+[tradeoffs]
+notes = [
+  "virtio-blk exposes one block device; the real MT6768 has eMMC user area plus BOOT1/BOOT2 and UFS-like aliases that are not modelled.",
+  "by-name symlinks are created from GPT labels; a stock MediaTek fstab that refers to /dev/block/platform/bootdevice/by-name still needs a bind mount or initrc override.",
+  "A/B suffix aliases follow the active slot from the profile; real bootloader slot arbitration is not emulated.",
+]

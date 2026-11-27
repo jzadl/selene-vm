@@ -1,0 +1,30 @@
+version = 1
+# Paths below are resolved against `root`, relative to this manifest's dir.
+root = "../.."
+base_profile = "selene.toml"
+firmware_manifest = "firmware/MANIFEST.toml"
+description = "Open-ended vendor-generation axis. Adding a key needs only a new overlay TOML and one manifest entry; no Rust code changes."
+
+[[generation]]
+key = "s"
+label = "SVendor"
+vendor_era = "MIUI 13/14 era vendor"
+overlay = "profiles/selene/gen-s.toml"
+patches = ["profiles/selene/dt-s.toml"]
+firmware = "firmware/s/14.0.7.0.TKUMIXM_boot.img"
+firmware_asset = "14.0.7.0.TKUMIXM_boot.img"
+status = "REAL"
+required_files = ["boot.img", "system.img or GSI system.img", "qemu-system-aarch64", "dtc"]
+present_files = ["boot.img"]
+
+[[generation]]
+key = "r"
+label = "RVendor"
+vendor_era = "MIUI 12 era vendor"
+overlay = "profiles/selene/gen-r.toml"
+patches = ["profiles/selene/dt-r.toml"]
+firmware = "firmware/r/12.5.12.0.RKUCNXM_boot.img"
+firmware_asset = "12.5.12.0.RKUCNXM_boot.img.zip"
+status = "PARTIAL_SKIP"
+required_files = ["boot.img", "vendor_boot.img if any", "vbmeta", "super/lpdump output", "system.img or GSI system.img", "qemu-system-aarch64", "dtc"]
+present_files = ["boot.img"]

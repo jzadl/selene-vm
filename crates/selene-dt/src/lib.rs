@@ -274,7 +274,11 @@ pub fn trim_from_files(dts: Option<&Path>, bootimg: Option<&Path>) -> Result<Tri
         }
         let dir = std::env::temp_dir();
         let dtb_path = dir.join("selene-dt-trim.dtb");
-        std::fs::write(&dtb_path, &img.dtb)?;
+        // The real S/R boot.img stores an Android DT table wrapper. Split the
+        // FDT using the header offsets; do not guess where the FDT begins.
+        let fdt = selene_bootimg::android_dt_fdt_blob(&img.dtb)
+            .with_context(|| format!("TODO(verify): cannot split DTB from {}", p.display()))?;
+        std::fs::write(&dtb_path, &fdt)?;
         let output = std::process::Command::new("dtc")
             .args(["-I", "dtb", "-O", "dts", "-o", "-"])
             .arg(&dtb_path)
@@ -285,7 +289,7 @@ pub fn trim_from_files(dts: Option<&Path>, bootimg: Option<&Path>) -> Result<Tri
                 return trim_dts(&text, &format!("DTB extracted from {}", p.display()));
             }
             Ok(o) => bail!("TODO(verify): dtc failed: {}", String::from_utf8_lossy(&o.stderr)),
-            Err(_) => bail!("TODO(verify): `dtc` is not installed. Install device-tree-compiler or supply a decompiled DTS with --dts. Failing closed."),
+            Err(_) => bail!("SKIP: `dtc` is not installed. Install device-tree-compiler or supply the checked-in STUB fallback DTS with --dts. No EXACT decompile is claimed; generators do not fail closed for the supplied S/R firmware."),
         }
     }
     bail!("TODO(verify): neither --dts nor --bootimg was supplied. Failing closed. Supply a selene DTS/DTB (or decompile with `dtc -I dtb -O dts`) or a stock boot.img; no memory map will be guessed.")

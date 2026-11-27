@@ -120,6 +120,18 @@ mod tests {
     }
 
     #[test]
+    fn phase3_scenario_parses_and_is_parametrized() {
+        let scenario = parse_scenario(include_str!("../scenarios/phase3.toml")).unwrap();
+        assert_eq!(scenario.name, "phase3");
+        assert!(scenario.steps.len() >= 10);
+        let all_argv = scenario.steps.iter().flat_map(|s| s.argv.iter()).cloned().collect::<Vec<_>>().join(" ");
+        assert!(all_argv.contains("--generation s"));
+        assert!(all_argv.contains("--generation r"));
+        assert!(scenario.steps.iter().any(|s| s.argv.first().map(String::as_str) == Some("boot")));
+        assert!(scenario.steps.iter().any(|s| s.argv.first().map(String::as_str) == Some("phase3")));
+    }
+
+    #[test]
     fn phase2_scenario_parses() {
         let scenario = parse_scenario(include_str!("../scenarios/phase2.toml")).unwrap();
         assert_eq!(scenario.name, "phase2");

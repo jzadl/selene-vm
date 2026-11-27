@@ -1,19 +1,25 @@
 # selene-vm
 
 `selene-vm` is a greenfield Rust workspace for a **host-side virtual Xiaomi
-Redmi 10 2022 (`selene`) device**. Phase 1 and Phase 2 are delivered on this
+Redmi 10 2022 (`selene`) device**. Phases 1, 2, and 3 are delivered on this
 branch. Phase 1 builds a reproducible device profile from the repaired
 `REF-DUMP-1` `fastboot getvar all` dump, writes a virtual GPT, flashes synthetic
 STUB images offline, validates boot/AVB/super/GPT structure, and provides
 snapshot / wipe / restore over a sparse copy-on-write disk overlay. Phase 2 adds
 an AOSP-faithful **fastboot TCP v1 client/server**, profile-driven live variables,
-bounded virtual flashing/erasing, slot handling, a conservative fail-closed
-MediaTek scatter parser, CLI commands, tests, and generated reports.
+bounded virtual flashing/erasing, slot handling, conservative fail-closed
+MediaTek scatter parsing, CLI commands, tests, and generated reports. Phase 3
+adds real `bootimg` Release firmware facts, an open-ended `vendor_generation`
+axis, DTB/DTS extraction and trimming, generation-aware profiles/CLI, QEMU
+`virt` launch/report/snapshot plumbing, and clean SKIPs for missing tools/images.
 
-**Phase 3 (QEMU boot) and Phase 4 (polish/conformance) remain `UNSUPPORTED`
-scaffolding.** USB, UDP, USB/IP, real BROM/DA, hardware-in-the-loop conformance,
-and QEMU boot are not implemented. Phase 2 was delivered on the fixed active
-branch `arena/d5ae37ae-selene-vm`; no separate phase-2 branch was created.
+**Phase 4 (polish/conformance) remains `UNSUPPORTED`.** A full Android userspace
+boot, `sys.boot_completed=1`, `adb shell getprop`, recovery userspace, and
+hardware-in-the-loop conformance are not claimed: `qemu-system-aarch64`,
+`dtc`, `fastboot`, `adb`, GSI/system images, `vbmeta.img`, and `super.img`/LP
+metadata are absent on the evidence runner. Missing host tools produce `SKIP`,
+never a false `PASS`. USB, UDP, USB/IP, real BROM/DA, and physical-phone
+conformance remain `UNSUPPORTED`.
 
 The repository originally contained only `LICENSE` (MIT, © 2026 jzadl). That
 file is the only reused artifact; every other file is new.
@@ -23,155 +29,146 @@ file is the only reused artifact; every other file is new.
 ```text
   fixtures/selene-          +---------------------------+      selene.toml
   getvar-ref1.txt --------> | selene-profile            | ------------------+
-  (REF-DUMP-1, 204         | getvar / import / dt      |                  |
+  (REF-DUMP-1, 204         | getvar/import/dt/generation                  |
    ordered lines)          +---------------------------+                  v
-  fixtures/selene-          +--------------------------------------------------+
-  scatter-stub.txt --------> | selene-vm CLI                                   |
-                             | Phase 1: import/export/validate, device/image,  |
-                             | gpt, bootimg, avb, super, fixtures, flash,     |
-                             | doctor, dt-to-toml, dt-trim, testkit           |
-                             | Phase 2: fastboot, brom                        |
+  GitHub Release bootimg     +--------------------------------------------------+
+  + Dropbox mirror --------> | firmware/MANIFEST.toml + scripts               |
+  (real S/R boot.img)        | header/DTB/ramdisk facts, checksum fetch       |
+                             +---------------------------+                  |
+  profiles/selene/ --------> | generations.toml + gen-s/r + dt-s/r + shims   |
+                             +---------------------------+                  |
+                             | selene-vm CLI                                   |
+                             | Phase 1+2 commands, bootimg/validate,          |
+                             | doctor/create/flash/fastboot/boot/phase3       |
                              +--------------------------------------------------+
                                   |          |          |          |
                                   v          v          v          v
                           +-----------+ +----------+ +----------+ +------------+
                           | selene-   | | selene-  | | selene-  | | selene-    |
-                          | image     | | gpt      | | bootimg  | | avb        |
-                          | overlay   | | CRC      | | v0/v3    | | libavb     |
+                          | image/gpt | | bootimg  | | avb/super| | dt         |
                           +-----------+ +----------+ +----------+ +------------+
                                   |          |          |          |
                                   v          v          v          v
                           +--------------------------------------------------+
-                          | selene-super / selene-dt / selene-testkit         |
-                          | LP metadata, DTS fail-closed, phase1+2 scenarios  |
+                          | selene-fastboot / brom / qemu / testkit            |
+                          | TCP FB01, fail-closed scatter, QEMU virt plan,     |
+                          | generation-parametrized Phase 3 scenario          |
                           +--------------------------------------------------+
-
-  Phase 2 transport boundary:
-      selene-fastboot  TCP FB01 client/server + ProfileDiskBackend
-      selene-brom      fail-closed scatter parser + real-BROM UNSUPPORTED
-      selene-qemu      Phase 3 UNSUPPORTED scaffold
 ```
 
 `disk.base.img` holds immutable factory geometry (including the GPT);
 `disk.overlay.img` holds every flashed payload and guest write. The preloader
 family is mapped to separate `emmc-boot1.img` / `emmc-boot2.img` files
-(DERIVED, `TODO(verify)`). The Phase 2 TCP backend writes to the same overlay,
-never to a physical phone.
+(DERIVED, `TODO(verify)`). Firmware binaries are gitignored and never
+committed; only `firmware/MANIFEST.toml` with exact sizes/SHA-256 is checked in.
 
 ## Quick start (on a machine with Rust)
 
 ```sh
-# Build and test the whole workspace (103 tests, green on GitHub Actions).
+# Build and test the whole workspace (green on GitHub Actions).
 cargo test --workspace --all-targets
 
 # Import REF-DUMP-1 to a fresh per-device profile (new serial/token).
 cargo run -p selene-vm -- import-getvar fixtures/selene-getvar-ref1.txt \
   --out selene.toml
 
-# Validate, re-export/diff, and generate synthetic STUB build output.
+# Phase 1/2 offline device, GPT, flash, doctor, fastboot selftest.
 cargo run -p selene-vm -- profile-validate --profile selene.toml
-cargo run -p selene-vm -- getvar-export --profile selene.toml \
-  --diff fixtures/selene-getvar-ref1.txt
-cargo run -p selene-vm -- fixtures make-build --out build-out \
-  --profile selene.toml
-
-# Create a virtual device, write GPT, flash offline, and run doctor.
 cargo run -p selene-vm -- device create selene --profile selene.toml
 cargo run -p selene-vm -- gpt create --device selene --profile selene.toml
-cargo run -p selene-vm -- flash-offline build-out --device selene \
-  --profile selene.toml
-cargo run -p selene-vm -- doctor build-out --device selene \
-  --profile selene.toml
+cargo run -p selene-vm -- fixtures make-build --out build-out --profile selene.toml
+cargo run -p selene-vm -- flash-offline build-out --device selene --profile selene.toml
+cargo run -p selene-vm -- doctor build-out --device selene --profile selene.toml
+cargo run -p selene-vm -- fastboot selftest --device selene --profile selene.toml
 
-# Phase 2: status, one-process TCP selftest, and input-driven scatter parse.
-cargo run -p selene-vm -- fastboot status
-cargo run -p selene-vm -- brom status
-cargo run -p selene-vm -- fastboot selftest --device selene \
-  --profile selene.toml --out .selene-vm/phase2-selftest.txt
-cargo run -p selene-vm -- brom parse-scatter \
-  fixtures/selene-scatter-stub.txt --out .selene-vm/scatter.json
-
-# Optional: run a real TCP server, then query it with the built-in client.
-cargo run -p selene-vm -- fastboot serve --device selene \
-  --profile selene.toml --listen 127.0.0.1:5554 \
-  --port-file .selene-vm/fastboot-port.txt
-cargo run -p selene-vm -- fastboot --server \
-  "$(cat .selene-vm/fastboot-port.txt)" getvar version
+# Phase 3: exact release assets, verified locally (binaries stay gitignored).
+bash scripts/fetch-firmware.sh --generation all
+python3 scripts/apply_generation_profiles.py
+cargo run -p selene-vm -- phase3 generations
+cargo run -p selene-vm -- bootimg inspect firmware/s/14.0.7.0.TKUMIXM_boot.img
+cargo run -p selene-vm -- bootimg validate firmware/s/14.0.7.0.TKUMIXM_boot.img --generation s
+cargo run -p selene-vm -- dt-to-toml --dts reports/s-dtb.dts --generation s \
+  --profile selene.toml --out /tmp/phase3-dt-s.toml
+cargo run -p selene-vm -- dt-trim --dts reports/s-dtb.dts --generation s \
+  --out /tmp/phase3-qemu-s.dts --report /tmp/phase3-trim-s.txt
+cargo run -p selene-vm -- phase3 initramfs --generation s --out /tmp/shim-s.cpio
+cargo run -p selene-vm -- boot --generation s --headless --kernel-only --mode android
+cargo run -p selene-vm -- boot --generation r --headless --kernel-only --mode android
+cargo run -p selene-vm -- testkit run \
+  --scenario crates/selene-testkit/scenarios/phase3.toml --workdir .
 ```
 
-The checked-in `selene.toml`, `reports/*.txt`, `reports/fastboot-vars.json`, and
-`reports/scatter.json` are real outputs from the `reports.yml` workflow
-(`workflow_dispatch` on this branch). Re-run that workflow to regenerate them;
-the workflow commits `reports/` and `selene.toml` back to the branch.
+`--generation` is available on `create`, `doctor`, `flash-offline`,
+`fastboot serve`, `boot`, `bootimg`, `dt-to-toml`, `dt-trim`, and `phase3`.
+When omitted, the boot.img is detected from TOML `[detection]` fields and the
+result is printed. No/ambiguous detection asks for an explicit key; the CLI
+never picks a closest match. Adding a third generation needs only a new overlay
+TOML and one `generations.toml` entry, no Rust code changes.
+
+The checked-in `selene.toml`, `reports/*.txt`, `reports/*.json`,
+`reports/*-dtb.dts`, generated `docs/FIRMWARE_S_REPORT.md`,
+`docs/DTB_*_REPORT.md`, and `profiles/selene/selene-*.toml` are real outputs
+from the `Phase 1+2+3 CLI reports` workflow (`workflow_dispatch` on this branch).
+Re-run that workflow to regenerate them; the workflow commits reports/docs back
+to the branch.
 
 ## Fidelity and limits
 
 - **EXACT** from REF-DUMP-1: 204 ordered getvar lines, 61 partition size/type
-  pairs, 46 `has-slot` entries, asymmetric `tee_a`/`tee_b` and
-  `logo_a`/`logo_b`, A/B state, empty `variant` / `version-preloader`,
-  kaeru/spoofing flags.
-- **FAITHFUL (implemented subset)** to the reviewed AOSP TCP v1 framing:
-  `FB01` handshake, 8-byte big-endian length frames, 4096-byte command cap,
-  256-byte response cap, `OKAY` / `FAIL` / `INFO` / `TEXT` / 12-byte `DATA`,
-  and synchronous host-driven `getvar`, `download`, `flash`, `erase`,
-  `set_active`, `continue`, and `reboot` flows. This is **not** a full AOSP
-  fastboot implementation; OEM commands, `upload`, UDP, USB, and USB/IP are
-  `UNSUPPORTED`.
-- **DERIVED**: reverse-order cumulative GPT offsets, `pgpt`/`sgpt` wrappers,
-  preloader eMMC boot mapping, Virtual A/B hint from a single `super`.
-- **STUB / TODO(verify)**: DTS, memory map, IRQs, cmdline, USB IDs and
-  descriptors, boot header version, AVB keys, real LP metadata, Android-specific
-  GPT type GUIDs, scatter addresses, BROM/LK traces, and MediaTek USB/DA facts.
-- Fastbootd-only `is-logical:*` variables are dormant by default and derived
-  only from a supplied real `super.img` via AOSP LP metadata; no `is-logical`,
-  logical size, group, or Virtual A/B value is guessed.
-- `set_active` validates A/B suffixes and slot count but deliberately does not
-  emulate kaeru/LK lock-state enforcement; it returns an INFO warning instead.
-- Virtual `erase` is bounded to 1 MiB by default; `--full-erase` can be very
-  large and is a STUB, not a verified eMMC erase.
-- The DTS generator and `selene-dt-trim` **fail closed**: without a real DTS
-  they emit no guessed register addresses.
-- Conformance tests that need host binaries **SKIP** when those binaries are
-  absent. This sandbox has no `cargo`/`rustc`, `fastboot`, `adb`, `mtkclient`,
-  `qemu-system-aarch64`, `dtc`, `sgdisk`, `cmake`, `clang`, `lld`,
-  `mkfs.f2fs`, `simg2img`, `lpunpack`, `avbtool`, `unpack_bootimg`, or `cpio`;
-  all build/test evidence comes from GitHub Actions (Ubuntu 26.04,
-  `rustc 1.100.0` / `cargo 1.100.0`).
+  pairs, 46 `has-slot` entries, A/B state, kaeru/spoofing flags.
+- **EXACT** from `FIRMWARE:s` / `FIRMWARE:r`: boot.img v2 header fields,
+  Android version/patch level decoded from `os_version`, cmdline, gzip ramdisk
+  presence of recovery/first-stage init, `default.prop` release/SDK/fingerprint,
+  Android DT table count/size/offset, and DTS node/property values with
+  path/line citations.
+- **FAITHFUL (implemented subset)**: AOSP TCP v1 framing, AOSP boot image
+  header/DT-table parsers, `dtc` decompile, and `selene-dt-trim` with a full
+  KEEP/REPLACE/DISABLE/STUB node report.
+- **DERIVED**: reverse-order cumulative GPT offsets, preloader eMMC boot
+  mapping, generation detection fingerprints, QEMU virt command line, and
+  copy-on-write rewind estimate.
+- **STUB / TODO(verify)**: QEMU virt/PL011/GICv3/virtio replacements, initramfs
+  by-name links, vendor init overrides, kernel config fragment without real
+  IKCONFIG, GSI/system images, AVB keys, real LP metadata, Virtual A/B
+  snapshots, R vendor init policy, USB IDs, scatter addresses, BROM/LK traces.
+- `r`/`s` are user labels for vendor eras (MIUI 12 and MIUI 13/14), not Android
+  versions. S header says Android 12.0.0 / 2024-04 while public MIUI 14
+  listings say Android 13 and the ramdisk contains conflicting `13` props;
+  `docs/FIRMWARE_S_REPORT.md` reports the conflict and detection continues with
+  firmware values.
+- R has a real boot.img and DTB, but full R boot SKIPs with exact missing files:
+  `boot.img`, `vendor_boot.img if any`, `vbmeta`, `super/lpdump output`,
+  `system.img or GSI system.img`, plus missing host tools.
+- `selene-vm boot` writes a timeline, failure classification, grouped AVC
+  denials, last 50 relevant serial lines, and pstore/ramoops notes. A kernel
+  panic, init crash loop, SELinux denial storm, missing partition, AVB failure,
+  or unreachable adbd is classified rather than silently passed.
+- Missing `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces `SKIP`.
+  The local sandbox also has no `cargo`/`rustc`; all build/test evidence comes
+  from GitHub Actions.
 
 ## Public sources named
 
-- AVB header layout: **AOSP `platform_external_avb`**, mirrored as
-  `LineageOS/android_external_avb`, file `libavb/avb_vbmeta_image.h`, ref
-  `lineage-21.0`. Consulted through the GitHub contents API. The synthetic
-  vbmeta writer/parser use its block-relative offsets and 64-byte alignment.
-- Generic Linux GPT type GUID: **UAPI Group, Discoverable Partitions
-  Specification (UAPI.2)**, “Generic Linux Data Partition”
-  `0fc63daf-8483-4772-8e79-3d69d8477de4`. Android-specific GUIDs remain
-  `TODO(verify)`.
-- Fastboot TCP and command flow: **AOSP `platform_system_core`** (GitHub mirror
-  `aosp-mirror/platform_system_core`), files `fastboot/README.md`,
-  `fastboot/device/commands.cpp`, `fastboot/fastboot.cpp`, ref `main`, commit
-  `a3b721a32242006b59cb12bd62c9133632af3a2d`; README blob
-  `6996d4a0024713cf53884985e05af214c720d3aa`.
-- LP metadata fields: the same **AOSP `platform_system_core`** ref/commit,
-  file `fs_mgr/liblp/include/liblp/metadata_format.h`, blob
-  `8d77097ed67b047603d4571e514730ca98b63cf8`.
-- MediaTek vocabulary only: **bkerler/mtkclient**, ref `main`, commit
-  `f591dcffa90684ea6e6973c373dd06a8a0a5c640`, files
-  `mtkclient/config/usb_ids.py` (blob
-  `5e1dc51e293eb313f32647e40c2fcba4d00557bf`) and
-  `mtkclient/config/brom_config.py` (blob
-  `8bb0c14757a0839a67dc48bfe377d153f9ec274a`). No USB ID, BROM register, DA
-  payload, or hardware address was copied.
+- AVB header layout: AOSP `platform_external_avb`, mirrored as
+  `LineageOS/android_external_avb`, `libavb/avb_vbmeta_image.h`, ref
+  `lineage-21.0`.
+- GPT Linux data GUID: UAPI Group Discoverable Partitions Specification.
+- Fastboot TCP and LP metadata: AOSP `platform_system_core` mirror, commit
+  `a3b721a32242006b59cb12bd62c9133632af3a2d`.
+- MediaTek vocabulary only: `bkerler/mtkclient`, commit
+  `f591dcffa90684ea6e6973c373dd06a8a0a5c640`.
+- Boot image header: AOSP `system/tools/mkbootimg` via
+  `LineageOS/android_system_tools_mkbootimg`, ref `lineage-21.0`, commit
+  `90054adc0017398ae868e990e85fd8dc58020c75`.
+- DT table: Android Open Source Project DTB/DTBO partition documentation and
+  AOSP `platform/system/libufdt` `dt_table.h`/`mkdtimg` README.
+- QEMU `virt`: QEMU ARM `virt` documentation (GICv3, PL011, virtio-mmio,
+  KVM-on-aarch64/TCG, `cortex-a76`); `dtc` and Python `fdt==0.3.3` fallback.
+- Generic arm64 fallback: `gregkh/linux` tag `v6.6`, exact codeload tarball
+  SHA-256 in `docs/GENERIC_KERNEL_FALLBACK.md`.
+- Public MIUI listing used only for Android-version conflict notice:
+  XiaomiROM `V14.0.7.0.TKUMIXM` page.
 
-See `docs/SOURCES.md`, `docs/SECTION_8.md`, `docs/PHASE1.md`,
-`docs/PHASE2.md`, `docs/PHASE2_CLI_REPORTS.md`, and
-`docs/PHASE2_CRATE_REPORTS.md` for source notes, repository tree, per-crate
-reports, build/test/CLI reports, and the full works/stubs/limits list.
-
-## License
-
-MIT — see the reused `LICENSE` file.
-
-**Phase 2 stops here.** Works, stubs, and limits are summarized at the end of
-`docs/PHASE2.md`; wait for `continue` before Phase 3 or 4.
+All public URLs, commits, blobs, and usage notes are in `docs/SOURCES.md`.
+Phase 3 works/stubs/limits are in `docs/PHASE3.md`; stop and wait for
+`continue` before Phase 4.

@@ -10,7 +10,8 @@ use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
 use selene_image::{DeviceImages, SparseChunk};
 use selene_profile::{
-    diff_getvar, export_getvar_lines, parse_getvar_dump, GetvarOverrides, Profile,
+    build_memory_map_with_provenance, diff_getvar, export_getvar_lines,
+    parse_getvar_dump, GetvarOverrides, GenerationSet, Profile, ResolvedGeneration,
 };
 use std::fs::{self, File, OpenOptions};
 use std::net::TcpListener;
@@ -20,6 +21,23 @@ use std::sync::{Arc, Mutex};
 
 const DEFAULT_PROFILE: &str = "selene.toml";
 const OVERLAY_BLOCK_SIZE: u64 = 4096;
+
+/// Open-ended generation flags. These are shared by every command that can
+/// select a vendor generation; no command hardcodes `r`, `s`, or a future key.
+#[derive(Debug, Args, Clone)]
+struct GenerationArgs {
+    /// Explicit vendor-generation key from profiles/selene/generations.toml.
+    /// When omitted the boot.img is detected and the detection is printed.
+    #[arg(long, global = true, value_name = "KEY")]
+    generation: Option<String>,
+    /// boot.img used for detection when no explicit --generation is supplied.
+    /// Named separately so `dt-trim --bootimg` can still mean the DTB source.
+    #[arg(long = "detect-bootimg", global = true, value_name = "PATH")]
+    detect_bootimg: Option<PathBuf>,
+    /// Generation manifest (add a new key here, no Rust code change).
+    #[arg(long, global = true, value_name = "PATH", default_value = "profiles/selene/generations.toml")]
+    generations: PathBuf,
+}
 
 #[derive(Debug, Parser)]
 #[command(name = "selene-vm", version, about = "Virtual Xiaomi Redmi 10 2022 (selene) on the host")]
@@ -39,6 +57,9 @@ enum Command {
     /// Validate the profile structure and report TODO(verify) facts.
     #[command(name = "profile-validate")]
     ProfileValidate(ProfileArgs),
+    /// Shorthand for `device create` with an explicit vendor generation.
+    #[command(name = "create")]
+    Create(CreateArgs),
     #[command(name = "device")]
     Device(DeviceGroup),
     #[command(name = "image")]
@@ -56,6 +77,11 @@ enum Command {
     FlashOffline(FlashOfflineArgs),
     /// Check a build output directory and print a PASS/WARN/FAIL report.
     Doctor(DoctorArgs),
+    /// Phase 3 QEMU boot plan, serial report, and SKIP when host tools are absent.
+    Boot(BootArgs),
+    /// Phase 3 generation axis, initramfs shim, boot report, and QMP snapshots.
+    #[command(name = "phase3")]
+    Phase3(Phase3Group),
     #[command(name = "fixtures")]
     Fixtures(FixturesGroup),
     /// Generate the memory-map TOML from a real DTS (fails closed without one).
@@ -112,6 +138,94 @@ struct ProfileArgs {
 }
 
 #[derive(Debug, Args)]
+struct CreateArgs {
+    name: String,
+    #[arg(long, default_value = DEFAULT_PROFILE)]
+    profile: PathBuf,
+    #[arg(long)]
+    dir: Option<PathBuf>,
+    #[command(flatten)]
+    generation: GenerationArgs,
+}
+
+#[derive(Debug, Args)]
+struct BootArgs {
+    #[command(flatten)]
+    generation: GenerationArgs,
+    #[arg(long, default_value = "android")]
+    mode: String,
+    #[arg(long)]
+    kernel_only: bool,
+    #[arg(long)]
+    no_kvm: bool,
+    #[arg(long)]
+    headless: bool,
+    #[arg(long)]
+    gdb: bool,
+    #[arg(long)]
+    trace: Option<String>,
+    #[arg(long, default_value = "permissive")]
+    selinux: String,
+    /// boot.img whose kernel/ramdisk/DTB/cmdline are loaded like a bootloader.
+    #[arg(long)]
+    bootimg: Option<PathBuf>,
+    #[arg(long)]
+    disk: Option<PathBuf>,
+    #[arg(long)]
+    out_dir: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+struct Phase3Group {
+    #[command(subcommand)]
+    command: Phase3Command,
+    #[command(flatten)]
+    generation: GenerationArgs,
+}
+
+#[derive(Debug, Subcommand)]
+enum Phase3Command {
+    #[command(name = "generations")]
+    Generations,
+    #[command(name = "initramfs")]
+    Initramfs(Phase3InitramfsArgs),
+    #[command(name = "boot-report")]
+    BootReport(Phase3BootReportArgs),
+    #[command(name = "snapshot")]
+    Snapshot(Phase3SnapshotArgs),
+}
+
+#[derive(Debug, Args)]
+struct Phase3InitramfsArgs {
+    #[arg(long)]
+    out: PathBuf,
+}
+
+#[derive(Debug, Args)]
+struct Phase3BootReportArgs {
+    #[arg(long)]
+    serial_log: PathBuf,
+    #[arg(long)]
+    out: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+struct Phase3SnapshotArgs {
+    #[arg(long, default_value = "save")]
+    action: String,
+    #[arg(long, default_value = "phase3")]
+    tag: String,
+    #[arg(long)]
+    qmp_socket: Option<PathBuf>,
+    #[arg(long)]
+    device: Option<String>,
+    #[arg(long)]
+    dir: Option<PathBuf>,
+    #[arg(long, default_value_t = 2)]
+    rewind_seconds: u64,
+}
+
+#[derive(Debug, Args)]
 struct DeviceGroup {
     #[command(subcommand)]
     command: DeviceCommand,
@@ -137,6 +251,8 @@ struct DeviceCreateArgs {
     name: String,
     #[arg(long, default_value = DEFAULT_PROFILE)]
     profile: PathBuf,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -254,6 +370,8 @@ struct BootimgFileArgs {
     kind: String,
     #[arg(long, default_value = DEFAULT_PROFILE)]
     profile: PathBuf,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -349,6 +467,8 @@ struct FlashOfflineArgs {
     disable_verity: bool,
     #[arg(long)]
     disable_verification: bool,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -360,6 +480,8 @@ struct DoctorArgs {
     dir: Option<PathBuf>,
     #[arg(long, default_value = DEFAULT_PROFILE)]
     profile: PathBuf,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -390,6 +512,8 @@ struct DtToTomlArgs {
     profile: PathBuf,
     #[arg(long, default_value = DEFAULT_PROFILE)]
     out: PathBuf,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -402,6 +526,8 @@ struct DtTrimArgs {
     out: PathBuf,
     #[arg(long, default_value = "selene-dt-trim-report.txt")]
     report: PathBuf,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -486,6 +612,8 @@ struct FastbootServeArgs {
     /// Actually fill the entire partition; can be extremely large.
     #[arg(long)]
     full_erase: bool,
+    #[command(flatten)]
+    generation: GenerationArgs,
 }
 
 #[derive(Debug, Args)]
@@ -753,6 +881,7 @@ fn main() -> Result<()> {
         Command::ImportGetvar(a) => cmd_import_getvar(a),
         Command::GetvarExport(a) => cmd_getvar_export(a),
         Command::ProfileValidate(a) => cmd_profile_validate(a),
+        Command::Create(a) => create_device(&a.name, &a.profile, a.dir.clone(), &a.generation),
         Command::Device(g) => cmd_device(g),
         Command::Image(g) => cmd_image(g),
         Command::Gpt(g) => cmd_gpt(g),
@@ -761,6 +890,8 @@ fn main() -> Result<()> {
         Command::Super(g) => cmd_super(g),
         Command::FlashOffline(a) => cmd_flash_offline(a),
         Command::Doctor(a) => cmd_doctor(a),
+        Command::Boot(a) => cmd_boot(a),
+        Command::Phase3(g) => cmd_phase3(g),
         Command::Fixtures(g) => cmd_fixtures(g),
         Command::DtToToml(a) => cmd_dt_to_toml(a),
         Command::DtTrim(a) => cmd_dt_trim(a),
@@ -829,25 +960,34 @@ fn cmd_profile_validate(a: ProfileArgs) -> Result<()> {
     Ok(())
 }
 
+fn create_device(
+    name: &str,
+    profile_flag: &Path,
+    dir_override: Option<PathBuf>,
+    gen_args: &GenerationArgs,
+) -> Result<()> {
+    let ctx = generation_context(gen_args, None)?;
+    warn_mixed_generation(&ctx);
+    let p = generation_profile(&ctx, profile_flag)?;
+    let dir = device_dir(name, &dir_override);
+    let dev = DeviceImages::create(
+        &dir,
+        p.derived.disk_size_bytes,
+        p.storage.emmc_boot1_size_bytes,
+        p.storage.emmc_boot2_size_bytes,
+        OVERLAY_BLOCK_SIZE,
+    )?;
+    p.save(&dev.device_toml_path)?;
+    emit("PASS", &format!("Created virtual device {:?} at {}", name, dir.display()));
+    println!("  disk size 0x{:x}, boot1 0x{:x}, boot2 0x{:x}",
+        p.derived.disk_size_bytes, p.storage.emmc_boot1_size_bytes, p.storage.emmc_boot2_size_bytes);
+    Ok(())
+}
+
 fn cmd_device(g: DeviceGroup) -> Result<()> {
     let dir_override = g.dir.clone();
     match g.command {
-        DeviceCommand::Create(a) => {
-            let p = load_profile(&a.profile)?;
-            let dir = device_dir(&a.name, &dir_override);
-            let dev = DeviceImages::create(
-                &dir,
-                p.derived.disk_size_bytes,
-                p.storage.emmc_boot1_size_bytes,
-                p.storage.emmc_boot2_size_bytes,
-                OVERLAY_BLOCK_SIZE,
-            )?;
-            p.save(&dev.device_toml_path)?;
-            emit("PASS", &format!("Created virtual device {:?} at {}", a.name, dir.display()));
-            println!("  disk size 0x{:x}, boot1 0x{:x}, boot2 0x{:x}",
-                p.derived.disk_size_bytes, p.storage.emmc_boot1_size_bytes, p.storage.emmc_boot2_size_bytes);
-            Ok(())
-        }
+        DeviceCommand::Create(a) => create_device(&a.name, &a.profile, dir_override.clone(), &a.generation),
         DeviceCommand::List => {
             let root = dir_override.clone().unwrap_or_else(home_devices_dir);
             if !root.exists() { println!("(no devices)"); return Ok(()); }
@@ -1002,10 +1142,102 @@ fn cmd_gpt(g: GptGroup) -> Result<()> {
     Ok(())
 }
 
+/// Repo-relative path that works even when integration tests use a temp cwd.
+fn repo_path(p: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join(p)
+}
+
+struct GenerationContext {
+    set: GenerationSet,
+    resolved: Option<ResolvedGeneration>,
+    bootimg: PathBuf,
+}
+
+fn generation_context(a: &GenerationArgs, candidate: Option<&Path>) -> Result<GenerationContext> {
+    let set = GenerationSet::load(&a.generations)
+        .with_context(|| format!("loading generation manifest {}", a.generations.display()))?;
+    let bootimg = match a.detect_bootimg.clone() {
+        Some(p) => p,
+        None => match candidate {
+            Some(p) if p.is_file() => p.to_path_buf(),
+            _ => set.default_bootimg()?,
+        },
+    };
+    let resolved = match set.resolve(a.generation.as_deref(), Some(&bootimg)) {
+        Ok(r) => {
+            println!(
+                "generation {} ({})",
+                r.key,
+                if r.explicit { "explicit --generation" } else { "detected from boot.img" }
+            );
+            if let Some(os) = r.detection.get("os_version") {
+                if let Some(v) = os.get("android_version").and_then(|x| x.as_str()) {
+                    println!("detection: android_version {} (FIRMWARE:{} ({}:header.os_version))", v, r.key, bootimg.display());
+                }
+                if let Some(v) = os.get("os_patch_level").and_then(|x| x.as_str()) {
+                    println!("detection: os_patch_level {} (FIRMWARE:{} ({}:header.os_version))", v, r.key, bootimg.display());
+                }
+            }
+            if r.explicit {
+                println!("detection: explicit; no closest match was chosen");
+            }
+            Some(r)
+        }
+        Err(e) => {
+            emit("ASK", &format!("supply --generation or a matching boot.img; no closest match was chosen ({})", e));
+            None
+        }
+    };
+    Ok(GenerationContext { set, resolved, bootimg })
+}
+
+fn warn_mixed_generation(ctx: &GenerationContext) {
+    let selected = match &ctx.resolved { Some(r) => r.key.as_str(), None => return };
+    if !ctx.bootimg.is_file() { return; }
+    match ctx.set.detect(&ctx.bootimg) {
+        Ok((detected, _)) if detected != selected => emit(
+            "WARN",
+            &format!(
+                "mixed generations: selected {} but {} detects {}; supply matching R/S vendor, boot, vbmeta, and super images",
+                selected, ctx.bootimg.display(), detected
+            ),
+        ),
+        Err(e) if format!("{}", e).contains("ambiguous") => emit("WARN", &format!("ambiguous generation detection: {}", e)),
+        _ => {}
+    }
+}
+
+fn generation_profile_path(set: &GenerationSet, key: &str) -> Result<PathBuf> {
+    let path = std::env::temp_dir().join(format!("selene-vm-{}-{}.toml", key, std::process::id()));
+    fs::write(&path, set.merged_profile_text(key)?)
+        .with_context(|| format!("writing merged profile {}", path.display()))?;
+    Ok(path)
+}
+
+fn generation_profile(ctx: &GenerationContext, fallback: &Path) -> Result<Profile> {
+    match &ctx.resolved {
+        Some(r) => load_profile(&generation_profile_path(&ctx.set, &r.key)?),
+        None => load_profile(fallback),
+    }
+}
+
+fn qemu_overlay_values(set: &GenerationSet, key: &str) -> (String, String, u16) {
+    let defaults = selene_qemu::QemuConfig::default();
+    let entry = match set.entry(key) { Ok(e) => e, Err(_) => return (defaults.cpu, defaults.cpu_reason, defaults.adb_host_port) };
+    let path = set.path(&entry.overlay);
+    let text = match fs::read_to_string(&path) { Ok(t) => t, Err(_) => return (defaults.cpu, defaults.cpu_reason, defaults.adb_host_port) };
+    let value: toml::Value = match toml::from_str(&text) { Ok(v) => v, Err(_) => return (defaults.cpu, defaults.cpu_reason, defaults.adb_host_port) };
+    let qemu = value.get("qemu");
+    let cpu = qemu.and_then(|q| q.get("cpu")).and_then(|v| v.as_str()).unwrap_or(&defaults.cpu).to_string();
+    let reason = qemu.and_then(|q| q.get("cpu_reason")).and_then(|v| v.as_str()).unwrap_or(&defaults.cpu_reason).to_string();
+    let port = qemu.and_then(|q| q.get("adb_host_port")).and_then(|v| v.as_integer()).unwrap_or(defaults.adb_host_port as i64) as u16;
+    (cpu, reason, port)
+}
+
 fn boot_rules(p: &Profile) -> selene_bootimg::ValidationRules {
     selene_bootimg::ValidationRules {
         boot_partition_size_bytes: p.boot.boot_partition_size_bytes,
-        expected_header_version: None, // TODO(verify) until boot.img is supplied
+        expected_header_version: p.boot.header_version.parse::<u32>().ok(),
         expected_cmdline_keys: p.boot.expected_cmdline_keys.clone(),
         max_dtb_count: 32,
     }
@@ -1026,11 +1258,15 @@ fn parse_boot_file(a: &BootimgFileArgs) -> Result<selene_bootimg::BootImage> {
 fn cmd_bootimg(g: BootimgGroup) -> Result<()> {
     match g.command {
         BootimgCommand::Inspect(a) => {
+            let ctx = generation_context(&a.generation, Some(&a.file))?;
+            warn_mixed_generation(&ctx);
             let img = parse_boot_file(&a)?;
             print!("{}", selene_bootimg::inspect_text(&img));
         }
         BootimgCommand::Validate(a) => {
-            let p = load_profile(&a.profile)?;
+            let ctx = generation_context(&a.generation, Some(&a.file))?;
+            warn_mixed_generation(&ctx);
+            let p = generation_profile(&ctx, &a.profile)?;
             let img = parse_boot_file(&a)?;
             let n = print_boot_issues(&selene_bootimg::validate(&img, &boot_rules(&p)));
             if n > 0 { bail!("{} boot image validation failures", n); }
@@ -1126,7 +1362,10 @@ fn build_output_with_super(dir: &Path, p: &Profile) -> Result<PathBuf> {
 }
 
 fn cmd_flash_offline(a: FlashOfflineArgs) -> Result<()> {
-    let p = load_profile(&a.profile)?;
+    let candidate = a.build_dir.join("boot.img");
+    let ctx = generation_context(&a.generation, Some(&candidate))?;
+    warn_mixed_generation(&ctx);
+    let p = generation_profile(&ctx, &a.profile)?;
     let slot = a.slot.clone().unwrap_or_else(|| p.device.current_slot.clone());
     let mut plan = Vec::new();
     for (file, path, base) in discover_images(&a.build_dir) {
@@ -1214,7 +1453,10 @@ fn patch_vbmeta_flags(data: &mut [u8], verity: bool, verification: bool) -> Resu
 }
 
 fn cmd_doctor(a: DoctorArgs) -> Result<()> {
-    let p = load_profile(&a.profile)?;
+    let candidate = a.build_dir.join("boot.img");
+    let ctx = generation_context(&a.generation, Some(&candidate))?;
+    warn_mixed_generation(&ctx);
+    let p = generation_profile(&ctx, &a.profile)?;
     let slot = p.device.current_slot.clone();
     println!("selene-vm doctor: {}", a.build_dir.display());
     let mut pass = 0usize;
@@ -1332,23 +1574,199 @@ fn cmd_fixtures(g: FixturesGroup) -> Result<()> {
 
 fn cmd_dt_to_toml(a: DtToTomlArgs) -> Result<()> {
     let dts = a.dts.ok_or_else(|| anyhow::anyhow!(
-        "TODO(verify): no --dts supplied. Failing closed; the repository has no DTS/DTB. No memory addresses will be guessed."
+        "TODO(verify): no --dts supplied. Failing closed; no memory addresses will be guessed."
     ))?;
-    let mm = selene_profile::build_memory_map(&dts)?;
+    let ctx = generation_context(&a.generation, Some(&dts))?;
+    let provenance = match &ctx.resolved {
+        Some(r) => format!("FIRMWARE:{} ({}:boot.img DTB)", r.key, dts.display()),
+        None => "TODO(verify)".to_string(),
+    };
+    let mm = build_memory_map_with_provenance(&dts, &provenance)?;
     let mut p = load_profile(&a.profile)?;
     p.memory_map = mm;
     p.save(&a.out)?;
-    emit("PASS", &format!("wrote {} memory-map regions from {} into {}", p.memory_map.regions.len(), dts.display(), a.out.display()));
+    emit("PASS", &format!("wrote {} memory-map regions from {} into {} ({})", p.memory_map.regions.len(), dts.display(), a.out.display(), provenance));
     Ok(())
 }
 
 fn cmd_dt_trim(a: DtTrimArgs) -> Result<()> {
-    let r = selene_dt::trim_from_files(a.dts.as_deref(), a.bootimg.as_deref())?;
+    let ctx = generation_context(&a.generation, a.bootimg.as_deref())?;
+    let generation = ctx.resolved.as_ref().map(|r| r.key.clone()).unwrap_or_else(|| "TODO(verify)".into());
+    let source = match a.dts.as_deref().or(a.bootimg.as_deref()) {
+        Some(p) => format!("FIRMWARE:{} ({}:boot.img DTB/DTS)", generation, p.display()),
+        None => "TODO(verify)".into(),
+    };
+    let r = match a.dts.as_deref() {
+        Some(dts) => {
+            let text = fs::read_to_string(dts)
+                .with_context(|| format!("reading real DTS {}", dts.display()))?;
+            selene_dt::trim_dts(&text, &source)?
+        }
+        None => match selene_dt::trim_from_files(None, a.bootimg.as_deref()) {
+            Ok(r) => r,
+            Err(e) if format!("{}", e).starts_with("SKIP:") => {
+                emit("SKIP", &format!("{} ({})", e, source));
+                return Ok(());
+            }
+            Err(e) => return Err(e),
+        },
+    };
     if let Some(parent) = a.out.parent() { fs::create_dir_all(parent)?; }
     if let Some(parent) = a.report.parent() { fs::create_dir_all(parent)?; }
     fs::write(&a.out, &r.dts)?;
     fs::write(&a.report, selene_dt::report_text(&r))?;
-    emit("PASS", &format!("wrote {} ({} node actions) and {}", a.out.display(), r.report.len(), a.report.display()));
+    emit("PASS", &format!("wrote {} ({} node actions) and {} ({})", a.out.display(), r.report.len(), a.report.display(), source));
+    Ok(())
+}
+
+fn cmd_boot(a: BootArgs) -> Result<()> {
+    let candidate = a.bootimg.as_deref().or(a.generation.detect_bootimg.as_deref());
+    let ctx = generation_context(&a.generation, candidate)?;
+    let key = ctx.resolved.as_ref().map(|r| r.key.clone())
+        .or_else(|| a.generation.generation.clone())
+        .unwrap_or_else(|| "TODO(verify)".into());
+    let bootimg = a.bootimg.clone()
+        .or_else(|| a.generation.detect_bootimg.clone())
+        .unwrap_or_else(|| ctx.bootimg.clone());
+    let disk = a.disk.clone().unwrap_or_else(|| repo_path("disk.base.img"));
+    let out_dir = a.out_dir.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("selene-qemu-{}", key)));
+    let missing_generation_files = ctx.set.missing_files(&key);
+    let profile_generation_files = ctx.resolved.as_ref()
+        .map(|r| r.entry.required_files.clone())
+        .unwrap_or_else(|| vec!["TODO(verify): no generation overlay was resolved".into()]);
+    let (cpu, cpu_reason, adb_host_port) = qemu_overlay_values(&ctx.set, &key);
+    let request = selene_qemu::BootRequest {
+        generation: key.clone(),
+        mode: selene_qemu::BootMode::parse(&a.mode)?,
+        kernel_only: a.kernel_only,
+        no_kvm: a.no_kvm,
+        headless: a.headless,
+        gdb: a.gdb,
+        trace: a.trace.clone(),
+        selinux: selene_qemu::SelinuxMode::parse(&a.selinux)?,
+        bootimg,
+        out_dir: out_dir.clone(),
+        disk,
+        profile_generation_files,
+        missing_generation_files: missing_generation_files.clone(),
+        cpu,
+        cpu_reason,
+        adb_host_port,
+        storage_shim: repo_path("profiles/selene/storage-shim.toml"),
+        service_overrides: repo_path("profiles/selene/init-services.toml"),
+    };
+    let plan = selene_qemu::plan_boot(&request)?;
+    println!("missing: {}", missing_generation_files.join(", "));
+    println!("missing tools: {}", plan.missing_tools.join(", "));
+    println!("missing files: {}", plan.missing_files.join(", "));
+    println!("boot stages: {:?}", plan.boot_stages);
+    println!("cpu: {} ({})", plan.config.cpu, plan.config.cpu_reason);
+    println!("accel: {:?}", selene_qemu::host_accel(a.no_kvm));
+    println!("serial.log: {}", plan.config.serial_log.display());
+    println!("QMP socket: {}", plan.config.qmp_socket.display());
+    println!("ADB forward: host {} -> guest {}", plan.config.adb_host_port, plan.config.adb_guest_port);
+    for note in &plan.notes { println!("note: {}", note); }
+    emit(&plan.status, &format!("generation {}: {} (no false PASS for SKIP)", key, plan.report.failure_detail));
+    fs::create_dir_all("reports")?;
+    let report_path = PathBuf::from(format!("reports/phase3-boot-{}.md", key));
+    fs::write(&report_path, plan.report.text())?;
+    let launch_path = PathBuf::from(format!("reports/phase3-launch-{}.json", key));
+    fs::write(&launch_path, serde_json::to_string_pretty(&plan)? + "
+")?;
+    println!("wrote {} and {}", report_path.display(), launch_path.display());
+    Ok(())
+}
+
+fn cmd_phase3(g: Phase3Group) -> Result<()> {
+    let gen = g.generation.clone();
+    match g.command {
+        Phase3Command::Generations => cmd_phase3_generations(&gen),
+        Phase3Command::Initramfs(a) => cmd_phase3_initramfs(&gen, a),
+        Phase3Command::BootReport(a) => cmd_phase3_boot_report(&gen, a),
+        Phase3Command::Snapshot(a) => cmd_phase3_snapshot(&gen, a),
+    }
+}
+
+fn phase3_key(gen: &GenerationArgs) -> Result<String> {
+    let ctx = generation_context(gen, None)?;
+    Ok(ctx.resolved.as_ref().map(|r| r.key.clone())
+        .or_else(|| gen.generation.clone())
+        .unwrap_or_else(|| "TODO(verify)".into()))
+}
+
+fn cmd_phase3_generations(gen: &GenerationArgs) -> Result<()> {
+    let set = GenerationSet::load(&gen.generations)?;
+    println!("vendor-generation axis: {}", set.keys().join(", "));
+    println!("manifest: {}", gen.generations.display());
+    println!("firmware manifest: {}", set.path(&set.manifest.firmware_manifest).display());
+    for e in &set.manifest.generation {
+        println!("generation {} label={} era={} status={} overlay={}", e.key, e.label, e.vendor_era, e.status, e.overlay);
+        println!("  firmware: {}", e.firmware);
+        println!("  missing: {}", set.missing_files(&e.key).join(", "));
+    }
+    println!("Adding a key needs only a new overlay TOML and a manifest entry; zero Rust code changes.");
+    Ok(())
+}
+
+fn cmd_phase3_initramfs(gen: &GenerationArgs, a: Phase3InitramfsArgs) -> Result<()> {
+    let key = phase3_key(gen)?;
+    let shim = selene_qemu::load_storage_shim(&repo_path("profiles/selene/storage-shim.toml"))?;
+    let services = selene_qemu::load_service_overrides(&repo_path("profiles/selene/init-services.toml"), &key)?;
+    let files = selene_qemu::initramfs_shim_files(&shim, &services, &key);
+    let n = selene_qemu::write_cpio_newc(&files, &a.out)?;
+    emit("STUB", &format!("generation {}: wrote {} initramfs shim entries to {} (newc CPIO, not a stock ramdisk)", key, n, a.out.display()));
+    println!("tradeoffs: {}", shim.tradeoffs.notes.join(" | "));
+    Ok(())
+}
+
+fn cmd_phase3_boot_report(gen: &GenerationArgs, a: Phase3BootReportArgs) -> Result<()> {
+    let key = phase3_key(gen)?;
+    let log = fs::read_to_string(&a.serial_log)
+        .with_context(|| format!("reading serial log {}", a.serial_log.display()))?;
+    let report = selene_qemu::BootReport::from_log(&key, &log);
+    let out = a.out.unwrap_or_else(|| PathBuf::from(format!("reports/phase3-boot-report-{}.md", key)));
+    if let Some(parent) = out.parent() { fs::create_dir_all(parent)?; }
+    fs::write(&out, report.text())?;
+    emit("REPORT", &format!("generation {}: failure classification {} ({})", key, report.failure_class, report.failure_detail));
+    println!("wrote {}", out.display());
+    println!("pstore/ramoops lines: {}", selene_qemu::pstore_ramoops_lines(&log).len());
+    Ok(())
+}
+
+fn cmd_phase3_snapshot(gen: &GenerationArgs, a: Phase3SnapshotArgs) -> Result<()> {
+    let key = phase3_key(gen)?;
+    let action = match a.action.as_str() {
+        "save" => selene_qemu::QmpAction::SaveVm { tag: a.tag.clone() },
+        "load" => selene_qemu::QmpAction::LoadVm { tag: a.tag.clone() },
+        "quit" => selene_qemu::QmpAction::Quit,
+        other => bail!("unknown --action {:?}; expected save|load|quit", other),
+    };
+    let plan = selene_qemu::snapshot_plan(&a.tag, &action, a.rewind_seconds);
+    fs::create_dir_all("reports")?;
+    fs::write(format!("reports/phase3-snapshot-{}.json", key), serde_json::to_string_pretty(&plan)? + "
+")?;
+    let socket = a.qmp_socket.clone().unwrap_or_else(|| repo_path(&format!(".selene-vm/qmp-{}.sock", key)));
+    if !socket.exists() {
+        emit("SKIP", &format!("generation {}: QMP socket {} is absent; savevm/loadvm SKIP (estimated rewind {}s)", key, socket.display(), plan.estimated_seconds));
+        return Ok(());
+    }
+    match selene_qemu::qmp_send(&socket, &action) {
+        Ok(reply) => println!("QMP reply: {}", reply.trim()),
+        Err(e) => emit("SKIP", &format!("QMP send failed: {} (no false PASS)", e)),
+    }
+    let dir = match a.dir.clone() {
+        Some(d) => d,
+        None => device_dir(a.device.as_deref().unwrap_or("selene"), &None),
+    };
+    if dir.is_dir() {
+        let mut dev = DeviceImages::open(&dir)?;
+        match &action {
+            selene_qemu::QmpAction::SaveVm { tag } => { dev.snapshot(tag)?; println!("overlay snapshot {}", tag); }
+            selene_qemu::QmpAction::LoadVm { tag } => { dev.restore(tag)?; println!("overlay rewind {} in {}s (DERIVED/STUB)", tag, plan.estimated_seconds); }
+            selene_qemu::QmpAction::Quit => {}
+        }
+    }
+    emit("READY", &format!("generation {}: QMP snapshot plan issued; estimated overlay rewind {}s", key, plan.estimated_seconds));
     Ok(())
 }
 
@@ -1442,6 +1860,8 @@ fn cmd_fastboot_status() -> Result<()> {
 }
 
 fn cmd_fastboot_serve(a: FastbootServeArgs) -> Result<()> {
+    let ctx = generation_context(&a.generation, None)?;
+    warn_mixed_generation(&ctx);
     let dir = phase2_device_dir(a.device.as_ref(), a.dir.as_ref())?;
     let listener = TcpListener::bind(a.listen.as_str())
         .with_context(|| format!("binding fastboot TCP listener {}", a.listen))?;

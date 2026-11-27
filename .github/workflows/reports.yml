@@ -1,4 +1,4 @@
-name: Phase 1+2 CLI reports
+name: Phase 1+2+3 CLI reports
 
 on:
   push:
@@ -22,6 +22,12 @@ jobs:
       - name: Select stable Rust
         run: rustup update stable && rustup default stable
 
+      - name: Install Device Tree Compiler for real DTB decompile
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler unzip
+
+      - name: Show toolchain versions
+        run: rustc --version && cargo --version && dtc --version
+
       - name: Build CLI and capture build log
         run: |
           mkdir -p reports
@@ -33,27 +39,61 @@ jobs:
           cargo test --workspace --all-targets > reports/test.txt 2>&1
           tail -n 40 reports/test.txt
 
-      - name: Generate CLI reports and selene.toml
+      - name: Fetch real Phase 3 firmware from GitHub Release tag bootimg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p reports
+          set +e
+          bash scripts/fetch-firmware.sh --generation all > reports/phase3-fetch.txt 2>&1
+          code=$?
+          set -e
+          {
+            echo "# selene-vm Phase 3 firmware fetch"
+            echo "# tag: bootimg"
+            echo "# command: bash scripts/fetch-firmware.sh --generation all"
+            echo "# exit_code: $code"
+            cat reports/phase3-fetch.txt
+          } > reports/phase3-fetch-full.txt
+          mv reports/phase3-fetch-full.txt reports/phase3-fetch.txt
+          cat reports/phase3-fetch.txt
+          if [ "$code" -ne 0 ]; then
+            echo "SKIP: GitHub Release asset download failed; firmware-dependent commands will SKIP"
+          fi
+          exit 0
+
+      - name: Generate Phase 1 + 2 + 3 CLI reports and selene.toml
         run: bash scripts/generate_reports.sh
 
       - name: Upload reports
         uses: actions/upload-artifact@v4
         with:
-          name: phase1-phase2-cli-reports
+          name: phase1-phase2-phase3-cli-reports
           if-no-files-found: error
           retention-days: 7
           path: |
             reports/
             selene.toml
+            selene-kconfig-vm.fragment
+            docs/FIRMWARE_S_REPORT.md
+            docs/DTB_S_REPORT.md
+            docs/DTB_R_REPORT.md
+            profiles/selene/selene-s.toml
+            profiles/selene/selene-r.toml
+            profiles/selene/dt-s.toml
+            profiles/selene/dt-r.toml
 
       - name: Commit generated reports to this branch
         run: |
           git config user.name "Arena Agent"
           git config user.email "agent@arena.ai"
-          git add reports/ selene.toml
+          git add reports/ selene.toml selene-kconfig-vm.fragment \
+            docs/FIRMWARE_S_REPORT.md docs/DTB_S_REPORT.md docs/DTB_R_REPORT.md \
+            profiles/selene/selene-s.toml profiles/selene/selene-r.toml \
+            profiles/selene/dt-s.toml profiles/selene/dt-r.toml
           if git diff --cached --quiet; then
             echo "No report changes to commit"
           else
-            git commit -m "Phase 1+2: generated CLI reports and selene.toml"
+            git commit -m "Phase 3: generated firmware, DTB, QEMU and CLI reports"
             git push origin "HEAD:${{ github.ref_name }}"
           fi

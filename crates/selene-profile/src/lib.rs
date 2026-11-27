@@ -12,10 +12,12 @@
 //!   TODO(verify) until a DTS, scatter file, or stock firmware is supplied.
 
 pub mod dt;
+pub mod generation;
 pub mod getvar;
 pub mod import;
 
-pub use dt::{build_memory_map, DtsFacts, DtsNode};
+pub use dt::{build_memory_map, build_memory_map_with_provenance, DtsFacts, DtsNode};
+pub use generation::{GenerationAxis, GenerationEntry, GenerationManifest, GenerationSet, ResolvedGeneration};
 pub use getvar::{
     diff_getvar, export_getvar_lines, parse_getvar_dump, GetvarOverrides,
 };
@@ -68,6 +70,9 @@ pub struct Profile {
     pub storage: Storage,
     pub derived: Derived,
     pub fidelity: FidelityTable,
+    /// Open-ended, data-driven vendor-generation axis. Generation keys are
+    /// listed in the TOML manifest; Rust code never branches on `r`/`s`/`t`.
+    pub vendor_generation: GenerationAxis,
     /// Last: arrays of tables must terminate the document.
     pub partitions: Vec<Partition>,
 }

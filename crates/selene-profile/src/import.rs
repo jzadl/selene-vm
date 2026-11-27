@@ -393,6 +393,16 @@ pub fn profile_from_dump(text: &str, source_label: &str, seed: &str) -> Result<P
         storage,
         derived,
         fidelity,
+        vendor_generation: {
+            let manifest = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../profiles/selene/generations.toml");
+            let mut axis = GenerationAxis::default();
+            axis.keys = GenerationSet::load(&manifest).map(|s| s.keys()).unwrap_or_default();
+            axis.provenance = PROV_DERIVED.to_string();
+            axis.fidelity = FIDELITY_FAITHFUL.to_string();
+            axis.detection = "DERIVED (generation manifest); use --generation or boot.img detection to select a key".to_string();
+            axis
+        },
         partitions,
     })
 }
@@ -418,11 +428,17 @@ pub fn merge_profile(existing: &mut Profile, fresh: Profile) {
     } else {
         None
     };
+    let vendor_generation = if !existing.vendor_generation.keys.is_empty() {
+        Some(existing.vendor_generation.clone())
+    } else {
+        None
+    };
     *existing = fresh;
     if let Some(v) = usb { existing.usb = v; }
     if let Some(v) = memory_map { existing.memory_map = v; }
     if let Some(v) = boot { existing.boot = v; }
     if let Some(v) = storage { existing.storage = v; }
+    if let Some(v) = vendor_generation { existing.vendor_generation = v; }
 }
 
 #[cfg(test)]
