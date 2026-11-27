@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Generate Phase 1 CLI reports from the real selene-vm binary.
+# Generate Phase 1 + Phase 2 CLI reports from the real selene-vm binary.
 #
 # This script is executed by .github/workflows/reports.yml on a runner that has
-# Rust. It deliberately uses only synthetic STUB fixtures and a temporary
-# device directory; it never touches a physical phone or host toolchain.
+# Rust. It deliberately uses only synthetic STUB fixtures and temporary
+# device directories; it never touches a physical phone or host toolchain.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,15 +11,21 @@ cd "$ROOT"
 BIN="$ROOT/target/debug/selene-vm"
 PROFILE="$ROOT/selene.toml"
 FIXTURE="$ROOT/fixtures/selene-getvar-ref1.txt"
+SCATTER="$ROOT/fixtures/selene-scatter-stub.txt"
+PHASE2_SCENARIO="$ROOT/crates/selene-testkit/scenarios/phase2.toml"
 REPORTS="$ROOT/reports"
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+SERVER_PID=""
+trap 'if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" 2>/dev/null || true; fi; rm -rf "$WORK"' EXIT
 
 mkdir -p "$REPORTS"
 BUILD="$WORK/build-out"
 BAD_BUILD="$WORK/build-bad"
 DEVDIR="$WORK/device"
+P2DEVDIR="$WORK/phase2-device"
 BAD_VB="$WORK/vbmeta-bad.img"
+PORTFILE="$WORK/fastboot-port.txt"
+SERVER_LOG="$WORK/fastboot-serve.log"
 
 capture() {
     local label="$1"
@@ -33,7 +39,7 @@ capture() {
         code=$?
     fi
     {
-        echo "# Phase 1 CLI report: $label"
+        echo "# selene-vm CLI report: $label"
         echo "# command: selene-vm $*"
         echo "# exit_code: $code"
         echo "# generated_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -89,7 +95,7 @@ must_pass image-restore image restore before-wipe --device phase1-reports --dir 
 must_pass image-read-restored image read userdata --length 16 --out "$WORK/restored.bin" --device phase1-reports --dir "$DEVDIR"
 
 {
-    echo "# Phase 1 CLI report: snapshot-byte-check"
+    echo "# selene-vm CLI report: snapshot-byte-check"
     echo "# generated_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo
     python3 - "$WORK/before.bin" "$WORK/wiped.bin" "$WORK/restored.bin" <<'PY'
@@ -121,5 +127,39 @@ open(p, "wb").write(b)
 PY
 must_fail avb-verify-broken-hash avb verify "$BAD_VB" --partition-image "$BUILD/system.img" --profile "$PROFILE"
 
-echo "Phase 1 CLI reports written to $REPORTS"
+# 9. Phase 2 transport/status reports.
+must_pass fastboot-status fastboot status
+must_pass brom-status brom status
+must_pass phase2-device-create device create phase2-reports --dir "$P2DEVDIR" --profile "$PROFILE"
+must_pass phase2-gpt-create gpt create --device phase2-reports --dir "$P2DEVDIR" --profile "$PROFILE"
+must_pass fastboot-selftest fastboot selftest --device phase2-reports --dir "$P2DEVDIR" --profile "$PROFILE" --out "$WORK/phase2-selftest.txt"
+must_pass brom-parse-scatter brom parse-scatter "$SCATTER" --out "$REPORTS/scatter.json"
+must_pass fastboot-conformance fastboot conformance
+must_pass brom-conformance brom conformance
+
+# 10. Exercise the separate client/server snapshot path with a live TCP server.
+"$BIN" fastboot serve --dir "$P2DEVDIR" --profile "$PROFILE" --listen 127.0.0.1:0 --max-connections 1 --port-file "$PORTFILE" >"$SERVER_LOG" 2>&1 &
+SERVER_PID=$!
+for _ in $(seq 1 50); do
+    [ -s "$PORTFILE" ] && break
+    sleep 0.1
+done
+if [ ! -s "$PORTFILE" ]; then
+    echo "fastboot server did not write its port file" >&2
+    cat "$SERVER_LOG" >&2
+    exit 1
+fi
+ADDR="$(cat "$PORTFILE")"
+must_pass fastboot-snapshot fastboot snapshot --server "$ADDR" --out "$REPORTS/fastboot-vars.json"
+if kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill "$SERVER_PID" 2>/dev/null || true
+fi
+wait "$SERVER_PID" 2>/dev/null || true
+SERVER_PID=""
+cp "$SERVER_LOG" "$REPORTS/fastboot-serve.txt"
+
+# 11. Phase 2 testkit scenario against the real binary.
+must_pass testkit-phase2 testkit run --scenario "$PHASE2_SCENARIO" --selene-vm "$BIN" --workdir "$ROOT"
+
+echo "Phase 1 + Phase 2 CLI reports written to $REPORTS"
 ls -1 "$REPORTS"

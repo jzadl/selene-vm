@@ -1,4 +1,4 @@
-name: Phase 1 CLI reports
+name: Phase 1+2 CLI reports
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
       - name: Upload reports
         uses: actions/upload-artifact@v4
         with:
-          name: phase1-cli-reports
+          name: phase1-phase2-cli-reports
           if-no-files-found: error
           retention-days: 7
           path: |
@@ -54,6 +54,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No report changes to commit"
           else
-            git commit -m "Phase 1: generated CLI reports and selene.toml"
+            git commit -m "Phase 1+2: generated CLI reports and selene.toml"
             git push origin "HEAD:${{ github.ref_name }}"
           fi
