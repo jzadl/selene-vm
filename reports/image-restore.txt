@@ -1,6 +1,6 @@
 # selene-vm CLI report: image-restore
-# command: selene-vm image restore before-wipe --device phase1-reports --dir /tmp/tmp.jqzlbKfo9N/device
+# command: selene-vm image restore before-wipe --device phase1-reports --dir /tmp/tmp.Kl5ndn9faN/device
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:39Z
+# generated_utc: 2026-11-27T03:35:27Z
 
 [PASS] restored snapshot "before-wipe"

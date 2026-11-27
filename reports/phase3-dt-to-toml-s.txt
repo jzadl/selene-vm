@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-dt-to-toml-s
 # command: selene-vm dt-to-toml --dts /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts --generation s --profile /home/runner/work/selene-vm/selene-vm/selene.toml --out /home/runner/work/selene-vm/selene-vm/reports/phase3-dt-s.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:45Z
+# generated_utc: 2026-11-27T03:35:33Z
 
 generation s (explicit --generation)
 detection: explicit; no closest match was chosen

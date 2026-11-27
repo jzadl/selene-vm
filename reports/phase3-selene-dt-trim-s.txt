@@ -1,0 +1,6 @@
+# selene-vm workspace binary report: phase3-selene-dt-trim-s
+# command: /home/runner/work/selene-vm/selene-vm/target/debug/selene-dt-trim --dts /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts --out /home/runner/work/selene-vm/selene-vm/reports/s-selene-dt-trim.dts --report /home/runner/work/selene-vm/selene-vm/reports/s-selene-dt-trim-report.txt
+# exit_code: 0
+# generated_utc: 2026-11-27T03:35:33Z
+
+Wrote /home/runner/work/selene-vm/selene-vm/reports/s-selene-dt-trim.dts (572 node actions) and /home/runner/work/selene-vm/selene-vm/reports/s-selene-dt-trim-report.txt

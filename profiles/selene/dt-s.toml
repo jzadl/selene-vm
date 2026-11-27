@@ -1,4 +1,4 @@
-# Generated from reports/s-dtb.dts by scripts/dtb_report.py. Do not edit by hand.
+# Generated from /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts by scripts/dtb_report.py. Do not edit by hand.
 [memory_map]
 source = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts)"
 provenance = "FIRMWARE:s"

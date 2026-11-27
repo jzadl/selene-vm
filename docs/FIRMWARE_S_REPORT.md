@@ -20,13 +20,24 @@ missing GSI/system, vbmeta, super/LP metadata, and host tools are
 
 ## 2. `selene-vm bootimg inspect` — real output
 
+The command omits `--generation`, so the CLI must detect the overlay from the real boot.img
+and print OS version, patch level, cmdline, MIUI version, build fingerprint, and Android release
+string. No closest-match fallback is permitted.
+
 ```text
 # selene-vm CLI report: phase3-bootimg-inspect-s
 # command: selene-vm bootimg inspect /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:44Z
+# generated_utc: 2026-11-27T03:35:32Z
 
-[ASK] supply --generation or a matching boot.img; no closest match was chosen (boot.img detection matched no generation overlay. Supply --generation explicitly; no closest match was chosen.)
+generation s (detected from boot.img)
+detection: android_version=12.0.0 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.os_version))
+detection: os_patch_level=2024-04 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.os_version))
+detection: header_version=2 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.header_version))
+detection: cmdline=bootopt=64S3,32N2,64N2 buildvariant=user (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.cmdline))
+detection: miui_version=V14.0.7.0.TKUMIXM (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop))
+detection: build_fingerprint=Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop))
+detection: android_release_string=12 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop))
 kind: boot
 source_len: 0x4000000
 magic: ANDROID!
@@ -69,7 +80,7 @@ fdt_magic_count: 1
 # selene-vm CLI report: phase3-bootimg-validate-s
 # command: selene-vm bootimg validate /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img --generation s
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:44Z
+# generated_utc: 2026-11-27T03:35:32Z
 
 generation s (explicit --generation)
 detection: explicit; no closest match was chosen
@@ -102,7 +113,6 @@ detection: explicit; no closest match was chosen
 | build fingerprint | `Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys` | `ramdisk/default.prop:ro.bootimage.build.fingerprint` | `EXACT / FIRMWARE:s` |
 | MIUI version | `V14.0.7.0.TKUMIXM` | `ramdisk/default.prop:ro.build.version.incremental` | `EXACT / FIRMWARE:s` |
 | security patch | `2024-04-01` | `ramdisk/default.prop:ro.build.version.security_patch` | `EXACT / FIRMWARE:s` |
-| MIUI release string from fingerprint | `Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys` | `ramdisk/default.prop / boot.img header cmdline` | `EXACT / FIRMWARE:s` |
 
 ### Inconsistencies
 
@@ -117,6 +127,7 @@ detection: explicit; no closest match was chosen
 ## 5. DTB extraction, decompile, and DTS-to-TOML
 
 - DTB decompiler: `dtc`; fidelity `FAITHFUL`; format `android_dt_table`. See `reports/s-dtb-decompile.json`.
+- The `Phase 1+2+3 CLI reports` workflow installs `device-tree-compiler`; the checked-in CI DTS is real `dtc -I dtb -O dts` output. A Python `fdt` result is only a labelled STUB fallback when `dtc` is absent.
 - DTS: `reports/s-dtb.dts`. Nodes parsed: `572`; CPUs: `8`; CPU compatible: `arm,cortex-a55, arm,cortex-a75`.
 - `chosen/bootargs`: `console=tty0 console=ttyS0,921600n1 root=/dev/ram vmalloc=400M slub_debug=OFZPU swiotlb=noforce cgroup.memory=nosocket,nokmem firmware_class.path=/vendor/firmware page_owner=on loop.max_part=7` (`FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:dtb:/chosen:bootargs)`).
 - Memory map, interrupt map, UART, MSDC, PMIC, and reserved-memory values are cited node/property in `docs/DTB_S_REPORT.md` and generated into `profiles/selene/dt-s.toml`. Every one is `FIRMWARE:s` plus file/field; DTB gaps stay `TODO(verify)`.
@@ -131,7 +142,7 @@ detection: explicit; no closest match was chosen
 ## 7. What remains unverified
 
 - No `system.img`/GSI, `vbmeta.img`, `super.img`/`lpdump`, AVB keys, real LP metadata, R vendor init policy, or QEMU-bootable kernel source/config was supplied; these are `TODO(verify)`.
-- Missing `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces `SKIP`, never a false `PASS`.
+- Missing any of `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces `SKIP`, never a false `PASS`. The reports runner installed `dtc`, so DTB decompile ran; QEMU boot still SKIPs for `qemu-system-aarch64`, `fastboot`, `adb`, and missing system/vbmeta/super images.
 - QEMU `virt`, GICv3, arch timer, PL011, virtio-mmio, virtio-net, and service overrides are `STUB`/`SPEC`; they are not MediaTek hardware.
 
 See `docs/SOURCES.md`, `docs/DTB_S_REPORT.md`, `docs/DTB_R_REPORT.md`, and `docs/PHASE3.md`.

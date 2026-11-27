@@ -5,9 +5,9 @@
 - fidelity: `UNSUPPORTED`
 - provenance: `TODO(verify)`
 - failure classification: `SKIP`
-- failure detail: SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing firmware files [vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)]
+- failure detail: SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing inputs [vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)]
 - missing tools: qemu-system-aarch64, fastboot, adb
-- missing files: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)
+- missing files: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)
 
 ## Timeline
 - `kernel started`: NOT_REACHED — NOT_REACHED
@@ -25,4 +25,4 @@
 
 ## Notes
 - SKIP is not PASS: no kernel was started, no init log was printed, and no ADB property was read
-- SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing firmware files [vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)]
+- SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing inputs [vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)]

@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-snapshot-r
 # command: selene-vm phase3 snapshot --generation r --action load --tag before-fail
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:43Z
+# generated_utc: 2026-11-27T03:35:31Z
 
 generation r (explicit --generation)
 detection: explicit; no closest match was chosen

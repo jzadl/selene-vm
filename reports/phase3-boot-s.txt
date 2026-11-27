@@ -1,13 +1,13 @@
 # selene-vm CLI report: phase3-boot-s
 # command: selene-vm boot --generation s --headless --kernel-only --mode android
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:43Z
+# generated_utc: 2026-11-27T03:35:31Z
 
 generation s (explicit --generation)
 detection: explicit; no closest match was chosen
 missing: system.img or GSI system.img, qemu-system-aarch64, dtc
 missing tools: qemu-system-aarch64, fastboot, adb
-missing files: system.img or GSI system.img, qemu-system-aarch64, dtc, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)
+missing files: system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)
 boot stages: [DirectKernel]
 cpu: cortex-a76 (DTB reports arm,cortex-a55 little cores and arm,cortex-a75 big cores; QEMU virt supports cortex-a76 as the closest big-core model, not an A75/ A55 big.LITTLE reproduction.)
 accel: (Tcg, "DERIVED: host is x86_64; KVM is aarch64-only, QEMU TCG is used")
@@ -19,5 +19,5 @@ note: KVM is used only on aarch64 hosts; all other hosts use TCG
 note: serial.log path is passed to QEMU; live tail and pstore/ramoops extraction are from that log
 note: virtio-net user-mode networking forwards the ADB port; if adbd never starts the boot report says ADB_UNREACHABLE
 note: STUB initramfs shim written to /tmp/selene-qemu-s/initramfs-shim.cpio (4 entries)
-[SKIP] generation s: SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing firmware files [system.img or GSI system.img, qemu-system-aarch64, dtc, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)] (no false PASS for SKIP)
+[SKIP] generation s: SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing inputs [system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)] (no false PASS for SKIP)
 wrote reports/phase3-boot-s.md and reports/phase3-launch-s.json

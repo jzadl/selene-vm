@@ -1,6 +1,6 @@
 # selene-vm CLI report: image-read-restored
-# command: selene-vm image read userdata --length 16 --out /tmp/tmp.jqzlbKfo9N/restored.bin --device phase1-reports --dir /tmp/tmp.jqzlbKfo9N/device
+# command: selene-vm image read userdata --length 16 --out /tmp/tmp.Kl5ndn9faN/restored.bin --device phase1-reports --dir /tmp/tmp.Kl5ndn9faN/device
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:39Z
+# generated_utc: 2026-11-27T03:35:27Z
 
-[PASS] read 0x10 bytes from userdata into /tmp/tmp.jqzlbKfo9N/restored.bin
+[PASS] read 0x10 bytes from userdata into /tmp/tmp.Kl5ndn9faN/restored.bin

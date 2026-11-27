@@ -6,10 +6,10 @@
   ],
   "cpu_count": 8,
   "decompile_fidelity": "FAITHFUL",
-  "decompile_report": "reports/s-dtb-decompile.json",
+  "decompile_report": "/home/runner/work/selene-vm/selene-vm/reports/s-dtb-decompile.json",
   "decompiler": "dtc",
   "dtb_count": 1,
-  "dts": "reports/s-dtb.dts",
+  "dts": "/home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts",
   "firmware": "14.0.7.0.TKUMIXM_boot.img",
   "generation": "s",
   "gic_nodes": [

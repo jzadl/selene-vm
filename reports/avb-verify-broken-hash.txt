@@ -1,7 +1,7 @@
 # selene-vm CLI report: avb-verify-broken-hash
-# command: selene-vm avb verify /tmp/tmp.jqzlbKfo9N/vbmeta-bad.img --partition-image /tmp/tmp.jqzlbKfo9N/build-out/system.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm avb verify /tmp/tmp.Kl5ndn9faN/vbmeta-bad.img --partition-image /tmp/tmp.Kl5ndn9faN/build-out/system.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 1
-# generated_utc: 2026-11-27T03:23:39Z
+# generated_utc: 2026-11-27T03:35:27Z
 
 [PASS] vbmeta image fits in partition 0x800000
 [PASS] authentication block is 64-byte aligned and bounds the hash/signature

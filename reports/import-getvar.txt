@@ -1,7 +1,7 @@
 # selene-vm CLI report: import-getvar
 # command: selene-vm import-getvar /home/runner/work/selene-vm/selene-vm/fixtures/selene-getvar-ref1.txt --out /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:38Z
+# generated_utc: 2026-11-27T03:35:23Z
 
 [PASS] 204 getvar entries, 61 partitions
 [PASS] derived user area 0x1d22700000 (125131816960 bytes)

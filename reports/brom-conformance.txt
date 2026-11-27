@@ -1,7 +1,7 @@
 # selene-vm CLI report: brom-conformance
 # command: selene-vm brom conformance
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:40Z
+# generated_utc: 2026-11-27T03:35:28Z
 
 [SKIP] mtkclient import failed; real hardware conformance SKIP: Traceback (most recent call last):
   File "<string>", line 1, in <module>

@@ -1,7 +1,7 @@
 # selene-vm CLI report: brom-parse-scatter
 # command: selene-vm brom parse-scatter /home/runner/work/selene-vm/selene-vm/fixtures/selene-scatter-stub.txt --out /home/runner/work/selene-vm/selene-vm/reports/scatter.json
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:40Z
+# generated_utc: 2026-11-27T03:35:28Z
 
 [PASS] parsed 61 scatter entries
   01: sgpt size=0x3b08000 download=true file=sgpt.img
