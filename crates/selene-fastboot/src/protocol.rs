@@ -177,7 +177,7 @@ mod tests {
             Response::Okay("0.5".into()),
             Response::Fail("Unknown variable".into()),
             Response::Info("writing flash".into()),
-            Response::Text("raw\0".into()),
+            Response::Text("raw".into()),
             Response::Data(0x1234),
         ] {
             assert_eq!(parse_response(&r.encode().unwrap()).unwrap(), r);

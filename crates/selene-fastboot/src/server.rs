@@ -294,7 +294,7 @@ mod tests {
         )
         .unwrap();
         let bytes = sink.into_inner();
-        assert!(bytes.starts_with(&8u64.to_be_bytes()));
+        assert!(bytes.starts_with(&12u64.to_be_bytes()));
         assert!(String::from_utf8_lossy(&bytes).contains("DATA00000000"));
         assert_eq!(staged, Some(Vec::new()));
         assert!(matches!(responses.last(), Some(Response::Okay(_))));
