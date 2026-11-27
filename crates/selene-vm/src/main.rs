@@ -1153,9 +1153,20 @@ struct GenerationContext {
     bootimg: PathBuf,
 }
 
+fn effective_generations_path(a: &GenerationArgs) -> PathBuf {
+    if a.generations.is_file() {
+        a.generations.clone()
+    } else {
+        // Integration tests and report runs can use a temporary cwd; fall back
+        // to the checked-in manifest resolved from this crate's location.
+        repo_path("profiles/selene/generations.toml")
+    }
+}
+
 fn generation_context(a: &GenerationArgs, candidate: Option<&Path>) -> Result<GenerationContext> {
-    let set = GenerationSet::load(&a.generations)
-        .with_context(|| format!("loading generation manifest {}", a.generations.display()))?;
+    let manifest_path = effective_generations_path(a);
+    let set = GenerationSet::load(&manifest_path)
+        .with_context(|| format!("loading generation manifest {}", manifest_path.display()))?;
     let bootimg = match a.detect_bootimg.clone() {
         Some(p) => p,
         None => match candidate {
@@ -1695,9 +1706,10 @@ fn phase3_key(gen: &GenerationArgs) -> Result<String> {
 }
 
 fn cmd_phase3_generations(gen: &GenerationArgs) -> Result<()> {
-    let set = GenerationSet::load(&gen.generations)?;
+    let manifest_path = effective_generations_path(gen);
+    let set = GenerationSet::load(&manifest_path)?;
     println!("vendor-generation axis: {}", set.keys().join(", "));
-    println!("manifest: {}", gen.generations.display());
+    println!("manifest: {}", manifest_path.display());
     println!("firmware manifest: {}", set.path(&set.manifest.firmware_manifest).display());
     for e in &set.manifest.generation {
         println!("generation {} label={} era={} status={} overlay={}", e.key, e.label, e.vendor_era, e.status, e.overlay);

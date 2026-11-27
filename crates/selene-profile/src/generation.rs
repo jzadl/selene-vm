@@ -354,7 +354,6 @@ impl GenerationSet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
 
     fn temp_manifest(root: &Path, keys: &[&str]) -> PathBuf {
         let profiles = root.join("profiles");
