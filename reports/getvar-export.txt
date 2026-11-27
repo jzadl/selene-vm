@@ -1,7 +1,7 @@
 # selene-vm CLI report: getvar-export
 # command: selene-vm getvar-export --profile /home/runner/work/selene-vm/selene-vm/selene.toml --diff /home/runner/work/selene-vm/selene-vm/fixtures/selene-getvar-ref1.txt
 # exit_code: 0
-# generated_utc: 2026-11-27T00:33:51Z
+# generated_utc: 2026-11-27T00:44:33Z
 
 [PASS] zero differences vs the fixture (serialno, token, battery-voltage ignored)
 (bootloader) fuse: yes

@@ -1,7 +1,7 @@
 # selene-vm CLI report: brom-status
 # command: selene-vm brom status
 # exit_code: 0
-# generated_utc: 2026-11-27T00:33:53Z
+# generated_utc: 2026-11-27T00:44:34Z
 
 [PASS] Phase 2 selene-brom status: STUB (scatter parser only)
   note: scatter parser STUB; real BROM/preloader handshake, DA loading, USB and USB/IP UNSUPPORTED; USB IDs TODO(verify)

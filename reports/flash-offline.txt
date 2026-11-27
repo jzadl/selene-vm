@@ -1,7 +1,7 @@
 # selene-vm CLI report: flash-offline
-# command: selene-vm flash-offline /tmp/tmp.PIvkhdKQV4/build-out --device phase1-reports --dir /tmp/tmp.PIvkhdKQV4/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm flash-offline /tmp/tmp.gHeIrQHMUf/build-out --device phase1-reports --dir /tmp/tmp.gHeIrQHMUf/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T00:33:51Z
+# generated_utc: 2026-11-27T00:44:33Z
 
 [PASS] flashed boot.img -> boot_a (0x2004 / 0x4000000)
 [PASS] flashed dtbo.img -> dtbo_a (0x40 / 0x800000)

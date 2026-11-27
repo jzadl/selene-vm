@@ -1,7 +1,7 @@
 # selene-vm CLI report: device-create
-# command: selene-vm device create phase1-reports --dir /tmp/tmp.PIvkhdKQV4/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm device create phase1-reports --dir /tmp/tmp.gHeIrQHMUf/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T00:33:51Z
+# generated_utc: 2026-11-27T00:44:33Z
 
-[PASS] Created virtual device "phase1-reports" at /tmp/tmp.PIvkhdKQV4/device
+[PASS] Created virtual device "phase1-reports" at /tmp/tmp.gHeIrQHMUf/device
   disk size 0x1d22700000, boot1 0x100000, boot2 0x80000

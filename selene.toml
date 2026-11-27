@@ -1419,7 +1419,7 @@ note = "AOSP libavb formats; keys/flags TODO(verify)"
 [[fidelity.entries]]
 feature = "LP (super) metadata"
 label = "FAITHFUL"
-note = "AOSP liblp metadata_format.h; TODO(verify) with lpunpack and a real super.img"
+note = "AOSP platform_system_core (aosp-mirror/platform_system_core), fs_mgr/liblp/include/liblp/metadata_format.h, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d, blob 8d77097ed67b047603d4571e514730ca98b63cf8; TODO(verify) with lpunpack and a real super.img"
 
 [[fidelity.entries]]
 feature = "USB IDs"
@@ -1433,13 +1433,13 @@ note = "TODO(verify); DTS generator fails closed"
 
 [[fidelity.entries]]
 feature = "fastbootd-only variables"
-label = "UNSUPPORTED"
-note = "TODO(verify); dormant until reference data exists"
+label = "STUB"
+note = "dormant until real super.img LP metadata is supplied; is-logical:* can then be derived from AOSP liblp; other fastbootd variables TODO(verify)"
 
 [[fidelity.entries]]
 feature = "BROM / preloader / peripheral models"
-label = "UNSUPPORTED"
-note = "Phase 4; public documentation is thin"
+label = "STUB"
+note = "Phase 2 scatter parser is input-driven STUB; real BROM/DA/USB and peripheral models remain UNSUPPORTED/TODO(verify)"
 
 [[partitions]]
 name = "sgpt"

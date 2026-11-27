@@ -1,6 +1,6 @@
 # selene-vm CLI report: fastboot-snapshot
-# command: selene-vm fastboot snapshot --server 127.0.0.1:45697 --out /home/runner/work/selene-vm/selene-vm/reports/fastboot-vars.json
+# command: selene-vm fastboot snapshot --server 127.0.0.1:46131 --out /home/runner/work/selene-vm/selene-vm/reports/fastboot-vars.json
 # exit_code: 0
-# generated_utc: 2026-11-27T00:33:54Z
+# generated_utc: 2026-11-27T00:44:35Z
 
 [PASS] captured 204 live variables to /home/runner/work/selene-vm/selene-vm/reports/fastboot-vars.json (0 fastbootd-only variables)
