@@ -6,6 +6,7 @@ change: add a manifest entry, rerun this script, and commit the scenario.
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from pathlib import Path
 
@@ -17,6 +18,15 @@ FIXTURE_PANIC = "fixtures/phase3-serial-panic.txt"
 
 def q(value: str) -> str:
     return json.dumps(value)
+
+
+def host_tools() -> set[str]:
+    """Read the QEMU crate's generic host-tool list; never key on a generation."""
+    src = ROOT / "crates/selene-qemu/src/lib.rs"
+    match = re.search(r"REQUIRED_HOST_TOOLS[^=]*=\s*\[(.*?)\]", src.read_text(), re.S)
+    if match:
+        return set(re.findall(r'"([^"]+)"', match.group(1)))
+    return {"qemu-system-aarch64", "dtc", "fastboot", "adb"}
 
 
 def step(lines: list[str], name: str, argv: list[str], needles: list[str]) -> None:
@@ -44,9 +54,19 @@ def main() -> None:
         key = g["key"]
         fw = g["firmware"]
         dts = f"reports/{key}-dtb.dts"
-        missing = ", ".join(x for x in g.get("required_files", []) if x not in g.get("present_files", []))
-        step(lines, f"inspect {key} firmware", ["bootimg", "inspect", fw],
-             ["header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"])
+        tools = host_tools()
+        missing = ", ".join(
+            x for x in g.get("required_files", [])
+            if x not in g.get("present_files", []) and x not in tools
+        )
+        step(lines, f"inspect {key} firmware (detected generation)",
+             ["bootimg", "inspect", fw],
+             [f"generation {key} (detected from boot.img)",
+              "detection: android_version=",
+              "detection: os_patch_level=",
+              "detection: cmdline=",
+              "detection: miui_version=",
+              "header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"])
         step(lines, f"validate {key} firmware", ["bootimg", "validate", fw, "--generation", key],
              ["header_version 2 matches", f"generation {key}"])
         step(lines, f"DTS to TOML for {key}",

@@ -9,10 +9,10 @@ expect_exit = 0
 expect_stdout = ["vendor-generation axis", "generation s", "generation r", "zero Rust code changes"]
 
 [[steps]]
-name = "inspect s firmware"
+name = "inspect s firmware (detected generation)"
 argv = ["bootimg", "inspect", "firmware/s/14.0.7.0.TKUMIXM_boot.img"]
 expect_exit = 0
-expect_stdout = ["header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"]
+expect_stdout = ["generation s (detected from boot.img)", "detection: android_version=", "detection: os_patch_level=", "detection: cmdline=", "detection: miui_version=", "header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"]
 
 [[steps]]
 name = "validate s firmware"
@@ -57,10 +57,10 @@ expect_exit = 0
 expect_stdout = ["generation s", "SKIP"]
 
 [[steps]]
-name = "inspect r firmware"
+name = "inspect r firmware (detected generation)"
 argv = ["bootimg", "inspect", "firmware/r/12.5.12.0.RKUCNXM_boot.img"]
 expect_exit = 0
-expect_stdout = ["header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"]
+expect_stdout = ["generation r (detected from boot.img)", "detection: android_version=", "detection: os_patch_level=", "detection: cmdline=", "detection: miui_version=", "header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"]
 
 [[steps]]
 name = "validate r firmware"
@@ -102,5 +102,5 @@ expect_stdout = ["SKIP", "generation r"]
 name = "boot r generation"
 argv = ["boot", "--generation", "r", "--headless", "--kernel-only", "--mode", "android"]
 expect_exit = 0
-expect_stdout = ["generation r", "SKIP", "missing: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc"]
+expect_stdout = ["generation r", "SKIP", "missing: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img"]
 

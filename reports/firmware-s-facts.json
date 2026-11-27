@@ -63,7 +63,9 @@
     "android_version": "12.0.0",
     "fidelity": "EXACT",
     "major": 12,
+    "minor": 0,
     "os_patch_level": "2024-04",
+    "patch": 0,
     "raw": "0x18000184"
   },
   "page_size": 2048,

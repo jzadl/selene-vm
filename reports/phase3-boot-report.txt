@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-boot-report
 # command: selene-vm phase3 boot-report --generation s --serial-log /home/runner/work/selene-vm/selene-vm/fixtures/phase3-serial-panic.txt --out /home/runner/work/selene-vm/selene-vm/reports/phase3-boot-report-s.md
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:43Z
+# generated_utc: 2026-11-27T03:43:39Z
 
 generation s (explicit --generation)
 detection: explicit; no closest match was chosen

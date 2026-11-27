@@ -51,7 +51,7 @@ def main() -> None:
         "# Firmware S report — real `bootimg` release assets",
         "",
         "**Fidelity ladder:** release asset bytes and header fields are `EXACT`;\n"
-        "DTB decompilation and trim are `FAITHFUL` when `dtc` is present;\n"
+        "CI installed `dtc`, so DTB decompilation and trim are `FAITHFUL`;\n"
         "QEMU virt replacements and init service stubs are `STUB`/`SPEC`;\n"
         "missing GSI/system, vbmeta, super/LP metadata, and host tools are\n"
         "`UNSUPPORTED` or `TODO(verify)` and cause `SKIP`, never a false `PASS`.",
@@ -70,6 +70,10 @@ def main() -> None:
         "- **R extraction:** the R zip contains `12.5.12.0.RKUCNXM_boot.img`, 67,108,864 bytes, SHA-256 `e32a640235132dd69bbfd18a4cb982be49212f33f21919d353bbac351844a6cc` (`FIRMWARE:r`).",
         "",
         "## 2. `selene-vm bootimg inspect` — real output",
+        "",
+        "The command omits `--generation`, so the CLI must detect the overlay from the real boot.img",
+        "and print OS version, patch level, cmdline, MIUI version, build fingerprint, and Android release",
+        "string. No closest-match fallback is permitted.",
         "",
         block(read(INSPECT)),
         "## 3. `selene-vm bootimg validate --generation s` — real output",
@@ -98,7 +102,6 @@ def main() -> None:
         ("build fingerprint", s.get("build_fingerprint"), "ramdisk/default.prop:ro.bootimage.build.fingerprint", "EXACT / FIRMWARE:s"),
         ("MIUI version", s.get("miui_version"), "ramdisk/default.prop:ro.build.version.incremental", "EXACT / FIRMWARE:s"),
         ("security patch", s.get("security_patch"), "ramdisk/default.prop:ro.build.version.security_patch", "EXACT / FIRMWARE:s"),
-        ("MIUI release string from fingerprint", s.get("build_fingerprint"), "ramdisk/default.prop / boot.img header cmdline", "EXACT / FIRMWARE:s"),
     ]
     for k, v, src, fid in rows:
         lines.append(f"| {k} | `{v}` | `{src}` | `{fid}` |")
@@ -120,6 +123,7 @@ def main() -> None:
         "## 5. DTB extraction, decompile, and DTS-to-TOML",
         "",
         f"- DTB decompiler: `{dtc.get('decompiler', 'TODO(verify)')}`; fidelity `{dtc.get('fidelity', 'TODO(verify)')}`; format `{dtc.get('format', 'TODO(verify)')}`. See `reports/s-dtb-decompile.json`.",
+        "- The `Phase 1+2+3 CLI reports` workflow installs `device-tree-compiler`; the checked-in CI DTS is real `dtc -I dtb -O dts` output. A Python `fdt` result is only a labelled STUB fallback when `dtc` is absent.",
         f"- DTS: `reports/s-dtb.dts`. Nodes parsed: `{dtb.get('node_count', 'TODO(verify)')}`; CPUs: `{dtb.get('cpu_count', 'TODO(verify)')}`; CPU compatible: `{', '.join(dtb.get('cpu_compatible', []) or ['TODO(verify)'])}`.",
         f"- `chosen/bootargs`: `{dtb.get('chosen_bootargs', 'TODO(verify)')}` (`FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:dtb:/chosen:bootargs)`).",
         "- Memory map, interrupt map, UART, MSDC, PMIC, and reserved-memory values are cited node/property in `docs/DTB_S_REPORT.md` and generated into `profiles/selene/dt-s.toml`. Every one is `FIRMWARE:s` plus file/field; DTB gaps stay `TODO(verify)`.",
@@ -134,7 +138,7 @@ def main() -> None:
         "## 7. What remains unverified",
         "",
         "- No `system.img`/GSI, `vbmeta.img`, `super.img`/`lpdump`, AVB keys, real LP metadata, R vendor init policy, or QEMU-bootable kernel source/config was supplied; these are `TODO(verify)`.",
-        "- Missing `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces `SKIP`, never a false `PASS`.",
+        "- Missing any of `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces `SKIP`, never a false `PASS`. The reports runner installed `dtc`, so DTB decompile ran; QEMU boot still SKIPs for `qemu-system-aarch64`, `fastboot`, `adb`, and missing system/vbmeta/super images.",
         "- QEMU `virt`, GICv3, arch timer, PL011, virtio-mmio, virtio-net, and service overrides are `STUB`/`SPEC`; they are not MediaTek hardware.",
         "",
         "See `docs/SOURCES.md`, `docs/DTB_S_REPORT.md`, `docs/DTB_R_REPORT.md`, and `docs/PHASE3.md`.",

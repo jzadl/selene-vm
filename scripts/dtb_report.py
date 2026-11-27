@@ -107,6 +107,11 @@ def main() -> int:
     text = args.dts.read_text()
     nodes = parse_nodes(text)
     source = f"FIRMWARE:{args.generation} ({args.firmware}:{args.dts.name})"
+    decompile_report = args.dts.parent / f"{args.generation}-dtb-decompile.json"
+    try:
+        decompile = json.loads(decompile_report.read_text())
+    except Exception:
+        decompile = {"decompiler": "TODO(verify)", "fidelity": "TODO(verify)", "dtb_count": "TODO(verify)"}
 
     def cite(node: dict, key: str, value: str) -> str:
         p = prop(node, key)
@@ -157,6 +162,10 @@ def main() -> int:
     facts = {
         "generation": args.generation,
         "source": source,
+        "decompile_report": str(decompile_report),
+        "decompiler": decompile.get("decompiler", "TODO(verify)"),
+        "decompile_fidelity": decompile.get("fidelity", "TODO(verify)"),
+        "dtb_count": decompile.get("dtb_count", "TODO(verify)"),
         "firmware": args.firmware,
         "dts": str(args.dts),
         "node_count": len(nodes),
@@ -213,7 +222,7 @@ def main() -> int:
         "",
         f"- **Provenance:** `{source}`",
         f"- **Fidelity:** `FAITHFUL` for values read from the real DTB; `STUB`/`SPEC` for QEMU replacements.",
-        f"- **DTB decompiler:** see `reports/{args.generation}-dtb-decompile.json`.",
+        f"- **DTB decompiler:** `{facts['decompiler']}` (`{facts['decompile_fidelity']}`); see `reports/{args.generation}-dtb-decompile.json`. A Python `fdt` result would be labelled STUB and never claimed as `dtc` success.",
         f"- **DTS:** `reports/{args.generation}-dtb.dts`.",
         f"- **Nodes parsed:** {len(nodes)}",
         f"- **CPU nodes:** {len(cpu_nodes)}; compatible values: {', '.join(facts['cpu_compatible']) or 'TODO(verify)'}",

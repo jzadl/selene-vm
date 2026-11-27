@@ -1,7 +1,7 @@
 # selene-vm CLI report: phase3-dt-trim-r
 # command: selene-vm dt-trim --dts /home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts --generation r --out /home/runner/work/selene-vm/selene-vm/reports/r-qemu.dts --report /home/runner/work/selene-vm/selene-vm/reports/r-dt-trim-report.txt
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:45Z
+# generated_utc: 2026-11-27T03:43:41Z
 
 generation r (explicit --generation)
 detection: explicit; no closest match was chosen

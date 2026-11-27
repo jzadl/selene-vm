@@ -62,7 +62,9 @@
     "android_version": "11.0.0",
     "fidelity": "EXACT",
     "major": 11,
+    "minor": 0,
     "os_patch_level": "2022-04",
+    "patch": 0,
     "raw": "0x16000164"
   },
   "page_size": 2048,

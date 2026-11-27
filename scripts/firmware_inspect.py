@@ -45,6 +45,8 @@ def os_version(raw: int) -> dict:
             "android_version": "TODO(verify)",
             "os_patch_level": "TODO(verify)",
             "major": None,
+            "minor": None,
+            "patch": None,
             "fidelity": "TODO(verify)",
         }
     major = (raw >> 25) & 0x7F
@@ -57,6 +59,8 @@ def os_version(raw: int) -> dict:
         "android_version": f"{major}.{minor}.{patch}",
         "os_patch_level": f"{year:04d}-{month:02d}",
         "major": major,
+        "minor": minor,
+        "patch": patch,
         "fidelity": "EXACT",
     }
 

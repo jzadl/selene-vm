@@ -1,9 +1,9 @@
 # selene-vm CLI report: fastboot-selftest
-# command: selene-vm fastboot selftest --device phase2-reports --dir /tmp/tmp.jqzlbKfo9N/phase2-device --profile /home/runner/work/selene-vm/selene-vm/selene.toml --out /tmp/tmp.jqzlbKfo9N/phase2-selftest.txt
+# command: selene-vm fastboot selftest --device phase2-reports --dir /tmp/tmp.VRT0xOAWId/phase2-device --profile /home/runner/work/selene-vm/selene-vm/selene.toml --out /tmp/tmp.VRT0xOAWId/phase2-selftest.txt
 # exit_code: 0
-# generated_utc: 2026-11-27T03:23:40Z
+# generated_utc: 2026-11-27T03:43:36Z
 
-[PASS] AOSP fastboot TCP FB01 handshake at 127.0.0.1:43975
+[PASS] AOSP fastboot TCP FB01 handshake at 127.0.0.1:33729
 [INFO] public source: AOSP platform_system_core (aosp-mirror/platform_system_core), fastboot/README.md, fastboot/device/commands.cpp, fastboot/fastboot.cpp, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d
 [PASS] getvar:version -> 0.5
 [PASS] getvar:all -> 204 ordered variables
@@ -16,4 +16,4 @@
 [SKIP] fastbootd-only variables dormant: no real super.img LP metadata supplied
 [PASS] continue -> 1 INFO message(s), connection closed
 [PASS] Phase 2 TCP fastboot selftest complete
-[PASS] wrote Phase 2 selftest report to /tmp/tmp.jqzlbKfo9N/phase2-selftest.txt
+[PASS] wrote Phase 2 selftest report to /tmp/tmp.VRT0xOAWId/phase2-selftest.txt

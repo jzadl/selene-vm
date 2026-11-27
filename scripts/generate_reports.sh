@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Generate Phase 1 + Phase 2 CLI reports from the real selene-vm binary.
+# Generate Phase 1 + 2 + 3 CLI reports from the real workspace binaries.
 #
 # This script is executed by .github/workflows/reports.yml on a runner that has
-# Rust. It deliberately uses only synthetic STUB fixtures and temporary
-# device directories; it never touches a physical phone or host toolchain.
+# Rust and dtc. It uses synthetic STUB fixtures, gitignored firmware supplied by
+# the `bootimg` Release tag, and temporary device directories; it never touches
+# a physical phone or host toolchain.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 BIN="$ROOT/target/debug/selene-vm"
+DTTRIM="$ROOT/target/debug/selene-dt-trim"
+DTTOML="$ROOT/target/debug/selene-dt-to-toml"
 PROFILE="$ROOT/selene.toml"
 FIXTURE="$ROOT/fixtures/selene-getvar-ref1.txt"
 SCATTER="$ROOT/fixtures/selene-scatter-stub.txt"
@@ -52,6 +55,37 @@ capture() {
 must_pass() {
     if ! capture "$@"; then
         echo "unexpected command failure: $*" >&2
+        exit 1
+    fi
+}
+
+# Like capture(), but for the standalone workspace helper binaries rather
+# than the main `selene-vm` CLI.
+capture_exec() {
+    local label="$1"
+    shift
+    local path="$REPORTS/${label}.txt"
+    local tmp="$WORK/${label}.out"
+    local code
+    if "$@" >"$tmp" 2>&1; then
+        code=0
+    else
+        code=$?
+    fi
+    {
+        echo "# selene-vm workspace binary report: $label"
+        echo "# command: $*"
+        echo "# exit_code: $code"
+        echo "# generated_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo
+        cat "$tmp"
+    } >"$path"
+    return "$code"
+}
+
+must_pass_exec() {
+    if ! capture_exec "$@"; then
+        echo "unexpected binary failure: $*" >&2
         exit 1
     fi
 }
@@ -215,6 +249,16 @@ if [ "$FIRMWARE_PRESENT" = "1" ]; then
         --profile "$PROFILE" --out "$REPORTS/phase3-dt-r.toml"
     must_pass phase3-dt-trim-r dt-trim --dts "$REPORTS/r-dtb.dts" --generation r \
         --out "$REPORTS/r-qemu.dts" --report "$REPORTS/r-dt-trim-report.txt"
+
+    # 15b. Standalone selene-dt-trim and selene-dt-to-toml binaries on real DTS.
+    must_pass_exec phase3-selene-dt-trim-s "$DTTRIM" --dts "$REPORTS/s-dtb.dts" \
+        --out "$REPORTS/s-selene-dt-trim.dts" --report "$REPORTS/s-selene-dt-trim-report.txt"
+    must_pass_exec phase3-selene-dt-trim-r "$DTTRIM" --dts "$REPORTS/r-dtb.dts" \
+        --out "$REPORTS/r-selene-dt-trim.dts" --report "$REPORTS/r-selene-dt-trim-report.txt"
+    must_pass_exec phase3-selene-dt-to-toml-s "$DTTOML" --dts "$REPORTS/s-dtb.dts" \
+        --profile "$PROFILE" --out "$REPORTS/phase3-selene-dt-to-toml-s.toml"
+    must_pass_exec phase3-selene-dt-to-toml-r "$DTTOML" --dts "$REPORTS/r-dtb.dts" \
+        --profile "$PROFILE" --out "$REPORTS/phase3-selene-dt-to-toml-r.toml"
 
     # 16. Phase 3 testkit scenario (S real facts, R clean SKIP).
     must_pass testkit-phase3 testkit run --scenario "$PHASE3_SCENARIO" --selene-vm "$BIN" --workdir "$ROOT"

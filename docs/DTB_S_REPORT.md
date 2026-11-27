@@ -2,7 +2,7 @@
 
 - **Provenance:** `FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts)`
 - **Fidelity:** `FAITHFUL` for values read from the real DTB; `STUB`/`SPEC` for QEMU replacements.
-- **DTB decompiler:** see `reports/s-dtb-decompile.json`.
+- **DTB decompiler:** `dtc` (`FAITHFUL`); see `reports/s-dtb-decompile.json`. A Python `fdt` result would be labelled STUB and never claimed as `dtc` success.
 - **DTS:** `reports/s-dtb.dts`.
 - **Nodes parsed:** 572
 - **CPU nodes:** 8; compatible values: arm,cortex-a55, arm,cortex-a75

@@ -31,7 +31,7 @@ jobs:
       - name: Build CLI and capture build log
         run: |
           mkdir -p reports
-          cargo build -p selene-vm > reports/build.txt 2>&1
+          cargo build --workspace --bins > reports/build.txt 2>&1
           cat reports/build.txt
 
       - name: Run workspace tests and capture log

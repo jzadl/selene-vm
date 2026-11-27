@@ -45,7 +45,7 @@ virtual_ab = "DERIVED: ro.boot.dynamic_partitions=true and ro.build.ab_update=tr
 snapshot_behavior = "TODO(verify): no super.img/lpdump output supplied"
 selinux_policy = "permissive|enforcing by cmdline switch; stock ro.boot.selinux=disable is reported but not emulated"
 vendor_init_service_list = "profiles/selene/init-services.toml"
-kernel_config_fragment = "selene-kconfig-vm.fragment"
+kernel_config_fragment = "selene-kconfig-vm.fragment (FAITHFUL: FIRMWARE:s embedded IKCONFIG payload; QEMU-virt additions are SPEC/STUB and explained)"
 dtbo_contents = "FIRMWARE:s boot.img v2 dtb section; Android dt_table with 1 FDT; see reports/s-dtb.dts"
 firmware_manifest = "firmware/MANIFEST.toml"
 
