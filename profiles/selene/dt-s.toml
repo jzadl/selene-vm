@@ -1,0 +1,61 @@
+# Generated from /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts by scripts/dtb_report.py. Do not edit by hand.
+[memory_map]
+source = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts)"
+provenance = "FIRMWARE:s"
+fidelity = "FAITHFUL"
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/cache_parity:interrupts:line 221 = <0x00 0x16 0x04 0x00 0x17 0x04 0x00 0x18 0x04 0x00 0x19 0x04 0x00 0x1a 0x04 0x00 0x1b 0x04 0x00 0x1c 0x04 0x00 0x1d 0x04 0x00 0x13 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/mobicore:interrupts:line 240 = <0x00 0x129 0x01>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/tee_sanity:interrupts:line 245 = <0x00 0x12a 0x01>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/utos:interrupts:line 250 = <0x00 0x12b 0x01 0x00 0x12c 0x01>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pmu:interrupts:line 259 = <0x01 0x07 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/dsu-pmu-0:interrupts:line 265 = <0x00 0x12 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/interrupt-controller:interrupts:line 350 = <0x01 0x09 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/timer:interrupts:line 377 = <0x01 0x0d 0x08 0x01 0x0e 0x08 0x01 0x0b 0x08 0x01 0x0a 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/infracfg_ao@10001000:interrupts:line 385 = <0x00 0x47 0x01>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/scp@10500000:interrupts:line 407 = <0x00 0xcd 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pinctrl:interrupts:line 495 = <0x00 0xba 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sleep@10006000:interrupts:line 915 = <0x00 0xc3 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/toprgu@10007000:interrupts:line 922 = <0x00 0x9c 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apxgpt@10008000:interrupts:line 951 = <0x00 0xb9 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/hacc@1000a000:interrupts:line 958 = <0x00 0xcb 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apirq@1000b000:interrupts:line 964 = <0x00 0xba 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000:interrupts:line 983 = <0x00 0xc2 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic:interrupts:line 992 = <0x90 0x04 0x90 0x00>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt-pmic:interrupts:line 1004 = <0x30 0x04 0x32 0x04 0x31 0x04 0x33 0x04 0x70 0x04 0x71 0x04 0x52 0x04 0x53 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt6358_rtc:interrupts:line 1433 = <0x40 0x00>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/kp@10010000:interrupts:line 1478 = <0x00 0x49 0x02>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sys_timer@10017000:interrupts:line 1538 = <0x00 0xcf 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sys_cirq@10204000:interrupts:line 1606 = <0x00 0x127 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/m4u@10205000:interrupts:line 1625 = <0x00 0xae 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/devapc@10207000:interrupts:line 1632 = <0x00 0x9f 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/bus_dbg@10208000:interrupts:line 1645 = <0x00 0x9e 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif0@10209000:interrupts:line 1652 = <0x00 0xa4 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif1@1020b000:interrupts:line 1663 = <0x00 0xa6 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/trng@1020f000:interrupts:line 1684 = <0x00 0xb0 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/dxcc_sec@10210000:interrupts:line 1690 = <0x00 0xb1 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/cq_dma@10212000:interrupts:line 1701 = <0x00 0x86 0x08 0x00 0x87 0x08 0x00 0x88 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/emi@10219000:interrupts:line 1735 = <0x00 0xa1 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apcldmamisc@1021b800:interrupts:line 1766 = <0x00 0xb4 0x04>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/mdcldma@10014000:interrupts:line 1797 = <0x00 0xb4 0x04 0x00 0xa4 0x08 0x00 0xa5 0x08 0x00 0x4b 0x02>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/gce@10238000:interrupts:line 1865 = <0x00 0xaa 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/gce_mbox@10238000:interrupts:line 2022 = <0x00 0xaa 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/gce_mbox_svp@10238000:interrupts:line 2052 = <0x00 0xaa 0x08 0x00 0xab 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif2@1023c000:interrupts:line 2074 = <0x00 0xa0 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif3@1023e000:interrupts:line 2085 = <0x00 0xa3 0x08>
+# interrupt: FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sspm@10440000:interrupts:line 2225 = <0x00 0xd7 0x04 0x00 0xda 0x04 0x00 0xdb 0x04 0x00 0xdc 0x04 0x00 0xdd 0x04 0x00 0xde 0x04>
+interrupts = ["FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/cache_parity:interrupts:line 221 = <0x00 0x16 0x04 0x00 0x17 0x04 0x00 0x18 0x04 0x00 0x19 0x04 0x00 0x1a 0x04 0x00 0x1b 0x04 0x00 0x1c 0x04 0x00 0x1d 0x04 0x00 0x13 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/mobicore:interrupts:line 240 = <0x00 0x129 0x01>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/tee_sanity:interrupts:line 245 = <0x00 0x12a 0x01>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/utos:interrupts:line 250 = <0x00 0x12b 0x01 0x00 0x12c 0x01>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pmu:interrupts:line 259 = <0x01 0x07 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/dsu-pmu-0:interrupts:line 265 = <0x00 0x12 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/interrupt-controller:interrupts:line 350 = <0x01 0x09 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/timer:interrupts:line 377 = <0x01 0x0d 0x08 0x01 0x0e 0x08 0x01 0x0b 0x08 0x01 0x0a 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/infracfg_ao@10001000:interrupts:line 385 = <0x00 0x47 0x01>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/scp@10500000:interrupts:line 407 = <0x00 0xcd 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pinctrl:interrupts:line 495 = <0x00 0xba 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sleep@10006000:interrupts:line 915 = <0x00 0xc3 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/toprgu@10007000:interrupts:line 922 = <0x00 0x9c 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apxgpt@10008000:interrupts:line 951 = <0x00 0xb9 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/hacc@1000a000:interrupts:line 958 = <0x00 0xcb 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apirq@1000b000:interrupts:line 964 = <0x00 0xba 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000:interrupts:line 983 = <0x00 0xc2 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic:interrupts:line 992 = <0x90 0x04 0x90 0x00>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt-pmic:interrupts:line 1004 = <0x30 0x04 0x32 0x04 0x31 0x04 0x33 0x04 0x70 0x04 0x71 0x04 0x52 0x04 0x53 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/pwrap@1000d000/mt6358-pmic/mt6358_rtc:interrupts:line 1433 = <0x40 0x00>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/kp@10010000:interrupts:line 1478 = <0x00 0x49 0x02>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sys_timer@10017000:interrupts:line 1538 = <0x00 0xcf 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sys_cirq@10204000:interrupts:line 1606 = <0x00 0x127 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/m4u@10205000:interrupts:line 1625 = <0x00 0xae 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/devapc@10207000:interrupts:line 1632 = <0x00 0x9f 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/bus_dbg@10208000:interrupts:line 1645 = <0x00 0x9e 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif0@10209000:interrupts:line 1652 = <0x00 0xa4 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif1@1020b000:interrupts:line 1663 = <0x00 0xa6 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/trng@1020f000:interrupts:line 1684 = <0x00 0xb0 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/dxcc_sec@10210000:interrupts:line 1690 = <0x00 0xb1 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/cq_dma@10212000:interrupts:line 1701 = <0x00 0x86 0x08 0x00 0x87 0x08 0x00 0x88 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/emi@10219000:interrupts:line 1735 = <0x00 0xa1 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/apcldmamisc@1021b800:interrupts:line 1766 = <0x00 0xb4 0x04>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/mdcldma@10014000:interrupts:line 1797 = <0x00 0xb4 0x04 0x00 0xa4 0x08 0x00 0xa5 0x08 0x00 0x4b 0x02>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/gce@10238000:interrupts:line 1865 = <0x00 0xaa 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/gce_mbox@10238000:interrupts:line 2022 = <0x00 0xaa 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/gce_mbox_svp@10238000:interrupts:line 2052 = <0x00 0xaa 0x08 0x00 0xab 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif2@1023c000:interrupts:line 2074 = <0x00 0xa0 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/ap_ccif3@1023e000:interrupts:line 2085 = <0x00 0xa3 0x08>", "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/sspm@10440000:interrupts:line 2225 = <0x00 0xd7 0x04 0x00 0xda 0x04 0x00 0xdb 0x04 0x00 0xdc 0x04 0x00 0xdd 0x04 0x00 0xde 0x04>"]
+todo_verify = ["QEMU GICv3, arch timer, PL011, and virtio-mmio replacements are SPEC/STUB, not hardware facts.", "The MT6768 clocks, regulators, PMIC driver semantics, and MSDC timing remain TODO(verify) with a real kernel/driver source."]
+
+[chosen]
+bootargs = "console=tty0 console=ttyS0,921600n1 root=/dev/ram vmalloc=400M slub_debug=OFZPU swiotlb=noforce cgroup.memory=nosocket,nokmem firmware_class.path=/vendor/firmware page_owner=on loop.max_part=7"
+bootargs_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/chosen:bootargs"
+
+[[memory_map.regions]]
+name = "/memory"
+node = "/memory"
+base = "0x40000000"
+size = "0x3e605000"
+provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:s-dtb.dts):/memory:reg:line 230 = <0x00 0x40000000 0x00 0x3e605000>"
+fidelity = "EXACT"
+note = "memory/reserved-memory region from the real boot.img DTB"
+

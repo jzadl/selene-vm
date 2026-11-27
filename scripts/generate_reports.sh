@@ -161,5 +161,73 @@ cp "$SERVER_LOG" "$REPORTS/fastboot-serve.txt"
 # 11. Phase 2 testkit scenario against the real binary.
 must_pass testkit-phase2 testkit run --scenario "$PHASE2_SCENARIO" --selene-vm "$BIN" --workdir "$ROOT"
 
-echo "Phase 1 + Phase 2 CLI reports written to $REPORTS"
+# 12. Phase 3 generation-aware profiles and deterministic firmware facts.
+python3 scripts/apply_generation_profiles.py
+SBOOT="$ROOT/firmware/s/14.0.7.0.TKUMIXM_boot.img"
+RBOOT="$ROOT/firmware/r/12.5.12.0.RKUCNXM_boot.img"
+PHASE3_SCENARIO="$ROOT/crates/selene-testkit/scenarios/phase3.toml"
+FIRMWARE_PRESENT=0
+if [ -f "$SBOOT" ] && [ -f "$RBOOT" ]; then
+    FIRMWARE_PRESENT=1
+    python3 scripts/firmware_inspect.py --boot "$SBOOT" --generation s \
+        --out-dir "$ROOT/firmware/s/extracted" --json "$REPORTS/firmware-s-facts.json" >/dev/null
+    python3 scripts/firmware_inspect.py --boot "$RBOOT" --generation r \
+        --out-dir "$ROOT/firmware/r/extracted" --json "$REPORTS/firmware-r-facts.json" >/dev/null
+    python3 scripts/dtb_to_dts.py --dtb "$ROOT/firmware/s/extracted/dtb.img" \
+        --out "$REPORTS/s-dtb.dts" --report "$REPORTS/s-dtb-decompile.json" >/dev/null
+    python3 scripts/dtb_to_dts.py --dtb "$ROOT/firmware/r/extracted/dtb.img" \
+        --out "$REPORTS/r-dtb.dts" --report "$REPORTS/r-dtb-decompile.json" >/dev/null
+    python3 scripts/dtb_report.py --dts "$REPORTS/s-dtb.dts" --generation s \
+        --firmware 14.0.7.0.TKUMIXM_boot.img --out-doc "$ROOT/docs/DTB_S_REPORT.md" \
+        --out-toml "$ROOT/profiles/selene/dt-s.toml" --out-json "$REPORTS/s-dtb-facts.json" >/dev/null
+    python3 scripts/dtb_report.py --dts "$REPORTS/r-dtb.dts" --generation r \
+        --firmware 12.5.12.0.RKUCNXM_boot.img --out-doc "$ROOT/docs/DTB_R_REPORT.md" \
+        --out-toml "$ROOT/profiles/selene/dt-r.toml" --out-json "$REPORTS/r-dtb-facts.json" >/dev/null
+    python3 scripts/generate_kconfig_fragment.py --kernel "$ROOT/firmware/s/extracted/kernel.gz" \
+        --out "$ROOT/selene-kconfig-vm.fragment" --report "$REPORTS/kconfig-fragment-s.json" >/dev/null
+    python3 scripts/apply_generation_profiles.py
+fi
+
+# 13. Phase 3 commands that work without firmware (axis, shims, reports, SKIP).
+must_pass phase3-generations phase3 generations
+must_pass phase3-initramfs-s phase3 initramfs --generation s --out "$WORK/phase3-shim-s.cpio"
+must_pass phase3-initramfs-r phase3 initramfs --generation r --out "$WORK/phase3-shim-r.cpio"
+must_pass phase3-boot-report phase3 boot-report --generation s \
+    --serial-log "$ROOT/fixtures/phase3-serial-panic.txt" --out "$REPORTS/phase3-boot-report-s.md"
+must_pass phase3-snapshot-s phase3 snapshot --generation s --action load --tag before-fail
+must_pass phase3-snapshot-r phase3 snapshot --generation r --action load --tag before-fail
+must_pass phase3-boot-s boot --generation s --headless --kernel-only --mode android
+must_pass phase3-boot-r boot --generation r --headless --kernel-only --mode android
+
+if [ "$FIRMWARE_PRESENT" = "1" ]; then
+    # 14. Real selene-vm bootimg inspect/validate output for the S report.
+    must_pass phase3-bootimg-inspect-s bootimg inspect "$SBOOT"
+    must_pass phase3-bootimg-validate-s bootimg validate "$SBOOT" --generation s
+    must_pass phase3-bootimg-inspect-r bootimg inspect "$RBOOT"
+    must_pass phase3-bootimg-validate-r bootimg validate "$RBOOT" --generation r
+
+    # 15. DTS-to-TOML generator and selene-dt-trim on real DTS.
+    must_pass phase3-dt-to-toml-s dt-to-toml --dts "$REPORTS/s-dtb.dts" --generation s \
+        --profile "$PROFILE" --out "$REPORTS/phase3-dt-s.toml"
+    must_pass phase3-dt-trim-s dt-trim --dts "$REPORTS/s-dtb.dts" --generation s \
+        --out "$REPORTS/s-qemu.dts" --report "$REPORTS/s-dt-trim-report.txt"
+    must_pass phase3-dt-to-toml-r dt-to-toml --dts "$REPORTS/r-dtb.dts" --generation r \
+        --profile "$PROFILE" --out "$REPORTS/phase3-dt-r.toml"
+    must_pass phase3-dt-trim-r dt-trim --dts "$REPORTS/r-dtb.dts" --generation r \
+        --out "$REPORTS/r-qemu.dts" --report "$REPORTS/r-dt-trim-report.txt"
+
+    # 16. Phase 3 testkit scenario (S real facts, R clean SKIP).
+    must_pass testkit-phase3 testkit run --scenario "$PHASE3_SCENARIO" --selene-vm "$BIN" --workdir "$ROOT"
+else
+    {
+        echo "# selene-vm CLI report: phase3-firmware-skip"
+        echo "# command: scripts/fetch-firmware.sh --generation all"
+        echo "# status: SKIP (firmware binaries are gitignored and were not present on this runner)"
+        echo "SKIP: bootimg inspect/validate, DTS decompile, and Phase 3 testkit scenario need firmware/s and firmware/r boot.img files"
+    } >"$REPORTS/phase3-scenario.txt"
+fi
+
+python3 scripts/write_firmware_report.py
+
+echo "Phase 1 + Phase 2 + Phase 3 CLI reports written to $REPORTS"
 ls -1 "$REPORTS"

@@ -1,0 +1,11 @@
+# selene-vm Phase 3 firmware fetch
+# tag: bootimg
+# command: bash scripts/fetch-firmware.sh --generation all
+# exit_code: 0
+[PASS] verified firmware/tmp/14.0.7.0.TKUMIXM_boot.img (67108864 bytes, eef9a7a908e78044529f0ff3665ea8dfe735001670ca524c08d1da0424b2bdb3)
+[PASS] generation s asset ready: firmware/s/14.0.7.0.TKUMIXM_boot.img
+[PASS] verified firmware/tmp/12.5.12.0.RKUCNXM_boot.img.zip (30431586 bytes, 71f9a983db6e79df9fe98c383ed77578b171d688b09146534e3f333b8965b44c)
+[PASS] generation r asset ready: firmware/r/12.5.12.0.RKUCNXM_boot.img.zip
+[PASS] verified firmware/r/12.5.12.0.RKUCNXM_boot.img (67108864 bytes, e32a640235132dd69bbfd18a4cb982be49212f33f21919d353bbac351844a6cc)
+[PASS] generation r extracted asset ready: firmware/r/12.5.12.0.RKUCNXM_boot.img
+[PASS] firmware fetch complete; binaries are gitignored and never committed

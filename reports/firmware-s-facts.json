@@ -1,0 +1,93 @@
+{
+  "android_release_string": "12",
+  "android_sdk": "31",
+  "build_fingerprint": "Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys",
+  "build_version_release_values": [
+    "12",
+    "13"
+  ],
+  "cmdline": "bootopt=64S3,32N2,64N2 buildvariant=user",
+  "dtb": {
+    "dtb_count": 1,
+    "entries": [
+      {
+        "custom": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0x00000000"
+        ],
+        "dt_offset": 64,
+        "dt_size": 137383,
+        "fdt_magic": "d00dfeed",
+        "fdt_total_size": 137383,
+        "id": "0x00000000",
+        "index": 0,
+        "rev": "0x00000000"
+      }
+    ],
+    "entries_offset": 32,
+    "entry_size": 32,
+    "fidelity": "FAITHFUL",
+    "format": "android_dt_table",
+    "header_size": 32,
+    "magic": "0xd7b7ab1e",
+    "page_size": 2048,
+    "source_field": "boot.img v2 dtb section / Android dt_table_header",
+    "total_size": 137447,
+    "version": 0
+  },
+  "dtb_addr": "0x4bc80000",
+  "dtb_size": 137447,
+  "extra_cmdline": "",
+  "fidelity": "EXACT",
+  "file": "14.0.7.0.TKUMIXM_boot.img",
+  "file_size": 67108864,
+  "generation": "s",
+  "header_size": 1660,
+  "header_version": 2,
+  "inconsistencies": [
+    "ramdisk contains conflicting build.version.release values: 12, 13"
+  ],
+  "kernel_size": 10666453,
+  "miui_version": "V14.0.7.0.TKUMIXM",
+  "name": "",
+  "offsets": {
+    "dtb": 32176128,
+    "kernel": 2048,
+    "ramdisk": 10670080,
+    "recovery_dtbo": 32176128,
+    "second": 32176128
+  },
+  "os_version": {
+    "android_version": "12.0.0",
+    "fidelity": "EXACT",
+    "major": 12,
+    "os_patch_level": "2024-04",
+    "raw": "0x18000184"
+  },
+  "page_size": 2048,
+  "provenance": "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img)",
+  "public_source": "AOSP system/tools/mkbootimg include/bootimg/bootimg.h (LineageOS mirror lineage-21.0 commit 90054adc0017398ae868e990e85fd8dc58020c75 blob 8ad95a8eeaaf1397160cdb26f3a8bfddabd27fc0); Android libufdt dt_table.h",
+  "ramdisk_compression": "gzip",
+  "ramdisk_contains_first_stage_init": true,
+  "ramdisk_contains_recovery": true,
+  "ramdisk_decompressed_size": 42911488,
+  "ramdisk_entry_count": 985,
+  "ramdisk_fstab_files": [
+    "first_stage_ramdisk/fstab.mt6768",
+    "miui.factoryreset.fstab",
+    "system/etc/recovery.fstab"
+  ],
+  "ramdisk_prop_files": [
+    "default.prop",
+    "prop.default",
+    "system/etc/ramdisk/build.prop"
+  ],
+  "ramdisk_size": 21506043,
+  "recovery_dtbo_offset": 0,
+  "recovery_dtbo_size": 0,
+  "second_size": 0,
+  "security_patch": "2024-04-01",
+  "sha256_expected": "MANIFEST"
+}

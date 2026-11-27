@@ -1,36 +1,121 @@
-# Phase 3 — QEMU boot (UNSUPPORTED scaffolding)
+# Phase 3 — real firmware, open-ended vendor generations, QEMU boot plan
 
-**Status:** `UNSUPPORTED`. Phase 2 is delivered on this branch (AOSP fastboot
-TCP, virtual flashing, slot handling, and the fail-closed scatter boundary),
-but `crates/selene-qemu/src/lib.rs` still only reports
-`PhaseStatus::Unsupported`. `selene-dt` can trim a **real** DTS into a
-QEMU-friendly DTS, but the generator fails closed without one and the
-substitutes are explicitly `SPEC`/`STUB`, not bootable hardware facts.
+**Status:** implemented with explicit `EXACT` / `FAITHFUL` / `STUB` /
+`UNSUPPORTED` labels. A full Android userspace boot is **not claimed** on this
+runner: `qemu-system-aarch64`, `dtc`, `fastboot`, `adb`, a GSI/system image,
+`vbmeta.img`, and `super.img`/`lpdump` are absent. Missing host tools and
+firmware produce clean `SKIP`, never a false `PASS`.
 
-## Intended scope (not built)
+## What works
 
-- Launch `qemu-system-aarch64 -M virt` with the trimmed DTS, a verified
-  kernel/boot.img, and the virtual block device.
-- Wire QEMU `virt` GICv3, ARM generic timer, PL011 UART, virtio-mmio, and
-  PSCI — all labelled `SPEC` in `selene-dt` today.
-- Feed the Phase 1 overlay disk as a block device; optionally expose QMP and
-  serial logging under the device state directory.
-- Boot conformance tests that **SKIP** while `qemu-system-aarch64`, `dtc`,
-  `unpack_bootimg`, and a real boot.img are absent.
+- **Real primary input.** GitHub Release tag `bootimg` assets were listed
+  first, with exact sizes and SHA-256 values in `firmware/MANIFEST.toml`.
+  `scripts/fetch-firmware.sh` obtains the exact API asset name/URL/digest,
+  verifies size and SHA-256, stores binaries under gitignored `firmware/s/`
+  and `firmware/r/`, and never commits them. The connected Dropbox mirror was
+  used only to materialize the same bytes when direct asset download failed in
+  the sandbox.
+- **Real boot.img inspection.** `scripts/firmware_inspect.py` reads AOSP v2
+  boot headers, gzip ramdisk CPIO entry names, `default.prop`, and the Android
+  DT table. `selene-vm bootimg inspect` and `validate --generation s/r` are run
+  in CI and their real output is embedded in `docs/FIRMWARE_S_REPORT.md`.
+- **Real DTB facts.** The v2 DTB section is split according to
+  `dt_table_header`/`dt_table_entry` (no guessed FDT offset), decompiled with
+  `dtc` when installed, and reported with node/property citations in
+  `docs/DTB_S_REPORT.md` and `docs/DTB_R_REPORT.md`. `selene-vm dt-to-toml`
+  and `selene-vm dt-trim` run on those DTS files; the trim report lists every
+  node kept, replaced, disabled, or stubbed and why.
+- **Open-ended generation axis.** `profiles/selene/generations.toml` lists
+  keys `s` and `r`. `gen-s.toml` / `gen-r.toml` hold all differing values over
+  the shared `selene.toml` base: header/cmdline, fstab/vbmeta/super notes,
+  init services, kernel config fragment, DTBO, and firmware manifest.
+  Detection compares only TOML `[detection]` fields with real boot.img facts.
+  Adding `t` needs a new overlay TOML and one manifest entry, zero Rust code
+  changes. Ambiguous or absent detection prints `ASK` and never picks a closest
+  match. Doctor warns on mixed generations.
+- **S/R reconciliation.** The user said `r` = MIUI 12-era vendor and `s` =
+  MIUI 13/14-era vendor; letters are not Android versions. S firmware header
+  says Android 12.0.0 / 2024-04 with a MIUI 14 fingerprint; public listings
+  say Android 13 and the ramdisk contains conflicting `13` props. Detection
+  continues with firmware values. A real R boot.img was supplied, so R header
+  and DTB facts are `FIRMWARE:r`; full R boot still SKIPs and names
+  `boot.img`, `vendor_boot.img if any`, `vbmeta`, `super/lpdump output`, and
+  `system.img or GSI system.img`.
+- **QEMU launch plan.** `crates/selene-qemu` builds `qemu-system-aarch64 -M
+  virt` argv with `cortex-a76`, KVM only on aarch64 hosts else TCG, direct
+  `-kernel/-initrd/-dtb/-append`, virtio-blk, PL011 `ttyAMA0` with `earlycon`,
+  `serial.log`, QMP socket, user-mode virtio-net with forwarded ADB, headless
+  display, optional `--gdb`, `--trace`, `--no-kvm`, and a permissive/enforcing
+  SELinux cmdline switch. A minimal bootloader stage reads the virtual disk
+  through virtio-blk to exercise real GPT partitions and A/B suffixes; this is
+  STUB, not MediaTek LK.
+- **Storage/init shims.** `profiles/selene/storage-shim.toml` drives a tiny
+  `newc` CPIO initramfs that creates `/dev/block/by-name/*` links and `_a/_b`
+  aliases. `profiles/selene/init-services.toml` drives `.rc` override stubs and
+  disable entries. Tradeoffs are documented in the TOML and emitted by
+  `selene-vm phase3 initramfs`.
+- **Boot reports.** `selene-vm boot` writes a boot report with a timeline,
+  last 50 relevant log lines, failure classification (panic, init crash loop,
+  SELinux denial storm, missing partition, AVB failure, ADB unreachable),
+  grouped `avc: denied` source/target counts, and pstore/ramoops extraction.
+  `serial.log`, live tail, QMP `savevm`/`loadvm`, and overlay rewind are wired
+  through `selene-vm phase3 snapshot`.
+- **Tests.** Unit tests cover the generation axis, ambiguity/no-closest
+  behavior, Android DT table splitting, QEMU argv/accel/SELinux/virtio,
+  service filtering, failure classification, AVC grouping, CPIO output, QMP
+  snapshots, and SKIP reports. Integration tests drive the real binary without
+  firmware. `crates/selene-testkit/scenarios/phase3.toml` is parametrized over
+  every manifest generation; S uses real boot.img/DTS, R boots SKIP.
 
-## Blocking inputs
+## Stubs and deliberate limits
 
-- A real selene DTS/DTB (memory map, IRQs, cmdline, GIC revision, CPU count).
-- Verified boot header version, vendor-boot/init-boot layout, ramdisk, and
-  Android cmdline keys.
-- AVB public keys and rollback policy; real LP metadata for `super`.
-- A kernel that boots under QEMU `virt` (not a MediaTek phone kernel with
-  unmodelled clocks/PMIC/MSDC).
+- `QEMU virt`, GICv3, ARM arch timer, PL011, virtio-mmio/net/blk, and the
+  `cortex-a76` CPU are `STUB`/`SPEC` replacements. The real DTB has A55 little
+  and A75 big cores; QEMU supports `cortex-a76` as a big-core stand-in but does
+  not reproduce MT6768 big.LITTLE, clocks, PMIC, MSDC, errata, or timing.
+- `selene-kconfig-vm.fragment` is `STUB`/`TODO(verify)` unless the kernel
+  exposes an embedded IKCONFIG payload. Every option has an explanation. The
+  documented generic arm64 fallback is in `docs/GENERIC_KERNEL_FALLBACK.md`
+  with exact `gregkh/linux` tag/commit/tarball SHA-256.
+- A GSI/fresh AOSP system reaching `sys.boot_completed=1`, `adb shell getprop`,
+  recovery userspace, and broken-fstab acceptance are **SKIP** here because the
+  exact required images and host tools are absent. The CLI says `SKIP`, lists
+  missing files/tools, and writes a classified report; it does not claim PASS.
+- Snapshot rewind is a plan over QMP plus the existing copy-on-write overlay;
+  "seconds" is a DERIVED/STUB estimate until a live QEMU acceptance run exists.
+- virtio-gpu is not enabled; headless boot is first. USB/IP, real BROM/DA,
+  hardware-in-the-loop, and real fastboot conformance remain UNSUPPORTED.
+- Synthetic fixtures are STUBs and never for real phones. Firmware binaries
+  are gitignored; only the checksum manifest is committed.
 
-## Estimate
+## Provenance and fidelity
 
-Rough order-of-magnitude only: **3–5 developer-weeks** after the blocking
-inputs exist, plus kernel/DTS bring-up debugging. This is a roadmap estimate,
-not implemented behavior.
+- EXACT: release asset bytes, boot.img header fields, ramdisk presence,
+  `default.prop` values, DTB table fields, and DTS node/property values.
+- FAITHFUL: AOSP header/DT-table parsers, `dtc` decompile, and `selene-dt-trim`
+  transformation with a complete node report.
+- STUB / SPEC: QEMU virt devices, trimmed DTS replacements, initramfs links,
+  service overrides, kconfig fragment, QMP snapshot timing, and boot-mode shims.
+- UNSUPPORTED / TODO(verify): stock kernel source/config, vbmeta/AVB keys,
+  real LP metadata and Virtual A/B snapshots, R vendor init policy, GSI images,
+  USB IDs, DA/BROM traces, and any hardware register not in the supplied DTB.
+- Every data value is labelled `REF-DUMP-1`, `FIRMWARE:<generation>` with
+  file/field, `DERIVED`, or `TODO(verify)`.
 
-Do not start Phase 3 until `continue`.
+## Evidence
+
+- `reports/test.txt`, `reports/phase3-scenario.txt`,
+  `reports/phase3-bootimg-inspect-s.txt`,
+  `reports/phase3-bootimg-validate-s.txt`,
+  `reports/s-dt-trim-report.txt`, `reports/r-dt-trim-report.txt`,
+  `reports/phase3-boot-s.md`, `reports/phase3-boot-r.md`, and
+  `reports/phase3-launch-*.json` are real CLI/CI outputs.
+- Green GitHub Actions evidence for the final pushed HEAD is recorded in the
+  final commit message and in `reports/test.txt`; see the workflow runs named
+  `selene-vm CI` and `Phase 1+2+3 CLI reports` on this branch.
+
+## Stop condition
+
+Phase 3 is complete to the evidence available from the supplied boot.img
+assets. At each phase end we stop, summarize works/stubs/limits, and wait for
+`continue` before Phase 4.

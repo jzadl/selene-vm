@@ -1,0 +1,23 @@
+# selene-vm CLI report: testkit-phase3
+# command: selene-vm testkit run --scenario /home/runner/work/selene-vm/selene-vm/crates/selene-testkit/scenarios/phase3.toml --selene-vm /home/runner/work/selene-vm/selene-vm/target/debug/selene-vm --workdir /home/runner/work/selene-vm/selene-vm
+# exit_code: 0
+# generated_utc: 2026-11-27T03:23:47Z
+
+scenario: phase3 (17 / 17 steps passed)
+[PASS] generation axis status — OK (exit 0)
+[PASS] inspect s firmware — OK (exit 0)
+[PASS] validate s firmware — OK (exit 0)
+[PASS] DTS to TOML for s — OK (exit 0)
+[PASS] DT trim for s — OK (exit 0)
+[PASS] initramfs shim for s — OK (exit 0)
+[PASS] boot report classification for s — OK (exit 0)
+[PASS] snapshot SKIP for s — OK (exit 0)
+[PASS] boot s generation — OK (exit 0)
+[PASS] inspect r firmware — OK (exit 0)
+[PASS] validate r firmware — OK (exit 0)
+[PASS] DTS to TOML for r — OK (exit 0)
+[PASS] DT trim for r — OK (exit 0)
+[PASS] initramfs shim for r — OK (exit 0)
+[PASS] boot report classification for r — OK (exit 0)
+[PASS] snapshot SKIP for r — OK (exit 0)
+[PASS] boot r generation — OK (exit 0)

@@ -1,9 +1,11 @@
 # selene-vm CLI report: doctor-corrupt-boot
-# command: selene-vm doctor /tmp/tmp.gHeIrQHMUf/build-bad --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm doctor /tmp/tmp.jqzlbKfo9N/build-bad --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 1
-# generated_utc: 2026-11-27T00:44:34Z
+# generated_utc: 2026-11-27T03:23:39Z
 
-selene-vm doctor: /tmp/tmp.gHeIrQHMUf/build-bad
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (firmware inspector failed for /tmp/tmp.jqzlbKfo9N/build-bad/boot.img: bad ANDROID! magic in /tmp/tmp.jqzlbKfo9N/build-bad/boot.img
+)
+selene-vm doctor: /tmp/tmp.jqzlbKfo9N/build-bad
 [PASS] boot.img fits boot_a (0x2004 <= 0x4000000)
 [FAIL] boot.img header is corrupt: unrecognized boot image magic (expected ANDROID!, VNDRBOOT, INITBOOT, or DT table)
 [PASS] dtbo.img fits dtbo_a (0x40 <= 0x800000)

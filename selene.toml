@@ -1441,6 +1441,14 @@ feature = "BROM / preloader / peripheral models"
 label = "STUB"
 note = "Phase 2 scatter parser is input-driven STUB; real BROM/DA/USB and peripheral models remain UNSUPPORTED/TODO(verify)"
 
+[vendor_generation]
+manifest = "profiles/selene/generations.toml"
+keys = ["s", "r"]
+selected = ""
+detection = "DERIVED (generation manifest); use --generation or boot.img detection to select a key"
+provenance = "DERIVED"
+fidelity = "FAITHFUL"
+
 [[partitions]]
 name = "sgpt"
 base_name = "sgpt"

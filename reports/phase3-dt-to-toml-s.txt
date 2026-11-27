@@ -1,0 +1,8 @@
+# selene-vm CLI report: phase3-dt-to-toml-s
+# command: selene-vm dt-to-toml --dts /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts --generation s --profile /home/runner/work/selene-vm/selene-vm/selene.toml --out /home/runner/work/selene-vm/selene-vm/reports/phase3-dt-s.toml
+# exit_code: 0
+# generated_utc: 2026-11-27T03:23:45Z
+
+generation s (explicit --generation)
+detection: explicit; no closest match was chosen
+[PASS] wrote 283 memory-map regions from /home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts into /home/runner/work/selene-vm/selene-vm/reports/phase3-dt-s.toml (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/reports/s-dtb.dts:boot.img DTB))

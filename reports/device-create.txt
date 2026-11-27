@@ -1,7 +1,8 @@
 # selene-vm CLI report: device-create
-# command: selene-vm device create phase1-reports --dir /tmp/tmp.gHeIrQHMUf/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# command: selene-vm device create phase1-reports --dir /tmp/tmp.jqzlbKfo9N/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-27T00:44:33Z
+# generated_utc: 2026-11-27T03:23:38Z
 
-[PASS] Created virtual device "phase1-reports" at /tmp/tmp.gHeIrQHMUf/device
+[ASK] supply --generation or a matching boot.img; no closest match was chosen (boot.img detection matched no generation overlay. Supply --generation explicitly; no closest match was chosen.)
+[PASS] Created virtual device "phase1-reports" at /tmp/tmp.jqzlbKfo9N/device
   disk size 0x1d22700000, boot1 0x100000, boot2 0x80000
