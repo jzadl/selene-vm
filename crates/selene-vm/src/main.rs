@@ -1671,7 +1671,10 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
         .unwrap_or_else(|| ctx.bootimg.clone());
     let disk = a.disk.clone().unwrap_or_else(|| repo_path("disk.base.img"));
     let out_dir = a.out_dir.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("selene-qemu-{}", key)));
-    let missing_generation_files = ctx.set.missing_files(&key);
+    let missing_generation_files: Vec<String> = ctx.set.missing_files(&key)
+        .into_iter()
+        .filter(|f| !selene_qemu::is_host_tool(f.as_str()))
+        .collect();
     let profile_generation_files = ctx.resolved.as_ref()
         .map(|r| r.entry.required_files.clone())
         .unwrap_or_else(|| vec!["TODO(verify): no generation overlay was resolved".into()]);

@@ -51,7 +51,7 @@ def main() -> None:
         "# Firmware S report — real `bootimg` release assets",
         "",
         "**Fidelity ladder:** release asset bytes and header fields are `EXACT`;\n"
-        "DTB decompilation and trim are `FAITHFUL` when `dtc` is present;\n"
+        "CI installed `dtc`, so DTB decompilation and trim are `FAITHFUL`;\n"
         "QEMU virt replacements and init service stubs are `STUB`/`SPEC`;\n"
         "missing GSI/system, vbmeta, super/LP metadata, and host tools are\n"
         "`UNSUPPORTED` or `TODO(verify)` and cause `SKIP`, never a false `PASS`.",
