@@ -15,3 +15,5 @@
 # Generated QEMU/initramfs scratch artifacts are binary, never committed.
 *.cpio
 __pycache__/
+firmware/tmp/
+*.img
