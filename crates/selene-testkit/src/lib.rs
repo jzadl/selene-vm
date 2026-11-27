@@ -120,6 +120,21 @@ mod tests {
     }
 
     #[test]
+    fn phase2_scenario_parses() {
+        let scenario = parse_scenario(include_str!("../scenarios/phase2.toml")).unwrap();
+        assert_eq!(scenario.name, "phase2");
+        assert!(scenario.steps.len() >= 6);
+        assert!(scenario
+            .steps
+            .iter()
+            .any(|s| s.argv.first().map(String::as_str) == Some("fastboot")));
+        assert!(scenario
+            .steps
+            .iter()
+            .any(|s| s.argv.first().map(String::as_str) == Some("brom")));
+    }
+
+    #[test]
     fn missing_stdout_substring_fails() {
         let step = Step { name: "x".into(), argv: vec![], expect_exit: 0, expect_stdout: vec!["needle".into()], expect_stderr: vec![], allow_failure: false };
         assert!(!evaluate_step(&step, 0, "haystack", "").passed);

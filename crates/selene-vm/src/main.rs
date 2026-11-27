@@ -1,7 +1,8 @@
-//! `selene-vm` orchestrator CLI (Phase 1).
+//! `selene-vm` orchestrator CLI (Phase 1 + Phase 2).
 //!
 //! All device-specific values come from `selene.toml`. Commands are grouped
-//! under `device`, `image`, `gpt`, `bootimg`, `avb`, `super`, and `fixtures`.
+//! under `device`, `image`, `gpt`, `bootimg`, `avb`, `super`, `fixtures`,
+//! `fastboot`, and `brom`.
 
 mod fixtures;
 
@@ -12,7 +13,10 @@ use selene_profile::{
     diff_getvar, export_getvar_lines, parse_getvar_dump, GetvarOverrides, Profile,
 };
 use std::fs::{self, File, OpenOptions};
+use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::process::Command as ProcessCommand;
+use std::sync::{Arc, Mutex};
 
 const DEFAULT_PROFILE: &str = "selene.toml";
 const OVERLAY_BLOCK_SIZE: u64 = 4096;
@@ -60,6 +64,12 @@ enum Command {
     /// Trim a real DTS into a QEMU-friendly DTS (fails closed without one).
     #[command(name = "dt-trim")]
     DtTrim(DtTrimArgs),
+    /// Phase 2 fastboot TCP server/client and conformance commands.
+    #[command(name = "fastboot")]
+    Fastboot(FastbootGroup),
+    /// Phase 2 MediaTek BROM status and conservative scatter parsing.
+    #[command(name = "brom")]
+    Brom(BromGroup),
     #[command(name = "testkit")]
     Testkit(TestkitGroup),
 }
@@ -416,6 +426,149 @@ struct TestkitRunArgs {
     workdir: PathBuf,
 }
 
+#[derive(Debug, Args)]
+struct FastbootGroup {
+    #[command(subcommand)]
+    command: FastbootCommand,
+    /// Address of a running virtual fastboot TCP server.
+    #[arg(long, global = true, default_value = "127.0.0.1:5554")]
+    server: String,
+}
+
+#[derive(Debug, Subcommand)]
+enum FastbootCommand {
+    /// Show transport status and the public AOSP protocol source.
+    Status,
+    /// Run a virtual fastboot TCP server against the Phase 1 overlay device.
+    Serve(FastbootServeArgs),
+    /// Query one variable, or all variables when KEY is `all`.
+    Getvar(FastbootGetvarArgs),
+    /// Download a raw or sparse file into the server's staged buffer.
+    Download(FastbootDownloadArgs),
+    /// Download a file and immediately flash it to a partition.
+    Flash(FastbootFlashArgs),
+    /// Bounded virtual erase of a partition with the 0xFF pattern.
+    Erase(FastbootPartitionArgs),
+    /// Set the active A/B slot (`a` or `b`).
+    #[command(name = "set-active")]
+    SetActive(FastbootSlotArgs),
+    /// Capture live variables into a JSON snapshot.
+    Snapshot(FastbootSnapshotArgs),
+    /// Run a one-process TCP protocol selftest against a virtual device.
+    Selftest(FastbootSelftestArgs),
+    /// External `fastboot` binary conformance, SKIP when the binary is absent.
+    Conformance,
+}
+
+#[derive(Debug, Args)]
+struct FastbootServeArgs {
+    #[arg(long)]
+    device: Option<String>,
+    #[arg(long)]
+    dir: Option<PathBuf>,
+    #[arg(long, default_value = DEFAULT_PROFILE)]
+    profile: PathBuf,
+    #[arg(long, default_value = "127.0.0.1:0")]
+    listen: String,
+    /// 1 serves exactly one client; 0 keeps serving until interrupted.
+    #[arg(long, default_value_t = 1)]
+    max_connections: usize,
+    #[arg(long)]
+    port_file: Option<PathBuf>,
+    /// Switch `is-userspace` to yes and allow real-LP fastbootd variables.
+    #[arg(long)]
+    fastbootd: bool,
+    /// Optional real super.img whose LP metadata supplies `is-logical:*`.
+    #[arg(long = "super")]
+    super_path: Option<PathBuf>,
+    #[arg(long, default_value_t = 1024 * 1024)]
+    max_erase_bytes: u64,
+    /// Actually fill the entire partition; can be extremely large.
+    #[arg(long)]
+    full_erase: bool,
+}
+
+#[derive(Debug, Args)]
+struct FastbootGetvarArgs {
+    key: String,
+}
+
+#[derive(Debug, Args)]
+struct FastbootDownloadArgs {
+    file: PathBuf,
+}
+
+#[derive(Debug, Args)]
+struct FastbootFlashArgs {
+    partition: String,
+    file: PathBuf,
+}
+
+#[derive(Debug, Args)]
+struct FastbootPartitionArgs {
+    partition: String,
+}
+
+#[derive(Debug, Args)]
+struct FastbootSlotArgs {
+    slot: String,
+}
+
+#[derive(Debug, Args)]
+struct FastbootSnapshotArgs {
+    #[arg(long, default_value = "fastboot-vars.json")]
+    out: PathBuf,
+    /// Optional real super.img LP metadata for fastbootd-only variables.
+    #[arg(long = "super")]
+    super_path: Option<PathBuf>,
+    #[arg(long)]
+    fastbootd: bool,
+}
+
+#[derive(Debug, Args)]
+struct FastbootSelftestArgs {
+    #[arg(long)]
+    device: Option<String>,
+    #[arg(long)]
+    dir: Option<PathBuf>,
+    #[arg(long, default_value = DEFAULT_PROFILE)]
+    profile: PathBuf,
+    #[arg(long)]
+    fastbootd: bool,
+    #[arg(long = "super")]
+    super_path: Option<PathBuf>,
+    #[arg(long, default_value_t = 1024 * 1024)]
+    max_erase_bytes: u64,
+    #[arg(long)]
+    full_erase: bool,
+    #[arg(long)]
+    out: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+struct BromGroup {
+    #[command(subcommand)]
+    command: BromCommand,
+}
+
+#[derive(Debug, Subcommand)]
+enum BromCommand {
+    /// Show the fail-closed BROM/DA/USB status and public source.
+    Status,
+    /// Parse a supplied scatter file into a verbatim STUB JSON report.
+    #[command(name = "parse-scatter")]
+    ParseScatter(BromScatterArgs),
+    /// `mtkclient` module conformance, SKIP when unavailable.
+    Conformance,
+}
+
+#[derive(Debug, Args)]
+struct BromScatterArgs {
+    file: PathBuf,
+    #[arg(long)]
+    out: Option<PathBuf>,
+}
+
 fn home_devices_dir() -> PathBuf {
     let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
     PathBuf::from(home).join(".selene-vm").join("devices")
@@ -425,6 +578,24 @@ fn device_dir(name: &str, override_dir: &Option<PathBuf>) -> PathBuf {
     match override_dir {
         Some(d) => d.clone(),
         None => home_devices_dir().join(name),
+    }
+}
+
+fn phase2_device_dir(device: Option<&String>, dir: Option<&PathBuf>) -> Result<PathBuf> {
+    if let Some(d) = dir {
+        return Ok(d.clone());
+    }
+    if let Some(n) = device {
+        return Ok(home_devices_dir().join(n));
+    }
+    bail!("provide --device NAME or --dir PATH for a Phase 2 virtual device")
+}
+
+fn effective_max_erase(max_erase_bytes: u64, full_erase: bool) -> u64 {
+    if full_erase {
+        u64::MAX
+    } else {
+        max_erase_bytes
     }
 }
 
@@ -593,6 +764,8 @@ fn main() -> Result<()> {
         Command::Fixtures(g) => cmd_fixtures(g),
         Command::DtToToml(a) => cmd_dt_to_toml(a),
         Command::DtTrim(a) => cmd_dt_trim(a),
+        Command::Fastboot(g) => cmd_fastboot(g),
+        Command::Brom(g) => cmd_brom(g),
         Command::Testkit(g) => cmd_testkit(g),
     }
 }
@@ -1189,6 +1362,264 @@ fn cmd_testkit(g: TestkitGroup) -> Result<()> {
             if results.iter().all(|r| r.passed) { Ok(()) } else { bail!("scenario had failing steps") }
         }
     }
+}
+
+fn cmd_fastboot(g: FastbootGroup) -> Result<()> {
+    let FastbootGroup { command, server } = g;
+    match command {
+        FastbootCommand::Status => cmd_fastboot_status(),
+        FastbootCommand::Serve(a) => cmd_fastboot_serve(a),
+        FastbootCommand::Getvar(a) => {
+            let mut client = selene_fastboot::FastbootClient::connect(server.as_str())?;
+            if a.key == "all" {
+                for (k, v) in client.getvar_all()? {
+                    println!("(bootloader) {}: {}", k, v);
+                }
+            } else {
+                println!("{}", client.getvar(&a.key)?);
+            }
+            Ok(())
+        }
+        FastbootCommand::Download(a) => {
+            let data = fs::read(&a.file)?;
+            let mut client = selene_fastboot::FastbootClient::connect(server.as_str())?;
+            let infos = client.download(&data)?;
+            for m in &infos {
+                println!("[INFO] (bootloader) {}", m);
+            }
+            emit("PASS", &format!("downloaded 0x{:x} bytes", data.len()));
+            Ok(())
+        }
+        FastbootCommand::Flash(a) => {
+            let data = fs::read(&a.file)?;
+            let mut client = selene_fastboot::FastbootClient::connect(server.as_str())?;
+            client.download(&data)?;
+            let infos = client.flash(&a.partition)?;
+            for m in &infos {
+                println!("[INFO] (bootloader) {}", m);
+            }
+            emit("PASS", &format!("flashed {} to {}", a.file.display(), a.partition));
+            Ok(())
+        }
+        FastbootCommand::Erase(a) => {
+            let mut client = selene_fastboot::FastbootClient::connect(server.as_str())?;
+            let infos = client.erase(&a.partition)?;
+            for m in &infos {
+                println!("[INFO] (bootloader) {}", m);
+            }
+            emit("PASS", &format!("erased {}", a.partition));
+            Ok(())
+        }
+        FastbootCommand::SetActive(a) => {
+            let mut client = selene_fastboot::FastbootClient::connect(server.as_str())?;
+            let infos = client.set_active(&a.slot)?;
+            for m in &infos {
+                println!("[INFO] (bootloader) {}", m);
+            }
+            emit("PASS", &format!("active slot set to {}", a.slot));
+            Ok(())
+        }
+        FastbootCommand::Snapshot(a) => cmd_fastboot_snapshot(a, &server),
+        FastbootCommand::Selftest(a) => cmd_fastboot_selftest(a),
+        FastbootCommand::Conformance => cmd_fastboot_conformance(),
+    }
+}
+
+fn cmd_fastboot_status() -> Result<()> {
+    let status = selene_fastboot::status();
+    emit(
+        "PASS",
+        &format!(
+            "Phase {} {} fastboot status: {} (TCP only)",
+            status.phase, status.crate_name, status.fidelity
+        ),
+    );
+    for (transport, state) in selene_fastboot::transport_report() {
+        println!("  {}: {}", transport, state);
+    }
+    println!("  note: {}", status.note);
+    Ok(())
+}
+
+fn cmd_fastboot_serve(a: FastbootServeArgs) -> Result<()> {
+    let dir = phase2_device_dir(a.device.as_ref(), a.dir.as_ref())?;
+    let listener = TcpListener::bind(a.listen.as_str())
+        .with_context(|| format!("binding fastboot TCP listener {}", a.listen))?;
+    let addr = listener.local_addr()?;
+    if let Some(path) = &a.port_file {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(path, addr.to_string() + "\n")?;
+    }
+    let backend = Arc::new(Mutex::new(selene_fastboot::ProfileDiskBackend::new(
+        &dir,
+        &a.profile,
+        a.fastbootd,
+        a.super_path.as_deref(),
+        effective_max_erase(a.max_erase_bytes, a.full_erase),
+        true,
+    )?));
+    emit(
+        "PASS",
+        &format!(
+            "virtual fastboot TCP server listening on {} (device {})",
+            addr,
+            dir.display()
+        ),
+    );
+    println!("  public source: {}", selene_fastboot::AOSP_FASTBOOT_SOURCE);
+    if a.max_connections == 0 {
+        println!("  serving until interrupted (SIGINT/SIGTERM)");
+    } else {
+        println!("  serving {} connection(s)", a.max_connections);
+    }
+    selene_fastboot::serve_with_listener(listener, backend, a.max_connections)
+}
+
+fn cmd_fastboot_selftest(a: FastbootSelftestArgs) -> Result<()> {
+    let dir = phase2_device_dir(a.device.as_ref(), a.dir.as_ref())?;
+    let out = a.out.clone();
+    let options = selene_fastboot::SelftestOptions {
+        device_dir: dir,
+        profile_path: a.profile,
+        fastbootd: a.fastbootd,
+        super_path: a.super_path,
+        max_erase_bytes: effective_max_erase(a.max_erase_bytes, a.full_erase),
+    };
+    let lines = selene_fastboot::run_selftest(&options)?;
+    for line in &lines {
+        println!("{}", line);
+    }
+    if let Some(path) = out {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&path, lines.join("\n") + "\n")?;
+        emit("PASS", &format!("wrote Phase 2 selftest report to {}", path.display()));
+    }
+    Ok(())
+}
+
+fn cmd_fastboot_snapshot(a: FastbootSnapshotArgs, server: &str) -> Result<()> {
+    let mut client = selene_fastboot::FastbootClient::connect(server)?;
+    let variables = client.getvar_all()?;
+    let _ = client.shutdown();
+    let fastbootd_variables: Vec<(String, String)> = match a.super_path.as_deref() {
+        Some(path) => selene_super::SuperMetadata::open(path)?.getvar_is_logical_lines(),
+        None => Vec::new(),
+    };
+    let variables_json: Vec<serde_json::Value> = variables
+        .iter()
+        .map(|(k, v)| serde_json::json!({ "key": k, "value": v }))
+        .collect();
+    let fastbootd_json: Vec<serde_json::Value> = fastbootd_variables
+        .iter()
+        .map(|(k, v)| serde_json::json!({ "key": k, "value": v }))
+        .collect();
+    let mut todo = Vec::new();
+    if a.super_path.is_none() {
+        todo.push("no real super.img LP metadata supplied; is-logical:* and logical sizes remain dormant/TODO(verify)");
+    }
+    todo.push("snapshot-update-status, version-vndk, and current-fastboot-mode need a real fastbootd dump; TODO(verify)");
+    let report = serde_json::json!({
+        "transport": "tcp",
+        "protocol": "FB01",
+        "fastbootd": a.fastbootd,
+        "public_source": selene_fastboot::AOSP_FASTBOOT_SOURCE,
+        "variables": variables_json,
+        "fastbootd_only": {
+            "source": if a.super_path.is_some() { "supplied real LP metadata via selene-super" } else { "dormant" },
+            "variables": fastbootd_json,
+            "todo_verify": todo,
+        }
+    });
+    if let Some(parent) = a.out.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(&a.out, serde_json::to_string_pretty(&report)? + "\n")?;
+    emit(
+        "PASS",
+        &format!(
+            "captured {} live variables to {} ({} fastbootd-only variables)",
+            variables.len(),
+            a.out.display(),
+            fastbootd_variables.len()
+        ),
+    );
+    Ok(())
+}
+
+fn cmd_fastboot_conformance() -> Result<()> {
+    let line = selene_fastboot::fastboot_binary_conformance()?;
+    println!("{}", line);
+    println!("  public source: {}", selene_fastboot::AOSP_FASTBOOT_SOURCE);
+    Ok(())
+}
+
+fn cmd_brom(g: BromGroup) -> Result<()> {
+    match g.command {
+        BromCommand::Status => cmd_brom_status(),
+        BromCommand::ParseScatter(a) => cmd_brom_parse_scatter(a),
+        BromCommand::Conformance => cmd_brom_conformance(),
+    }
+}
+
+fn cmd_brom_status() -> Result<()> {
+    let status = selene_brom::status();
+    emit(
+        "PASS",
+        &format!(
+            "Phase {} {} status: {} (scatter parser only)",
+            status.phase, status.crate_name, status.fidelity
+        ),
+    );
+    println!("  note: {}", status.note);
+    println!("  real handshake: {}", selene_brom::real_handshake_status());
+    println!("  DA loading: {}", selene_brom::da_load_status());
+    println!("  USB/IP: {}", selene_brom::usb_ip_status());
+    println!("  public source: {}", selene_brom::public_source_note());
+    println!("  no values copied: USB IDs and BROM registers remain TODO(verify)");
+    Ok(())
+}
+
+fn cmd_brom_parse_scatter(a: BromScatterArgs) -> Result<()> {
+    let scatter = selene_brom::ScatterFile::parse_path(&a.file)?;
+    print!("{}", scatter.summary_text());
+    if let Some(path) = &a.out {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(path, scatter.to_json()? + "\n")?;
+        emit("PASS", &format!("wrote scatter JSON report to {}", path.display()));
+    }
+    emit(
+        "PASS",
+        &format!("parsed {} scatter entries from {}", scatter.entries.len(), a.file.display()),
+    );
+    Ok(())
+}
+
+fn cmd_brom_conformance() -> Result<()> {
+    let found = ProcessCommand::new("python3")
+        .args(["-c", "import mtkclient; print('ok')"])
+        .output();
+    match found {
+        Ok(out) if out.status.success() => emit(
+            "PASS",
+            "mtkclient Python module is importable; real hardware conformance still SKIP without a device",
+        ),
+        Ok(out) => emit(
+            "SKIP",
+            &format!(
+                "mtkclient import failed; real hardware conformance SKIP: {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            ),
+        ),
+        Err(e) => emit("SKIP", &format!("mtkclient/python3 unavailable; conformance SKIP ({})", e)),
+    }
+    println!("  public source: {}", selene_brom::public_source_note());
+    Ok(())
 }
 
 #[cfg(test)]

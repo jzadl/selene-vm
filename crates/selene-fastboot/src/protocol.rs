@@ -1,0 +1,213 @@
+//! Fastboot TCP framing and response packets.
+//!
+//! Public source, named at the point of use: **AOSP
+//! `platform_system_core`** (GitHub mirror `aosp-mirror/platform_system_core`),
+//! file `fastboot/README.md`, ref `main`, commit
+//! `a3b721a32242006b59cb12bd62c9133632af3a2d`, blob
+//! `6996d4a0024713cf53884985e05af214c720d3aa`, sections "Transport and
+//! Framing", "Command Reference", and "TCP Protocol v1".
+//!
+//! That source defines the 4-byte `FB01` handshake, the 8-byte big-endian TCP
+//! length prefix, the 4096-byte command cap, the 256-byte response cap, and
+//! the `OKAY` / `FAIL` / `INFO` / `TEXT` / `DATA` response types implemented
+//! here. USB, UDP, and USB/IP transports are deliberately not implemented.
+
+use anyhow::{bail, Context, Result};
+use std::io::{Read, Write};
+
+pub const HANDSHAKE: &[u8; 4] = b"FB01";
+pub const MAX_COMMAND_BYTES: usize = 4096;
+pub const MAX_RESPONSE_BYTES: usize = 256;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Response {
+    Okay(String),
+    Fail(String),
+    Info(String),
+    Text(String),
+    /// `DATA%08X` announces a data phase of exactly this many bytes.
+    Data(u32),
+}
+
+impl Response {
+    pub fn encode(&self) -> Result<Vec<u8>> {
+        let bytes = match self {
+            Response::Okay(s) => format!("OKAY{}", s).into_bytes(),
+            Response::Fail(s) => format!("FAIL{}", s).into_bytes(),
+            Response::Info(s) => format!("INFO{}", s).into_bytes(),
+            Response::Text(s) => format!("TEXT{}", s).into_bytes(),
+            Response::Data(n) => format!("DATA{:08X}", n).into_bytes(),
+        };
+        if bytes.len() > MAX_RESPONSE_BYTES {
+            bail!(
+                "fastboot response is {} bytes, exceeding the AOSP 256-byte cap",
+                bytes.len()
+            );
+        }
+        Ok(bytes)
+    }
+}
+
+pub fn parse_response(bytes: &[u8]) -> Result<Response> {
+    if bytes.len() < 4 {
+        bail!("fastboot response is shorter than the 4-byte status prefix");
+    }
+    if bytes.len() > MAX_RESPONSE_BYTES {
+        bail!("fastboot response exceeds the AOSP 256-byte cap");
+    }
+    let prefix = &bytes[..4];
+    let payload = String::from_utf8_lossy(&bytes[4..]).to_string();
+    match prefix {
+        b"OKAY" => Ok(Response::Okay(payload)),
+        b"FAIL" => Ok(Response::Fail(payload)),
+        b"INFO" => Ok(Response::Info(payload)),
+        b"TEXT" => Ok(Response::Text(payload.trim_end_matches('\0').to_string())),
+        b"DATA" => {
+            if bytes.len() != 12 {
+                bail!("DATA response must be exactly 12 bytes");
+            }
+            let hex = std::str::from_utf8(&bytes[4..12]).context("DATA size is not ASCII")?;
+            let n = u32::from_str_radix(hex, 16).context("parsing DATA hexadecimal size")?;
+            Ok(Response::Data(n))
+        }
+        _ => bail!("unknown fastboot response prefix {:?}", prefix),
+    }
+}
+
+/// Write one TCP fastboot packet: 8-byte big-endian length followed by data.
+pub fn write_frame<W: Write>(w: &mut W, data: &[u8]) -> Result<()> {
+    w.write_all(&(data.len() as u64).to_be_bytes())?;
+    w.write_all(data)?;
+    w.flush()?;
+    Ok(())
+}
+
+/// Read one TCP fastboot packet. `Ok(None)` means a clean EOF before the next
+/// length prefix; a partial length prefix is treated as a protocol error.
+pub fn read_frame<R: Read>(r: &mut R, max: usize) -> Result<Option<Vec<u8>>> {
+    let mut len_bytes = [0u8; 8];
+    let mut filled = 0usize;
+    while filled < len_bytes.len() {
+        match r.read(&mut len_bytes[filled..]) {
+            Ok(0) if filled == 0 => return Ok(None),
+            Ok(0) => bail!("truncated fastboot frame length"),
+            Ok(n) => filled += n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e.into()),
+        }
+    }
+    let len = u64::from_be_bytes(len_bytes);
+    if len > max as u64 {
+        bail!(
+            "fastboot frame length 0x{:x} exceeds the {} byte cap",
+            len,
+            max
+        );
+    }
+    let mut data = vec![0u8; len as usize];
+    r.read_exact(&mut data)?;
+    Ok(Some(data))
+}
+
+pub fn write_response<W: Write>(w: &mut W, response: &Response) -> Result<()> {
+    let bytes = response.encode()?;
+    write_frame(w, &bytes)
+}
+
+pub fn read_response<R: Read>(r: &mut R) -> Result<Response> {
+    let bytes = read_frame(r, MAX_RESPONSE_BYTES)?
+        .context("unexpected EOF while reading a fastboot response")?;
+    parse_response(&bytes)
+}
+
+/// The data phase is raw bytes, not a length-prefixed packet.
+pub fn read_data<R: Read>(r: &mut R, len: u64) -> Result<Vec<u8>> {
+    if len > usize::MAX as u64 {
+        bail!("fastboot data phase 0x{:x} is too large for this host", len);
+    }
+    let mut data = vec![0u8; len as usize];
+    r.read_exact(&mut data)?;
+    Ok(data)
+}
+
+pub fn write_data<W: Write>(w: &mut W, data: &[u8]) -> Result<()> {
+    w.write_all(data)?;
+    w.flush()?;
+    Ok(())
+}
+
+fn verify_handshake(peer: &[u8; 4]) -> Result<u8> {
+    if &peer[..2] != b"FB" {
+        bail!("malformed fastboot TCP handshake (expected FBnn)");
+    }
+    let text = std::str::from_utf8(&peer[2..4]).context("handshake version is not ASCII")?;
+    let version: u8 = text.parse().context("parsing fastboot TCP version")?;
+    let negotiated = version.min(1);
+    if negotiated != 1 {
+        bail!("unsupported fastboot TCP protocol version {}", version);
+    }
+    Ok(negotiated)
+}
+
+pub fn handshake_client<S: Read + Write>(stream: &mut S) -> Result<u8> {
+    stream.write_all(HANDSHAKE)?;
+    stream.flush()?;
+    let mut peer = [0u8; 4];
+    stream.read_exact(&mut peer)?;
+    verify_handshake(&peer)
+}
+
+pub fn handshake_server<S: Read + Write>(stream: &mut S) -> Result<u8> {
+    let mut peer = [0u8; 4];
+    stream.read_exact(&mut peer)?;
+    let version = verify_handshake(&peer)?;
+    stream.write_all(HANDSHAKE)?;
+    stream.flush()?;
+    Ok(version)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn response_round_trips() {
+        for r in [
+            Response::Okay("0.5".into()),
+            Response::Fail("Unknown variable".into()),
+            Response::Info("writing flash".into()),
+            Response::Text("raw\0".into()),
+            Response::Data(0x1234),
+        ] {
+            assert_eq!(parse_response(&r.encode().unwrap()).unwrap(), r);
+        }
+    }
+
+    #[test]
+    fn tcp_frame_round_trips_and_clean_eof_is_detected() {
+        let mut out = Vec::new();
+        write_frame(&mut out, b"getvar:version").unwrap();
+        let mut cur = Cursor::new(out);
+        assert_eq!(
+            read_frame(&mut cur, MAX_COMMAND_BYTES).unwrap(),
+            Some(b"getvar:version".to_vec())
+        );
+        assert_eq!(read_frame(&mut cur, MAX_COMMAND_BYTES).unwrap(), None);
+    }
+
+    #[test]
+    fn oversized_frame_is_rejected() {
+        let mut out = Vec::new();
+        write_frame(&mut out, &vec![b'x'; 300]).unwrap();
+        let mut cur = Cursor::new(out);
+        assert!(read_frame(&mut cur, 256).is_err());
+    }
+
+    #[test]
+    fn malformed_handshake_is_rejected() {
+        assert!(verify_handshake(b"XX01").is_err());
+        assert!(verify_handshake(b"FB00").is_err());
+        assert_eq!(verify_handshake(HANDSHAKE).unwrap(), 1);
+    }
+}
