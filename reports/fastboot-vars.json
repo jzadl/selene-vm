@@ -1,0 +1,832 @@
+{
+  "fastbootd": false,
+  "fastbootd_only": {
+    "source": "dormant",
+    "todo_verify": [
+      "no real super.img LP metadata supplied; is-logical:* and logical sizes remain dormant/TODO(verify)",
+      "snapshot-update-status, version-vndk, and current-fastboot-mode need a real fastbootd dump; TODO(verify)"
+    ],
+    "variables": []
+  },
+  "protocol": "FB01",
+  "public_source": "AOSP platform_system_core (aosp-mirror/platform_system_core), fastboot/README.md, fastboot/device/commands.cpp, fastboot/fastboot.cpp, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d",
+  "transport": "tcp",
+  "variables": [
+    {
+      "key": "fuse",
+      "value": "yes"
+    },
+    {
+      "key": "tokenversion",
+      "value": "2"
+    },
+    {
+      "key": "token",
+      "value": "Sn34+/nlsTjdCxWIavq8eWnfK8meo10AupQ1WMIVQMs="
+    },
+    {
+      "key": "max-download-size",
+      "value": "0x8000000"
+    },
+    {
+      "key": "variant",
+      "value": ""
+    },
+    {
+      "key": "logical-block-size",
+      "value": "0x200"
+    },
+    {
+      "key": "erase-block-size",
+      "value": "0x80000"
+    },
+    {
+      "key": "hw-revision",
+      "value": "ca00"
+    },
+    {
+      "key": "battery-soc-ok",
+      "value": "yes"
+    },
+    {
+      "key": "battery-voltage",
+      "value": "4123mV"
+    },
+    {
+      "key": "partition-size:sgpt",
+      "value": "3b08000"
+    },
+    {
+      "key": "partition-type:sgpt",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:xnusys",
+      "value": "1000f8000"
+    },
+    {
+      "key": "partition-type:xnusys",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:flashinfo",
+      "value": "1000000"
+    },
+    {
+      "key": "partition-type:flashinfo",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:otp",
+      "value": "2b00000"
+    },
+    {
+      "key": "partition-type:otp",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:userdata",
+      "value": "1937800000"
+    },
+    {
+      "key": "partition-type:userdata",
+      "value": "f2fs"
+    },
+    {
+      "key": "partition-size:super",
+      "value": "220000000"
+    },
+    {
+      "key": "partition-type:super",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:bk",
+      "value": "100000"
+    },
+    {
+      "key": "partition-type:bk",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:rescue",
+      "value": "8000000"
+    },
+    {
+      "key": "partition-type:rescue",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:cust",
+      "value": "80000000"
+    },
+    {
+      "key": "partition-type:cust",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:ffu",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:ffu",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:devinfo",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:devinfo",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:gsort",
+      "value": "1000000"
+    },
+    {
+      "key": "partition-type:gsort",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:tee_b",
+      "value": "500000"
+    },
+    {
+      "key": "partition-type:tee_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:dtbo_b",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:dtbo_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:boot_b",
+      "value": "4000000"
+    },
+    {
+      "key": "partition-type:boot_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:lk_b",
+      "value": "200000"
+    },
+    {
+      "key": "partition-type:lk_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:gz_b",
+      "value": "1000000"
+    },
+    {
+      "key": "partition-type:gz_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:sspm_b",
+      "value": "100000"
+    },
+    {
+      "key": "partition-type:sspm_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:scp_b",
+      "value": "600000"
+    },
+    {
+      "key": "partition-type:scp_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:spmfw_b",
+      "value": "100000"
+    },
+    {
+      "key": "partition-type:spmfw_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:md1img_b",
+      "value": "8000000"
+    },
+    {
+      "key": "partition-type:md1img_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:logo_b",
+      "value": "880000"
+    },
+    {
+      "key": "partition-type:logo_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:logo_a",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:logo_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:nvram",
+      "value": "4000000"
+    },
+    {
+      "key": "partition-type:nvram",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:boot_para",
+      "value": "1a00000"
+    },
+    {
+      "key": "partition-type:boot_para",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:efuse",
+      "value": "80000"
+    },
+    {
+      "key": "partition-type:efuse",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:proinfo",
+      "value": "300000"
+    },
+    {
+      "key": "partition-type:proinfo",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:sec1",
+      "value": "200000"
+    },
+    {
+      "key": "partition-type:sec1",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:tee_a",
+      "value": "600000"
+    },
+    {
+      "key": "partition-type:tee_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:dtbo_a",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:dtbo_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:boot_a",
+      "value": "4000000"
+    },
+    {
+      "key": "partition-type:boot_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:lk_a",
+      "value": "200000"
+    },
+    {
+      "key": "partition-type:lk_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:gz_a",
+      "value": "1000000"
+    },
+    {
+      "key": "partition-type:gz_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:sspm_a",
+      "value": "100000"
+    },
+    {
+      "key": "partition-type:sspm_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:scp_a",
+      "value": "600000"
+    },
+    {
+      "key": "partition-type:scp_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:spmfw_a",
+      "value": "100000"
+    },
+    {
+      "key": "partition-type:spmfw_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:md1img_a",
+      "value": "8000000"
+    },
+    {
+      "key": "partition-type:md1img_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:seccfg",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:seccfg",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:protect2",
+      "value": "95e000"
+    },
+    {
+      "key": "partition-type:protect2",
+      "value": "ext4"
+    },
+    {
+      "key": "partition-size:protect1",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:protect1",
+      "value": "ext4"
+    },
+    {
+      "key": "partition-size:persistbak",
+      "value": "3000000"
+    },
+    {
+      "key": "partition-type:persistbak",
+      "value": "ext4"
+    },
+    {
+      "key": "partition-size:persist",
+      "value": "3000000"
+    },
+    {
+      "key": "partition-type:persist",
+      "value": "ext4"
+    },
+    {
+      "key": "partition-size:nvdata",
+      "value": "4000000"
+    },
+    {
+      "key": "partition-type:nvdata",
+      "value": "ext4"
+    },
+    {
+      "key": "partition-size:nvcfg",
+      "value": "2000000"
+    },
+    {
+      "key": "partition-type:nvcfg",
+      "value": "ext4"
+    },
+    {
+      "key": "partition-size:metadata",
+      "value": "2000000"
+    },
+    {
+      "key": "partition-type:metadata",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:md_udc",
+      "value": "169a000"
+    },
+    {
+      "key": "partition-type:md_udc",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:vbmeta_vendor_b",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:vbmeta_vendor_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:vbmeta_system_b",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:vbmeta_system_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:vbmeta_b",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:vbmeta_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:vbmeta_vendor_a",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:vbmeta_vendor_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:vbmeta_system_a",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:vbmeta_system_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:vbmeta_a",
+      "value": "800000"
+    },
+    {
+      "key": "partition-type:vbmeta_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:frp",
+      "value": "100000"
+    },
+    {
+      "key": "partition-type:frp",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:expdb",
+      "value": "1400000"
+    },
+    {
+      "key": "partition-type:expdb",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:para",
+      "value": "80000"
+    },
+    {
+      "key": "partition-type:para",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:countrycode",
+      "value": "200000"
+    },
+    {
+      "key": "partition-type:countrycode",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:misc",
+      "value": "80000"
+    },
+    {
+      "key": "partition-type:misc",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:pgpt",
+      "value": "8000"
+    },
+    {
+      "key": "partition-type:pgpt",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:preloader_b",
+      "value": "80000"
+    },
+    {
+      "key": "partition-type:preloader_b",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:preloader_a",
+      "value": "80000"
+    },
+    {
+      "key": "partition-type:preloader_a",
+      "value": "raw data"
+    },
+    {
+      "key": "partition-size:preloader",
+      "value": "80000"
+    },
+    {
+      "key": "partition-type:preloader",
+      "value": "raw data"
+    },
+    {
+      "key": "serialno",
+      "value": "49f327939312"
+    },
+    {
+      "key": "off-mode-charge",
+      "value": "1"
+    },
+    {
+      "key": "warranty",
+      "value": "no"
+    },
+    {
+      "key": "unlocked",
+      "value": "no"
+    },
+    {
+      "key": "secure",
+      "value": "no"
+    },
+    {
+      "key": "rollback_ver_avb",
+      "value": "0"
+    },
+    {
+      "key": "rollback_ver_nosec",
+      "value": "1"
+    },
+    {
+      "key": "anti",
+      "value": "1"
+    },
+    {
+      "key": "rollback_ver",
+      "value": "1"
+    },
+    {
+      "key": "kernel",
+      "value": "lk"
+    },
+    {
+      "key": "product",
+      "value": "selene"
+    },
+    {
+      "key": "is-userspace",
+      "value": "no"
+    },
+    {
+      "key": "slot-retry-count:b",
+      "value": "0"
+    },
+    {
+      "key": "slot-retry-count:a",
+      "value": "1"
+    },
+    {
+      "key": "slot-unbootable:b",
+      "value": "yes"
+    },
+    {
+      "key": "slot-unbootable:a",
+      "value": "no"
+    },
+    {
+      "key": "slot-successful:b",
+      "value": "no"
+    },
+    {
+      "key": "slot-successful:a",
+      "value": "yes"
+    },
+    {
+      "key": "slot-count",
+      "value": "2"
+    },
+    {
+      "key": "current-slot",
+      "value": "a"
+    },
+    {
+      "key": "has-slot:sgpt",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:xnusys",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:flashinfo",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:otp",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:userdata",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:super",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:bk",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:rescue",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:cust",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:ffu",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:devinfo",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:gsort",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:logo",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:nvram",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:boot_para",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:efuse",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:proinfo",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:sec1",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:tee",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:dtbo",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:boot",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:lk",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:gz",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:sspm",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:scp",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:spmfw",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:md1img",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:seccfg",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:protect2",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:protect1",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:persistbak",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:persist",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:nvdata",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:nvcfg",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:metadata",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:md_udc",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:vbmeta_vendor",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:vbmeta_system",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:vbmeta",
+      "value": "yes"
+    },
+    {
+      "key": "has-slot:frp",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:expdb",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:para",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:countrycode",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:misc",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:pgpt",
+      "value": "no"
+    },
+    {
+      "key": "has-slot:preloader",
+      "value": "yes"
+    },
+    {
+      "key": "version-baseband",
+      "value": "MOLY.LR12A.R3.MP.V153.12.P72"
+    },
+    {
+      "key": "version-bootloader",
+      "value": "0.5"
+    },
+    {
+      "key": "version-preloader",
+      "value": ""
+    },
+    {
+      "key": "version",
+      "value": "0.5"
+    },
+    {
+      "key": "is-spoofing",
+      "value": "1"
+    },
+    {
+      "key": "kaeru-version",
+      "value": "2.1.0-gcbf51f7"
+    }
+  ]
+}

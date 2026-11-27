@@ -1,0 +1,709 @@
+--- a/qemu-11.1.3/hw/arm/virt.c
++++ b/qemu-11.1.3/hw/arm/virt.c
+@@ -91,6 +91,7 @@
+ #include "hw/virtio/virtio-md-pci.h"
+ #include "hw/virtio/virtio-iommu.h"
+ #include "hw/char/pl011.h"
++#include "hw/char/serial-mm.h"
+ #include "hw/core/cpu.h"
+ #include "hw/cxl/cxl.h"
+ #include "hw/cxl/cxl_host.h"
+@@ -222,8 +223,241 @@
+     [VIRT_PCIE_ECAM] =          { 0x3f000000, 0x01000000 },
+     /* Actual RAM size depends on initial RAM and device memory settings */
+     [VIRT_MEM] =                { GiB, LEGACY_RAMLIMIT_BYTES },
++};
++
++/*
++ * MT6768/selene low-memory map.  Addresses are taken from the real S boot
++ * DTB (reports/s-dtb.dts); QEMU-only infrastructure is placed in free space
++ * below Linux RAM and outside the MediaTek peripheral blocks.  This is a
++ * prototype: only the GIC, arch timer, PSCI and MTK UART are modelled here.
++ */
++static const MemMapEntry selene_memmap[] = {
++    [VIRT_FLASH] =              {          0, 0x08000000 },
++    [VIRT_MEM] =                { 0x40000000, LEGACY_RAMLIMIT_BYTES },
++    [VIRT_CPUPERIPHS] =         { 0x08000000, 0x00020000 },
++    [VIRT_GIC_DIST] =           { 0x0c000000, 0x00040000 },
++    [VIRT_GIC_CPU] =            { 0x0c040000, 0x00040000 },
++    [VIRT_GIC_V2M] =            { 0x0c080000, 0x00001000 },
++    [VIRT_GIC_HYP] =            { 0x0c090000, 0x00010000 },
++    [VIRT_GIC_VCPU] =           { 0x0c0a0000, 0x00010000 },
++    [VIRT_GIC_ITS] =            { 0x0c180000, 0x00020000 },
++    [VIRT_GIC_REDIST] =         { 0x0c400000, 0x00200000 },
++    [VIRT_GICV5_IRS_S] =        { 0x0c600000, 0x00010000 },
++    [VIRT_GICV5_IRS_NS] =       { 0x0c610000, 0x00010000 },
++    [VIRT_GICV5_IRS_EL3] =      { 0x0c620000, 0x00010000 },
++    [VIRT_GICV5_IRS_REALM] =    { 0x0c630000, 0x00010000 },
++    [VIRT_GICV5_ITS_S] =        { 0x0c640000, 0x00010000 },
++    [VIRT_GICV5_ITS_NS] =       { 0x0c650000, 0x00010000 },
++    [VIRT_GICV5_ITS_EL3] =      { 0x0c660000, 0x00010000 },
++    [VIRT_GICV5_ITS_REALM] =    { 0x0c670000, 0x00010000 },
++    [VIRT_GICV5_ITS_TR_S] =     { 0x0c680000, 0x00010000 },
++    [VIRT_GICV5_ITS_TR_NS] =    { 0x0c690000, 0x00010000 },
++    [VIRT_GICV5_ITS_TR_EL3] =   { 0x0c6a0000, 0x00010000 },
++    [VIRT_GICV5_ITS_TR_REALM] = { 0x0c6b0000, 0x00010000 },
++    [VIRT_UART0] =              { 0x11002000, 0x00001000 },
++    [VIRT_RTC] =                { 0x0a040000, 0x00001000 },
++    [VIRT_FW_CFG] =             { 0x0a020000, 0x00000018 },
++    [VIRT_GPIO] =               { 0x0a030000, 0x00001000 },
++    [VIRT_UART1] =              { 0x11003000, 0x00001000 },
++    [VIRT_SMMU] =               { 0x0a050000, SMMU_IO_LEN },
++    [VIRT_PCDIMM_ACPI] =        { 0x0a060000, MEMORY_HOTPLUG_IO_LEN },
++    [VIRT_ACPI_GED] =           { 0x0a070000, ACPI_GED_EVT_SEL_LEN },
++    [VIRT_NVDIMM_ACPI] =        { 0x0a080000, NVDIMM_ACPI_IO_LEN },
++    [VIRT_PVTIME] =             { 0x0a090000, 0x00010000 },
++    [VIRT_SECURE_GPIO] =        { 0x0e010000, 0x00001000 },
++    [VIRT_ACPI_PCIHP] =         { 0x0a0a0000, ACPI_PCIHP_SIZE },
++    [VIRT_MMIO] =               { 0x0a000000, 0x00000200 },
++    [VIRT_PLATFORM_BUS] =       { 0x0a100000, 0x00e00000 },
++    [VIRT_SECURE_MEM] =         { 0x0e000000, 0x01000000 },
++    [VIRT_GWDT_REFRESH] =       { 0x0a0b0000, 0x00001000 },
++    [VIRT_GWDT_CONTROL] =       { 0x0a0c0000, 0x00001000 },
++    [VIRT_PCIE_MMIO] =          { 0x20000000, 0x0f000000 },
++    [VIRT_PCIE_PIO] =           { 0x3f000000, 0x00010000 },
++    [VIRT_PCIE_ECAM] =          { 0x2f000000, 0x01000000 },
++};
++
++/*
++ * Some unmodified MediaTek drivers use hardcoded peripheral addresses and
++ * read stray calibration/efuse words even when their DT node is absent.
++ * Back those registers with zero-filled RAM so the guest sees "no calibration
++ * data" instead of taking a synchronous external abort.  These are stubs,
++ * not emulations of the peripherals.
++ */
++static void selene_stub_put_le32(void *ptr, hwaddr offset, uint32_t value)
++{
++    uint8_t *p = (uint8_t *)ptr + offset;
++
++    p[0] = value & 0xff;
++    p[1] = (value >> 8) & 0xff;
++    p[2] = (value >> 16) & 0xff;
++    p[3] = (value >> 24) & 0xff;
++}
++
++/*
++ * The SSPM v1 IPI handshake checks a firmware-written tag at the start of
++ * every pin slot before it declares the mailbox usable.  A real selene has
++ * already loaded the SSPM firmware before Linux starts; QEMU has no such
++ * co-processor.  Publish the same tags as an explicit STUB so the unmodified
++ * driver can finish probe and reserve its shared memory.  This is not an
++ * emulation of SSPM IPI messaging: no mailbox traffic is serviced.
++ */
++static void selene_stub_init_sspm_tags(void *ram)
++{
++    struct SeleneSspmTag {
++        hwaddr mbox_base;
++        unsigned int mode; /* 1 = send, 2 = receive */
++        unsigned int pin;
++        unsigned int slot;
++        unsigned int slots;
++    };
++    /*
++     * check_table_tag() builds 0x4d00 | (mode << 16) | (pin << 8) | slots:
++     * 'M' lives in the top byte and the send/receive marker in bits 16..23.
++     */
++    static const struct SeleneSspmTag tags[] = {
++        /* mbox0: send pins 0..5 */
++        { 0x10450000, 1, 0,  0,  3 },
++        { 0x10450000, 1, 1,  3,  4 },
++        { 0x10450000, 1, 2,  7,  4 }, /* MT6768 QOS uses four slots */
++        { 0x10450000, 1, 3, 11,  4 },
++        { 0x10450000, 1, 4, 15,  9 },
++        { 0x10450000, 1, 5, 24,  3 },
++        /* mbox1: send pins 6..12 */
++        { 0x10460000, 1, 6,  0,  2 },
++        { 0x10460000, 1, 7,  2,  8 },
++        { 0x10460000, 1, 8, 10,  5 },
++        { 0x10460000, 1, 9, 15,  7 },
++        { 0x10460000, 1, 10, 22, 4 },
++        { 0x10460000, 1, 11, 26, 4 },
++        { 0x10460000, 1, 12, 30, 2 },
++        /* mbox2: receive pins 0..3 */
++        { 0x10470000, 2, 0,  0,  3 },
++        { 0x10470000, 2, 1,  3,  4 },
++        { 0x10470000, 2, 2,  7,  4 },
++        { 0x10470000, 2, 3, 11,  4 },
++    };
++
++    for (size_t i = 0; i < ARRAY_SIZE(tags); i++) {
++        uint32_t value = 0x4d000000U | (tags[i].mode << 16) |
++                         (tags[i].pin << 8) | tags[i].slots;
++        hwaddr offset = tags[i].mbox_base - 0x10400000 +
++                        (hwaddr)tags[i].slot * 4;
++
++        for (unsigned int slot = 0; slot < tags[i].slots; slot++) {
++            selene_stub_put_le32(ram, offset, value);
++            offset += 4;
++        }
++    }
++}
++
++typedef struct SeleneSspmStub {
++    MemoryRegion mr;
++    uint8_t *data;
++    qemu_irq mbox_irq[4];
++} SeleneSspmStub;
++
++static uint64_t selene_sspm_stub_read(void *opaque, hwaddr addr, unsigned size)
++{
++    SeleneSspmStub *s = opaque;
++    uint64_t value = 0;
++
++    for (unsigned i = 0; i < size; i++) {
++        value |= (uint64_t)s->data[addr + i] << (i * 8);
++    }
++
++    return value;
++}
++
++static void selene_sspm_stub_write(void *opaque, hwaddr addr, uint64_t value,
++                                   unsigned size)
++{
++    static const hwaddr ctrl_offsets[4] = {
++        0x51000, 0x61000, 0x71000, 0x81000
++    };
++    SeleneSspmStub *s = opaque;
++
++    for (unsigned i = 0; i < size; i++) {
++        s->data[addr + i] = (value >> (i * 8)) & 0xff;
++    }
++
++    if (size != 4) {
++        return;
++    }
++
++    for (unsigned mbox = 0; mbox < ARRAY_SIZE(ctrl_offsets); mbox++) {
++        hwaddr in_irq = ctrl_offsets[mbox];
++        hwaddr out_irq = in_irq + 4;
++
++        if (addr == in_irq) {
++            uint32_t pending = value & 0xff;
++
++            /* A real SSPM acknowledges by saying "done" in OUT_IRQ. */
++            selene_stub_put_le32(s->data, out_irq, pending);
++            if (pending) {
++                qemu_irq_raise(s->mbox_irq[mbox]);
++            }
++            return;
++        }
++        if (addr == out_irq) {
++            uint32_t old = 0;
++            uint32_t cleared;
++
++            for (unsigned i = 0; i < 4; i++) {
++                old |= (uint32_t)s->data[out_irq + i] << (i * 8);
++            }
++            cleared = old & ~((uint32_t)value);
++            selene_stub_put_le32(s->data, out_irq, cleared);
++            if (cleared == 0) {
++                qemu_irq_lower(s->mbox_irq[mbox]);
++            }
++            return;
++        }
++    }
++}
++
++static const MemoryRegionOps selene_sspm_stub_ops = {
++    .read = selene_sspm_stub_read,
++    .write = selene_sspm_stub_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid = { .min_access_size = 1, .max_access_size = 8 },
++    .impl = { .min_access_size = 1, .max_access_size = 8 },
+ };
+ 
++static void create_selene_stub_mmio(MemoryRegion *sysmem,
++                                    VirtMachineState *vms)
++{
++    struct {
++        hwaddr base;
++        size_t size;
++        const char *name;
++    } regions[] = {
++        { 0x1100b000, 0x1000, "selene.eem-fsm-stub" },
++        { 0x10400000, 0x92000, "selene.sspm-mmio-stub" },
++    };
++
++    for (size_t i = 0; i < ARRAY_SIZE(regions); i++) {
++        if (regions[i].base == 0x10400000) {
++            SeleneSspmStub *s = g_new0(SeleneSspmStub, 1);
++
++            s->data = g_malloc0(regions[i].size);
++            selene_stub_init_sspm_tags(s->data);
++            for (unsigned mbox = 0; mbox < ARRAY_SIZE(s->mbox_irq); mbox++) {
++                /* Real MT6768 DTB: mbox0..mbox4 at SPI 218..222. */
++                s->mbox_irq[mbox] = qdev_get_gpio_in(vms->gic, 218 + mbox);
++            }
++            memory_region_init_io(&s->mr, NULL, &selene_sspm_stub_ops, s,
++                                  regions[i].name, regions[i].size);
++            memory_region_add_subregion(sysmem, regions[i].base, &s->mr);
++        } else {
++            MemoryRegion *mr = g_new(MemoryRegion, 1);
++
++            memory_region_init_ram(mr, NULL, regions[i].name,
++                                   regions[i].size, &error_fatal);
++            memory_region_add_subregion(sysmem, regions[i].base, mr);
++        }
++    }
++}
++
+ /* Update the docs for highmem-mmio-size when changing this default */
+ #define DEFAULT_HIGH_PCIE_MMIO_SIZE_GB 512
+ #define DEFAULT_HIGH_PCIE_MMIO_SIZE (DEFAULT_HIGH_PCIE_MMIO_SIZE_GB * GiB)
+@@ -274,6 +508,21 @@
+     [VIRT_PLATFORM_BUS] = 112, /* ...to 112 + PLATFORM_BUS_NUM_IRQS -1 */
+ };
+ 
++/* Real MT6768 SPIs: UART0 at 112 (0x70), UART1 at 113 (0x71). */
++static const int selene_irqmap[] = {
++    [VIRT_UART0] = 112,
++    [VIRT_UART1] = 113,
++    [VIRT_RTC] = 2,
++    [VIRT_PCIE] = 3, /* ... to 6 */
++    [VIRT_GPIO] = 7,
++    [VIRT_ACPI_GED] = 9,
++    [VIRT_GWDT_WS0] = 10,
++    [VIRT_MMIO] = 16, /* ...to 16 + NUM_VIRTIO_TRANSPORTS - 1 */
++    [VIRT_GIC_V2M] = 48, /* ...to 48 + NUM_GICV2M_SPIS - 1 */
++    [VIRT_SMMU] = 74,    /* ...to 74 + NUM_SMMU_IRQS - 1 */
++    [VIRT_PLATFORM_BUS] = 114, /* ...to 114 + PLATFORM_BUS_NUM_IRQS -1 */
++};
++
+ static void create_randomness(MachineState *ms, const char *node)
+ {
+     struct {
+@@ -395,6 +644,7 @@
+ static void create_fdt(VirtMachineState *vms)
+ {
+     MachineState *ms = MACHINE(vms);
++    VirtMachineClass *vmc = VIRT_MACHINE_GET_CLASS(vms);
+     int nb_numa_nodes = ms->numa_state->num_nodes;
+     void *fdt = create_device_tree(&vms->fdt_size);
+ 
+@@ -406,10 +656,15 @@
+     ms->fdt = fdt;
+ 
+     /* Header */
+-    qemu_fdt_setprop_string(fdt, "/", "compatible", "linux,dummy-virt");
++    if (vmc->selene) {
++        qemu_fdt_setprop_string(fdt, "/", "compatible", "mediatek,MT6768");
++        qemu_fdt_setprop_string(fdt, "/", "model", "MT6768 (selene)");
++    } else {
++        qemu_fdt_setprop_string(fdt, "/", "compatible", "linux,dummy-virt");
++        qemu_fdt_setprop_string(fdt, "/", "model", "linux,dummy-virt");
++    }
+     qemu_fdt_setprop_cell(fdt, "/", "#address-cells", 0x2);
+     qemu_fdt_setprop_cell(fdt, "/", "#size-cells", 0x2);
+-    qemu_fdt_setprop_string(fdt, "/", "model", "linux,dummy-virt");
+ 
+     /*
+      * For QEMU, all DMA is coherent. Advertising this in the root node
+@@ -446,9 +701,10 @@
+     qemu_fdt_add_subnode(fdt, "/apb-pclk");
+     qemu_fdt_setprop_string(fdt, "/apb-pclk", "compatible", "fixed-clock");
+     qemu_fdt_setprop_cell(fdt, "/apb-pclk", "#clock-cells", 0x0);
+-    qemu_fdt_setprop_cell(fdt, "/apb-pclk", "clock-frequency", 24000000);
++    qemu_fdt_setprop_cell(fdt, "/apb-pclk", "clock-frequency",
++                          vmc->selene ? 26000000 : 24000000);
+     qemu_fdt_setprop_string(fdt, "/apb-pclk", "clock-output-names",
+-                                "clk24mhz");
++                                vmc->selene ? "clk26m" : "clk24mhz");
+     qemu_fdt_setprop_cell(fdt, "/apb-pclk", "phandle", vms->clock_phandle);
+ 
+     if (nb_numa_nodes > 0 && ms->numa_state->have_numa_distance) {
+@@ -1503,37 +1759,79 @@
+ static void create_uart(const VirtMachineState *vms, int uart,
+                         MemoryRegion *mem, Chardev *chr, bool secure)
+ {
++    VirtMachineClass *vmc = VIRT_MACHINE_GET_CLASS(vms);
+     char *nodename;
+     hwaddr base = vms->memmap[uart].base;
+     hwaddr size = vms->memmap[uart].size;
+     int irq = vms->irqmap[uart];
+-    const char compat[] = "arm,pl011\0arm,primecell";
+-    const char clocknames[] = "uartclk\0apb_pclk";
+-    DeviceState *dev = qdev_new(TYPE_PL011);
+-    SysBusDevice *s = SYS_BUS_DEVICE(dev);
+     MachineState *ms = MACHINE(vms);
+-
+-    qdev_prop_set_chr(dev, "chardev", chr);
+-    sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
+-    memory_region_add_subregion(mem, base,
+-                                sysbus_mmio_get_region(s, 0));
+-    sysbus_connect_irq(s, 0, qdev_get_gpio_in(vms->gic, irq));
+ 
+-    nodename = g_strdup_printf("/pl011@%" PRIx64, base);
+-    qemu_fdt_add_subnode(ms->fdt, nodename);
+-    /* Note that we can't use setprop_string because of the embedded NUL */
+-    qemu_fdt_setprop(ms->fdt, nodename, "compatible",
+-                         compat, sizeof(compat));
+-    qemu_fdt_setprop_sized_cells(ms->fdt, nodename, "reg",
++    if (vmc->selene) {
++        /*
++         * MediaTek MT6577-style UART: a 16550 with 32-bit register spacing
++         * (UPIO_MEM32, regshift=2), not an ARM PL011.  The unmodified selene
++         * kernel binds to mediatek,mt6577-uart and calls this port ttyS0.
++         *
++         * QEMU's serial_mm device only decodes eight registers (0x20 bytes
++         * with regshift=2), while the real DT exposes a 0x1000 window and the
++         * MediaTek driver pokes extended registers up to 0x2e.  Back the rest
++         * of the window with zero-filled RAM: an explicit STUB, not an
++         * emulation of the MediaTek-only registers.
++         */
++        MemoryRegion *uart_window = g_new(MemoryRegion, 1);
++        MemoryRegion *uart_ext = g_new(MemoryRegion, 1);
++
++        memory_region_init(uart_window, NULL, "selene.uart-window", size);
++        memory_region_add_subregion(mem, base, uart_window);
++        serial_mm_init(uart_window, 0, 2,
++                       qdev_get_gpio_in(vms->gic, irq), 921600, chr,
++                       DEVICE_LITTLE_ENDIAN);
++        memory_region_init_ram(uart_ext, NULL, "selene.uart-ext-stub",
++                               size - (8 << 2), &error_fatal);
++        memory_region_add_subregion(uart_window, 8 << 2, uart_ext);
++
++        nodename = g_strdup_printf("/serial@%" PRIx64, base);
++        qemu_fdt_add_subnode(ms->fdt, nodename);
++        qemu_fdt_setprop_string(ms->fdt, nodename, "compatible",
++                                "mediatek,mt6577-uart");
++        qemu_fdt_setprop_sized_cells(ms->fdt, nodename, "reg",
+                                      2, base, 2, size);
+-    qemu_fdt_setprop_cells(ms->fdt, nodename, "interrupts",
++        qemu_fdt_setprop_cells(ms->fdt, nodename, "interrupts",
+                                gic_fdt_irq_type_spi(vms), irq,
+                                GIC_FDT_IRQ_FLAGS_LEVEL_HI);
+-    qemu_fdt_setprop_cells(ms->fdt, nodename, "clocks",
++        qemu_fdt_setprop_cells(ms->fdt, nodename, "clocks",
+                                vms->clock_phandle, vms->clock_phandle);
+-    qemu_fdt_setprop(ms->fdt, nodename, "clock-names",
++        const char clocknames[] = "baud\0bus";
++        qemu_fdt_setprop(ms->fdt, nodename, "clock-names",
+                          clocknames, sizeof(clocknames));
++    } else {
++        const char compat[] = "arm,pl011\0arm,primecell";
++        const char clocknames[] = "uartclk\0apb_pclk";
++        DeviceState *dev = qdev_new(TYPE_PL011);
++        SysBusDevice *s = SYS_BUS_DEVICE(dev);
+ 
++        qdev_prop_set_chr(dev, "chardev", chr);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
++        memory_region_add_subregion(mem, base,
++                                    sysbus_mmio_get_region(s, 0));
++        sysbus_connect_irq(s, 0, qdev_get_gpio_in(vms->gic, irq));
++
++        nodename = g_strdup_printf("/pl011@%" PRIx64, base);
++        qemu_fdt_add_subnode(ms->fdt, nodename);
++        /* Note that we can't use setprop_string because of the embedded NUL */
++        qemu_fdt_setprop(ms->fdt, nodename, "compatible",
++                         compat, sizeof(compat));
++        qemu_fdt_setprop_sized_cells(ms->fdt, nodename, "reg",
++                                     2, base, 2, size);
++        qemu_fdt_setprop_cells(ms->fdt, nodename, "interrupts",
++                               gic_fdt_irq_type_spi(vms), irq,
++                               GIC_FDT_IRQ_FLAGS_LEVEL_HI);
++        qemu_fdt_setprop_cells(ms->fdt, nodename, "clocks",
++                               vms->clock_phandle, vms->clock_phandle);
++        qemu_fdt_setprop(ms->fdt, nodename, "clock-names",
++                         clocknames, sizeof(clocknames));
++    }
++
+     if (uart == VIRT_UART0) {
+         qemu_fdt_setprop_string(ms->fdt, "/chosen", "stdout-path", nodename);
+         qemu_fdt_setprop_string(ms->fdt, "/aliases", "serial0", nodename);
+@@ -2355,6 +2653,112 @@
+ 
+     *fdt_size = board->fdt_size;
+     return ms->fdt;
++}
++
++/*
++ * The unmodified MT6768 kernel's mt_dramc driver expects the bootloader to
++ * publish a binary `orig_dram_info` property on the /memory node:
++ *
++ *   struct dram_info {
++ *       u32 rank_num;
++ *       struct mem_desc rank_info[4];  // u64 start, u64 size
++ *   };
++ *
++ * QEMU's arm boot code replaces all memory nodes immediately before loading
++ * the DTB, so this has to be a modify_dtb hook rather than something added by
++ * create_fdt().  The payload is deliberately little-endian because the guest
++ * driver casts the property bytes directly to a host-endian C struct.
++ */
++static void selene_put_le32(uint8_t *p, uint32_t v)
++{
++    p[0] = v & 0xff;
++    p[1] = (v >> 8) & 0xff;
++    p[2] = (v >> 16) & 0xff;
++    p[3] = (v >> 24) & 0xff;
++}
++
++static void selene_put_le64(uint8_t *p, uint64_t v)
++{
++    selene_put_le32(p, (uint32_t)v);
++    selene_put_le32(p + 4, (uint32_t)(v >> 32));
++}
++
++static void selene_modify_dtb(const struct arm_boot_info *binfo, void *fdt)
++{
++    uint8_t orig_dram_info[72] = { 0 };
++    char *nodename;
++
++    /* rank_num = 1; pad to the 8-byte offset of rank_info[]. */
++    selene_put_le32(orig_dram_info, 1);
++    selene_put_le64(orig_dram_info + 8, binfo->loader_start);
++    selene_put_le64(orig_dram_info + 16, binfo->ram_size);
++
++    nodename = g_strdup_printf("/memory@%" PRIx64, binfo->loader_start);
++    qemu_fdt_setprop(fdt, nodename, "orig_dram_info",
++                     orig_dram_info, sizeof(orig_dram_info));
++    g_free(nodename);
++
++    /*
++     * The unmodified kernel's SSPM/upower path expects a reserved-memory
++     * block named by the SSPM node.  Without it sspm_reserve_mem_get_virt()
++     * returns NULL and upower_get_tbl_ref() writes through a NULL pointer.
++     * Values below come from the real S boot DTB (reports/s-dtb.dts); the
++     * fixed reg replaces the bootloader's dynamic alloc-ranges placement.
++     * The SSPM registers themselves are an explicit zero-filled STUB.
++     */
++    nodename = g_strdup_printf("/reserved-memory");
++    qemu_fdt_add_subnode(fdt, nodename);
++    qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
++    qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
++    qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
++    g_free(nodename);
++
++    nodename = g_strdup_printf("/reserved-memory/reserve-memory-sspm_share");
++    qemu_fdt_add_subnode(fdt, nodename);
++    qemu_fdt_setprop_string(fdt, nodename, "compatible",
++                            "mediatek,reserve-memory-sspm_share");
++    qemu_fdt_setprop(fdt, nodename, "no-map", NULL, 0);
++    qemu_fdt_setprop_sized_cells(fdt, nodename, "reg",
++                                 2, 0x50000000, 2, 0x510000);
++    qemu_fdt_setprop_cells(fdt, nodename, "alignment", 0, 0x10000);
++    g_free(nodename);
++
++    nodename = g_strdup_printf("/sspm@10440000");
++    qemu_fdt_add_subnode(fdt, nodename);
++    qemu_fdt_setprop_string(fdt, nodename, "compatible", "mediatek,sspm");
++    qemu_fdt_setprop_sized_cells(fdt, nodename, "reg",
++                                 2, 0x10400000, 2, 0x28000,
++                                 2, 0x10440000, 2, 0x10000,
++                                 2, 0x10450000, 2, 0x100,
++                                 2, 0x10451000, 2, 0x8,
++                                 2, 0x10460000, 2, 0x100,
++                                 2, 0x10461000, 2, 0x8,
++                                 2, 0x10470000, 2, 0x100,
++                                 2, 0x10471000, 2, 0x8,
++                                 2, 0x10480000, 2, 0x100,
++                                 2, 0x10481000, 2, 0x8,
++                                 2, 0x10490000, 2, 0x100,
++                                 2, 0x10491000, 2, 0x8);
++    const char sspm_reg_names[] =
++        "sspm_base\0cfgreg\0mbox0_base\0mbox0_ctrl\0"
++        "mbox1_base\0mbox1_ctrl\0mbox2_base\0mbox2_ctrl\0"
++        "mbox3_base\0mbox3_ctrl\0mbox4_base\0mbox4_ctrl";
++    qemu_fdt_setprop(fdt, nodename, "reg-names",
++                     sspm_reg_names, sizeof(sspm_reg_names));
++    qemu_fdt_setprop_cells(fdt, nodename, "interrupts",
++                           0, 0xd7, 4, 0, 0xda, 4, 0, 0xdb, 4,
++                           0, 0xdc, 4, 0, 0xdd, 4, 0, 0xde, 4);
++    const char sspm_irq_names[] =
++        "ipc\0mbox0\0mbox1\0mbox2\0mbox3\0mbox4";
++    qemu_fdt_setprop(fdt, nodename, "interrupt-names",
++                     sspm_irq_names, sizeof(sspm_irq_names));
++    qemu_fdt_setprop_string(fdt, nodename, "sspm_mem_key",
++                            "mediatek,reserve-memory-sspm_share");
++    qemu_fdt_setprop_cells(fdt, nodename, "sspm_mem_tbl",
++                           0, 0x100100, 1, 0x300, 2, 0xc00,
++                           3, 0x1800, 4, 0x1000, 5, 0x1800,
++                           6, 0x400000, 7, 0x9000, 8, 0x1000);
++    g_free(nodename);
+ }
+ 
+ static void virt_build_smbios(VirtMachineState *vms)
+@@ -2529,13 +2933,15 @@
+ static void virt_set_memmap(VirtMachineState *vms, int pa_bits)
+ {
+     MachineState *ms = MACHINE(vms);
++    VirtMachineClass *vmc = VIRT_MACHINE_GET_CLASS(vms);
++    const MemMapEntry *lowmap = vmc->selene ? selene_memmap : base_memmap;
+     hwaddr base, device_memory_base, device_memory_size, memtop;
+     int i;
+ 
+     vms->memmap = extended_memmap;
+ 
+     for (i = 0; i < ARRAY_SIZE(base_memmap); i++) {
+-        vms->memmap[i] = base_memmap[i];
++        vms->memmap[i] = lowmap[i];
+     }
+ 
+     if (ms->ram_slots > ACPI_MAX_RAM_SLOTS) {
+@@ -3054,6 +3460,12 @@
+             object_property_set_bool(cpuobj, "has_el3", false, NULL);
+         }
+ 
++        if (vmc->selene && object_property_find(cpuobj,
++                                                "selene-sip-smc-stub")) {
++            object_property_set_bool(cpuobj, "selene-sip-smc-stub", true,
++                                     NULL);
++        }
++
+         if (!vms->virt && object_property_find(cpuobj, "has_el2")) {
+             object_property_set_bool(cpuobj, "has_el2", false, NULL);
+         }
+@@ -3156,6 +3568,11 @@
+     virt_flash_fdt(vms, sysmem, secure_sysmem ?: sysmem);
+ 
+     create_gic(vms, sysmem);
++
++    if (vmc->selene) {
++        create_selene_stub_mmio(sysmem, vms);
++    }
++
+     create_msi_controller(vms);
+ 
+     virt_post_cpus_gic_realized(vms, sysmem);
+@@ -3255,6 +3672,9 @@
+     vms->bootinfo.board_id = -1;
+     vms->bootinfo.loader_start = vms->memmap[VIRT_MEM].base;
+     vms->bootinfo.get_dtb = machvirt_dtb;
++    if (vmc->selene) {
++        vms->bootinfo.modify_dtb = selene_modify_dtb;
++    }
+     vms->bootinfo.skip_dtb_autoload = true;
+     vms->bootinfo.firmware_loaded = firmware_loaded;
+     vms->bootinfo.psci_conduit = vms->psci_conduit;
+@@ -4393,7 +4813,15 @@
+     /* Supply kaslr-seed and rng-seed by default */
+     vms->dtb_randomness = true;
+ 
+-    vms->irqmap = a15irqmap;
++    vms->irqmap = vmc->selene ? selene_irqmap : a15irqmap;
++
++    if (vmc->selene) {
++        /* MT6768 uses GICv3 at 0x0c000000 with redistributors at 0x0c400000. */
++        vms->gic_version = VIRT_GIC_VERSION_3;
++        vms->highmem_ecam = false;
++        vms->highmem_mmio = false;
++        vms->highmem_redists = false;
++    }
+ 
+     vms->virtio_transports = NUM_VIRTIO_TRANSPORTS;
+ 
+@@ -4446,6 +4874,36 @@
+ }
+ DEFINE_VIRT_MACHINE_AS_LATEST(11, 1)
+ 
++/*
++ * Early MT6768/selene machine model.  It reuses the mach-virt GICv3, arch
++ * timer and PSCI plumbing but exposes the real SELENE GIC/UART MMIO addresses
++ * and a MediaTek 16550-compatible UART to the unmodified ROM kernel.
++ * Storage/display/GPU/clocks remain explicitly unmodelled (SKIP/UNSUPPORTED).
++ */
++static void selene_machine_class_init(ObjectClass *oc, const void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    VirtMachineClass *vmc = VIRT_MACHINE_CLASS(oc);
++
++    arm_virt_compat_default_set(mc);
++    vmc->selene = true;
++    mc->desc = "MediaTek MT6768 (selene) prototype machine model";
++    mc->max_cpus = 8;
++}
++
++static const TypeInfo selene_machine_info = {
++    .name          = MACHINE_TYPE_NAME("selene"),
++    .parent        = TYPE_VIRT_MACHINE,
++    .class_init    = selene_machine_class_init,
++    .interfaces    = arm_aarch64_machine_interfaces,
++};
++
++static void selene_machine_register(void)
++{
++    type_register_static(&selene_machine_info);
++}
++type_init(selene_machine_register);
++
+ static void virt_machine_11_0_options(MachineClass *mc)
+ {
+     VirtMachineClass *vmc = VIRT_MACHINE_CLASS(OBJECT_CLASS(mc));
+--- a/qemu-11.1.3/target/arm/cpu.h
++++ b/qemu-11.1.3/target/arm/cpu.h
+@@ -1031,6 +1031,13 @@
+      */
+     uint32_t psci_conduit;
+ 
++    /*
++     * selene machine-model STUB: emulate the absence of EL3 firmware by
++     * accepting MediaTek SiP SMCs (0xc2xxxxxx) and OP-TEE/SOTER SMCs
++     * (0xb4xxxxxx), returning x0..x3 = 0.  Never enabled on other machines.
++     */
++    bool selene_sip_smc_stub;
++
+     /* For v8M, initial value of the Secure VTOR */
+     uint32_t init_svtor;
+     /* For v8M, initial value of the Non-secure VTOR */
+--- a/qemu-11.1.3/target/arm/cpu.c
++++ b/qemu-11.1.3/target/arm/cpu.c
+@@ -2495,6 +2495,8 @@
+     DEFINE_PROP_BOOL("backcompat-cntfrq", ARMCPU, backcompat_cntfrq, false),
+     DEFINE_PROP_BOOL("backcompat-pauth-default-use-qarma5", ARMCPU,
+                       backcompat_pauth_default_use_qarma5, false),
++    DEFINE_PROP_BOOL("selene-sip-smc-stub", ARMCPU, selene_sip_smc_stub,
++                     false),
+ };
+ 
+ static const gchar *arm_gdb_arch_name(CPUState *cs)
+--- a/qemu-11.1.3/target/arm/helper.c
++++ b/qemu-11.1.3/target/arm/helper.c
+@@ -9646,6 +9646,27 @@
+     }
+ 
+     /*
++     * selene STUB: MediaTek SiP (0xc2xxxxxx) and OP-TEE/SOTER (0xb4xxxxxx)
++     * SMCs normally go to TF-A/OP-TEE at EL3.  There is no EL3 firmware in
++     * this machine, so acknowledge them with x0..x3 = 0.  Explicit STUB,
++     * not an emulation of the real SiP/secure firmware.
++     */
++    if (tcg_enabled() && cpu->selene_sip_smc_stub &&
++        cs->exception_index == EXCP_SMC && is_a64(env) &&
++        ((env->xregs[0] & 0xff000000ULL) == 0xc2000000ULL ||
++         (env->xregs[0] & 0xffff0000ULL) == 0xb4000000ULL)) {
++        qemu_log_mask(CPU_LOG_INT,
++                      "...handled as MediaTek SiP SMC STUB (fn 0x%llx)\n",
++                      (unsigned long long)env->xregs[0]);
++        env->xregs[0] = 0;
++        env->xregs[1] = 0;
++        env->xregs[2] = 0;
++        env->xregs[3] = 0;
++        qemu_plugin_vcpu_hostcall_cb(cs, last_pc);
++        return;
++    }
++
++    /*
+      * Semihosting semantics depend on the register width of the code
+      * that caused the exception, not the target exception level, so
+      * must be handled here.
+--- a/qemu-11.1.3/target/arm/tcg/op_helper.c
++++ b/qemu-11.1.3/target/arm/tcg/op_helper.c
+@@ -1328,6 +1328,18 @@
+     int cur_el = arm_current_el(env);
+     bool secure = arm_is_secure(env);
+     bool smd_flag = env->cp15.scr_el3 & SCR_SMD;
++
++    /*
++     * selene STUB: the MT6768 has TF-A/OP-TEE at EL3 to service MediaTek SiP
++     * (0xc2xxxxxx) and OP-TEE/SOTER (0xb4xxxxxx) SMCs.  This machine has no
++     * EL3 firmware, so accept those calls here instead of raising UNDEF and
++     * return x0..x3 = 0 in arm_cpu_do_interrupt().  Explicit STUB.
++     */
++    if (cpu->selene_sip_smc_stub && is_a64(env) &&
++        ((env->xregs[0] & 0xff000000ULL) == 0xc2000000ULL ||
++         (env->xregs[0] & 0xffff0000ULL) == 0xb4000000ULL)) {
++        return;
++    }
+ 
+     /*
+      * SMC behaviour is summarized in the following table.

@@ -1,0 +1,15 @@
+# selene-vm CLI report: phase2-device-create
+# command: selene-vm device create phase2-reports --dir /tmp/tmp.VRT0xOAWId/phase2-device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:35Z
+
+generation s (detected from boot.img)
+detection: android_version=12.0.0 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.os_version))
+detection: os_patch_level=2024-04 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.os_version))
+detection: header_version=2 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.header_version))
+detection: cmdline=bootopt=64S3,32N2,64N2 buildvariant=user (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:header.cmdline))
+detection: miui_version=V14.0.7.0.TKUMIXM (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop))
+detection: build_fingerprint=Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop))
+detection: android_release_string=12 (FIRMWARE:s (/home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop))
+[PASS] Created virtual device "phase2-reports" at /tmp/tmp.VRT0xOAWId/phase2-device
+  disk size 0x1d22700000, boot1 0x100000, boot2 0x80000

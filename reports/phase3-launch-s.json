@@ -1,0 +1,137 @@
+{
+  "status": "READY",
+  "generation": "s",
+  "argv": [
+    "qemu-system-aarch64",
+    "-M",
+    "virt",
+    "-cpu",
+    "cortex-a76",
+    "-accel",
+    "tcg,thread=multi",
+    "-smp",
+    "8",
+    "-m",
+    "2048",
+    "-kernel",
+    "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/payloads/kernel.img",
+    "-initrd",
+    "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/boot-initrd.cpio.gz",
+    "-append",
+    "console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.slot_suffix=_a bootopt=64S3,32N2,64N2 buildvariant=user androidboot.selinux=permissive androidboot.selene_vm_mode=phase3",
+    "-drive",
+    "file=/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/boot-disk.raw,format=raw,if=virtio,cache=none",
+    "-netdev",
+    "user,id=net0,hostfwd=tcp::5555-:5555",
+    "-device",
+    "virtio-net-device,netdev=net0",
+    "-serial",
+    "file:/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/serial.log",
+    "-qmp",
+    "unix:/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/qmp.sock,server,nowait",
+    "-monitor",
+    "none",
+    "-nodefaults",
+    "-device",
+    "virtio-gpu-pci"
+  ],
+  "config": {
+    "generation": "s",
+    "machine": "virt",
+    "cpu": "cortex-a76",
+    "cpu_reason": "DTB reports arm,cortex-a55 little cores and arm,cortex-a75 big cores; QEMU virt supports cortex-a76 as the closest big-core model, not an A75/ A55 big.LITTLE reproduction.",
+    "smp": 8,
+    "memory_mb": 2048,
+    "kernel": "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/payloads/kernel.img",
+    "initrd": "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/boot-initrd.cpio.gz",
+    "dtb": null,
+    "disk": "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/boot-disk.raw",
+    "append": "console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.slot_suffix=_a bootopt=64S3,32N2,64N2 buildvariant=user",
+    "serial_log": "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/serial.log",
+    "qmp_socket": "/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/qmp.sock",
+    "adb_host_port": 5555,
+    "adb_guest_port": 5555,
+    "headless": false,
+    "no_kvm": false,
+    "accel": "tcg",
+    "accel_reason": "DERIVED: host is macos/x86_64; native aarch64 KVM/HVF is unavailable, QEMU MTTCG used (emulation, not hardware acceleration)",
+    "gdb": false,
+    "trace": null,
+    "selinux": "permissive",
+    "virtio_gpu": true,
+    "fidelity": "STUB",
+    "provenance": "FIRMWARE:s + DERIVED(QEMU virt)"
+  },
+  "boot_stages": [
+    "direct_kernel",
+    "minimal_bootloader",
+    "userspace"
+  ],
+  "missing_tools": [],
+  "missing_files": [],
+  "report": {
+    "generation": "s",
+    "status": "FAIL",
+    "fidelity": "FAITHFUL",
+    "provenance": "FIRMWARE:s (serial.log)",
+    "timeline": [
+      {
+        "name": "kernel started",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "first init",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "mounts done",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "zygote",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "boot completed",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "first fatal",
+        "reached": true,
+        "evidence": "no decisive fatal marker; inspect last 50 relevant lines"
+      }
+    ],
+    "last_50_relevant_log_lines": [],
+    "failure_class": "unknown",
+    "failure_detail": "no decisive fatal marker; inspect last 50 relevant lines",
+    "avc_denials": [],
+    "missing_tools": [],
+    "missing_files": [],
+    "notes": [
+      "QEMU virt hardware and init services are STUB/SPEC; only payload bytes are EXACT firmware",
+      "QEMU run reached --timeout-secs 3600 and was terminated cleanly"
+    ]
+  },
+  "notes": [
+    "Fidelity ladder: payload bytes EXACT; QEMU virt/DT replacements FAITHFUL/SPEC; initramfs overlay non-destructive; virtio-gpu remains SPEC/UNSUPPORTED for real selene display",
+    "Accelerator: tcg (DERIVED: host is macos/x86_64; native aarch64 KVM/HVF is unavailable, QEMU MTTCG used (emulation, not hardware acceleration))",
+    "Installed qemu-system-aarch64 -accel help: [tcg]",
+    "serial.log path is passed to QEMU; live tail and pstore/ramoops extraction are from that log",
+    "virtio-net user-mode networking forwards the ADB port; if adbd never starts the boot report says ADB_UNREACHABLE",
+    "virtio-gpu-pci explicitly requested; this is a SPEC framebuffer stand-in, not the real MediaTek display pipeline",
+    "Bootloader stage read /private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/dev:boot_a (67108864 bytes) directly from virtual disk",
+    "STUB initramfs shim written to /private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/initramfs-shim.cpio (4 entries)",
+    "Merged flashed ramdisk + non-destructive virtio-blk overlay into /private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/boot-initrd.cpio.gz (stock /init preserved)",
+    "Decompressed gzipped kernel payload to /private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/payloads/kernel.img for QEMU -kernel",
+    "DTB decompile PASS: FIRMWARE:s (/private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/payloads/dtb.img:dtb) (FAITHFUL)",
+    "Using QEMU -M virt auto-generated DTB (raw SoC DTB is not passed unless --dtb is set)",
+    "AVB check: vbmeta_a: AVB0 alg=SHA256_RSA4096 flags=HASHTREE_DISABLED rollback_index=0",
+    "Materialized CoW disk overlay (1085336 dirty blocks) -> /private/var/folders/5p/1rlynysx37n32_x4f7_m4vnw0000gn/T/opencode/lineage24/flash-test/gui/boot-disk.raw",
+    "Flashed virtual boot/vbmeta/super partitions satisfy the generation host-file checklist; no host GSI is required"
+  ]
+}

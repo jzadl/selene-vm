@@ -1,0 +1,66 @@
+# Checked-in firmware checksum manifest. The binaries themselves are gitignored.
+# Public source: GitHub Releases tag `bootimg` of jzadl/selene-vm.
+# Mirror used during Phase 3 development: the user's connected Dropbox files.
+# No firmware binary is committed to git.
+
+[source]
+release_tag = "bootimg"
+repository = "jzadl/selene-vm"
+url = "https://github.com/jzadl/selene-vm/releases/tag/bootimg"
+provenance = "FIRMWARE:release-asset"
+fidelity = "EXACT"
+
+[[assets]]
+generation = "s"
+label = "MIUI 14.0.7.0"
+file = "14.0.7.0.TKUMIXM_boot.img"
+size = 67108864
+sha256 = "eef9a7a908e78044529f0ff3665ea8dfe735001670ca524c08d1da0424b2bdb3"
+source_tag = "bootimg"
+destination = "firmware/s/14.0.7.0.TKUMIXM_boot.img"
+kind = "boot.img"
+vendor_era = "MIUI 13/14 era vendor (user label S)"
+android_version = "12.0.0"
+os_patch_level = "2024-04"
+miui_version = "V14.0.7.0.TKUMIXM"
+build_fingerprint = "Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys"
+provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.os_version and ramdisk/default.prop)"
+fidelity = "EXACT"
+
+[[assets]]
+generation = "r"
+label = "MIUI 12.5.12.0"
+file = "12.5.12.0.RKUCNXM_boot.img.zip"
+size = 30431586
+sha256 = "71f9a983db6e79df9fe98c383ed77578b171d688b09146534e3f333b8965b44c"
+source_tag = "bootimg"
+destination = "firmware/r/12.5.12.0.RKUCNXM_boot.img.zip"
+kind = "zip containing boot.img"
+vendor_era = "MIUI 12 era vendor (user label R)"
+android_version = "11.0.0"
+os_patch_level = "2022-04"
+miui_version = "V12.5.12.0.RKUCNXM"
+build_fingerprint = "Redmi/selene/selene:11/RP1A.200720.011/V12.5.12.0.RKUCNXM:user/release-keys"
+provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img.zip:12.5.12.0.RKUCNXM_boot.img)"
+fidelity = "EXACT"
+
+[[assets]]
+generation = "r"
+label = "MIUI 12.5.12.0 (extracted)"
+file = "12.5.12.0.RKUCNXM_boot.img"
+size = 67108864
+sha256 = "e32a640235132dd69bbfd18a4cb982be49212f33f21919d353bbac351844a6cc"
+source_tag = "bootimg"
+destination = "firmware/r/12.5.12.0.RKUCNXM_boot.img"
+kind = "boot.img"
+extracted_from = "12.5.12.0.RKUCNXM_boot.img.zip"
+provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.os_version and ramdisk/default.prop)"
+fidelity = "EXACT"
+
+[phase3_required_files]
+s = ["boot.img", "system.img or GSI system.img", "qemu-system-aarch64", "dtc"]
+r = ["boot.img", "vendor_boot.img if the R build uses one", "vbmeta.img", "super.img or lpdump output", "system.img or GSI system.img", "qemu-system-aarch64", "dtc"]
+
+[phase3_present]
+s = ["boot.img"]
+r = ["boot.img"]

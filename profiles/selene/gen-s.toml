@@ -1,0 +1,87 @@
+# Generation S overlay. Values are detected from the real boot.img, never from
+# the letter "S" or from an Android-version mapping.
+key = "s"
+label = "SVendor"
+vendor_era = "MIUI 13/14 era vendor"
+fidelity = "EXACT"
+provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img)"
+
+[detection]
+os_version_major = 12
+os_version_minor = 0
+os_version_patch = 0
+os_patch_level = "2024-04"
+android_version = "12.0.0"
+miui_version = "V14.0.7.0.TKUMIXM"
+build_fingerprint_contains = "V14.0.7.0.TKUMIXM"
+cmdline_contains = "buildvariant=user"
+header_version = 2
+
+[detected]
+android_version = "12.0.0"
+android_version_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.os_version)"
+miui_version = "V14.0.7.0.TKUMIXM"
+miui_version_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop:ro.build.version.incremental)"
+os_patch_level = "2024-04"
+os_patch_level_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.os_version)"
+build_fingerprint = "Redmi/selene/selene:12/TP1A.220624.014/V14.0.7.0.TKUMIXM:user/release-keys"
+build_fingerprint_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:ramdisk/default.prop:ro.bootimage.build.fingerprint)"
+android_release_string = "12"
+android_sdk = "31"
+inconsistency = "ramdisk partition build props also contain release=13 with SDK=31; header and default.prop say Android 12. Continue with the firmware header/default.prop value and mark the conflict."
+
+[boot]
+header_version = "2"
+header_version_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.header_version)"
+cmdline = "bootopt=64S3,32N2,64N2 buildvariant=user"
+cmdline_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.cmdline)"
+ramdisk_compression = "gzip"
+recovery_in_boot = true
+first_stage_init = true
+first_stage_mount = "TODO(verify): exact fstab mount sequence needs a real system/vendor image"
+fstab_location = "ramdisk/fstab.* (names listed in reports/firmware-s-facts.json; exact file TODO(verify) without system image)"
+vbmeta_chain_partition_layout = "TODO(verify): supply vbmeta.img and chained partition descriptors"
+virtual_ab = "DERIVED: ro.boot.dynamic_partitions=true and ro.build.ab_update=true from ramdisk/default.prop; snapshot behavior TODO(verify)"
+snapshot_behavior = "TODO(verify): no super.img/lpdump output supplied"
+selinux_policy = "permissive|enforcing by cmdline switch; stock ro.boot.selinux=disable is reported but not emulated"
+vendor_init_service_list = "profiles/selene/init-services.toml"
+kernel_config_fragment = "selene-kconfig-vm.fragment (FAITHFUL: FIRMWARE:s embedded IKCONFIG payload; QEMU-virt additions are SPEC/STUB and explained)"
+dtbo_contents = "FIRMWARE:s boot.img v2 dtb section; Android dt_table with 1 FDT; see reports/s-dtb.dts"
+firmware_manifest = "firmware/MANIFEST.toml"
+
+[qemu]
+cpu = "cortex-a76"
+cpu_reason = "DTB reports arm,cortex-a55 little cores and arm,cortex-a75 big cores; QEMU virt supports cortex-a76 as the closest big-core model, not an A75/ A55 big.LITTLE reproduction."
+cpu_difference_from_a75 = "cortex-a76 is a newer ARM big out-of-order core; QEMU's model is functional, not MT6768 cycle/errata faithful."
+machine = "virt"
+accel = "kvm-on-aarch64-host-else-tcg"
+kernel = "firmware/s/extracted/kernel.gz"
+ramdisk = "firmware/s/extracted/ramdisk.cpio"
+dtb = "reports/s-qemu.dts"
+append = "console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.selinux=permissive androidboot.slot_suffix=_a"
+serial = "ttyAMA0"
+adb_host_port = 5555
+adb_guest_port = 5555
+headless = true
+virtio_gpu = "UNSUPPORTED (optional later step)"
+qmp_socket = ".selene-vm/qmp-s.sock"
+
+[profile_patch]
+[profile_patch.meta]
+notes = "Generation S resolved from real MIUI 14.0.7.0.TKUMIXM boot.img; DTB facts in profiles/selene/dt-s.toml."
+
+[profile_patch.boot]
+header_version = "2"
+header_version_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.header_version)"
+cmdline = "bootopt=64S3,32N2,64N2 buildvariant=user"
+cmdline_provenance = "FIRMWARE:s (14.0.7.0.TKUMIXM_boot.img:header.cmdline)"
+recovery_location = "recovery is inside the boot ramdisk (FIRMWARE:s ramdisk CPIO contains recovery files)"
+vendor_boot_partition = false
+init_boot_partition = false
+
+[profile_patch.usb]
+ids_provenance = "TODO(verify)"
+ids_fidelity = "UNSUPPORTED"
+
+[profile_patch.fidelity]
+# Values are data; no Rust code branches on the generation key.

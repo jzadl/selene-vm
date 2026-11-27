@@ -1,0 +1,89 @@
+# Generation R overlay. A real R boot.img was supplied; only the fields that
+# the firmware can prove are DETECTED. Everything needing other R artifacts is
+# TODO(verify) and the Phase 3 scenario SKIPs with the exact missing file list.
+key = "r"
+label = "RVendor"
+vendor_era = "MIUI 12 era vendor"
+fidelity = "MIXED: EXACT real boot.img/DTB facts; STUB/TODO(verify) for full R boot"
+provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img)"
+
+[detection]
+os_version_major = 11
+os_version_minor = 0
+os_version_patch = 0
+os_patch_level = "2022-04"
+android_version = "11.0.0"
+miui_version = "V12.5.12.0.RKUCNXM"
+build_fingerprint_contains = "V12.5.12.0.RKUCNXM"
+cmdline_contains = "bootopt=64S3,32N2,64N2"
+header_version = 2
+
+[detected]
+android_version = "11.0.0"
+android_version_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.os_version)"
+miui_version = "V12.5.12.0.RKUCNXM"
+miui_version_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:ramdisk/default.prop:ro.build.version.incremental)"
+os_patch_level = "2022-04"
+os_patch_level_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.os_version)"
+build_fingerprint = "Redmi/selene/selene:11/RP1A.200720.011/V12.5.12.0.RKUCNXM:user/release-keys"
+build_fingerprint_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:ramdisk/default.prop:ro.bootimage.build.fingerprint)"
+android_release_string = "11"
+android_sdk = "30"
+inconsistency = "none detected"
+
+[boot]
+header_version = "2"
+header_version_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.header_version)"
+cmdline = "bootopt=64S3,32N2,64N2"
+cmdline_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.cmdline)"
+ramdisk_compression = "gzip"
+recovery_in_boot = true
+first_stage_init = true
+first_stage_mount = "TODO(verify): supply R system/vendor images"
+fstab_location = "TODO(verify): supply R fstab from a full R build"
+vbmeta_chain_partition_layout = "TODO(verify): supply R vbmeta.img"
+virtual_ab = "TODO(verify): supply R super.img or lpdump output"
+snapshot_behavior = "TODO(verify): supply R super.img or lpdump output"
+selinux_policy = "TODO(verify): supply R vendor init and SELinux policy"
+vendor_init_service_list = "TODO(verify): supply R vendor/etc/init and sepolicy"
+kernel_config_fragment = "selene-kconfig-vm.fragment (TODO(verify) for R; the S IKCONFIG-derived fragment is not an R kernel config)"
+dtbo_contents = "FIRMWARE:r boot.img v2 dtb section; Android dt_table with 1 FDT; see reports/r-dtb.dts"
+firmware_manifest = "firmware/MANIFEST.toml"
+
+[qemu]
+cpu = "cortex-a76"
+cpu_reason = "Same open-ended QEMU virt plan as S; R DTB also reports A55/A75 CPUs."
+cpu_difference_from_a75 = "cortex-a76 is a newer ARM big core; functional QEMU model, not MT6768 hardware."
+machine = "virt"
+accel = "kvm-on-aarch64-host-else-tcg"
+kernel = "firmware/r/extracted/kernel.gz"
+ramdisk = "firmware/r/extracted/ramdisk.cpio"
+dtb = "reports/r-qemu.dts"
+append = "console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.selinux=permissive androidboot.slot_suffix=_a"
+serial = "ttyAMA0"
+adb_host_port = 5556
+adb_guest_port = 5555
+headless = true
+virtio_gpu = "UNSUPPORTED (optional later step)"
+qmp_socket = ".selene-vm/qmp-r.sock"
+skip_reason = "R Phase 3 boot SKIP: supply boot.img, vendor_boot.img if any, vbmeta.img, super.img or lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc"
+
+[profile_patch]
+[profile_patch.meta]
+notes = "Generation R has only a boot.img; all other generation-specific values are TODO(verify)."
+
+[profile_patch.boot]
+header_version = "2"
+header_version_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.header_version)"
+cmdline = "bootopt=64S3,32N2,64N2"
+cmdline_provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:header.cmdline)"
+recovery_location = "recovery is inside the boot ramdisk (FIRMWARE:r ramdisk CPIO contains recovery files)"
+vendor_boot_partition = false
+init_boot_partition = false
+
+[profile_patch.usb]
+ids_provenance = "TODO(verify)"
+ids_fidelity = "UNSUPPORTED"
+
+[profile_patch.fidelity]
+# Values are data; no Rust code branches on the generation key.

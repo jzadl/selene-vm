@@ -1,0 +1,47 @@
+# Android init service override list. Fidelity: STUB.
+# These are applied through an init .rc override by selene-qemu; they do not
+# alter the stock ramdisk.
+version = 1
+source = "DERIVED (QEMU virt hardware has no MediaTek peripherals)"
+
+[[service]]
+generation = "s"
+name = "vendor.media.omx"
+action = "disable"
+reason = "MediaTek codec/OMX hardware is absent from QEMU virt"
+
+[[service]]
+generation = "s"
+name = "vendor.camera-provider"
+action = "disable"
+reason = "camera ISP and sensor nodes are disabled in the trimmed DTS"
+
+[[service]]
+generation = "s"
+name = "vendor.ril-daemon"
+action = "disable"
+reason = "modem/md1 hardware is absent; userspace never reaches adbd if this loops"
+
+[[service]]
+generation = "s"
+name = "vendor.wifi_hal_legacy"
+action = "stub"
+reason = "virtio-net is used instead of MediaTek Wi-Fi; a stub service keeps init moving"
+
+[[service]]
+generation = "s"
+name = "vendor.thermal-hal"
+action = "stub"
+reason = "thermal sensors are disabled in the trimmed DTS"
+
+[[service]]
+generation = "s"
+name = "vendor.gatekeeper"
+action = "stub"
+reason = "TEE/mobicore nodes are absent from QEMU virt"
+
+[[service]]
+generation = "r"
+name = "TODO(verify)"
+action = "disable"
+reason = "R vendor init and SELinux policy need a full R build; R Phase 3 SKIPs until supplied"

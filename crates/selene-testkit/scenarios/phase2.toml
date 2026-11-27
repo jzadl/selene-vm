@@ -1,0 +1,52 @@
+# Phase 2 integration scenario. Run from the repository root:
+#   cargo run -p selene-vm -- testkit run --scenario crates/selene-testkit/scenarios/phase2.toml
+name = "phase2"
+description = "AOSP fastboot TCP selftest, live variables, bounded overlay writes, and fail-closed BROM/scatter status"
+
+[[steps]]
+name = "fastboot transport status"
+argv = ["fastboot", "status"]
+expect_exit = 0
+expect_stdout = ["TCP", "UNSUPPORTED", "aosp-mirror/platform_system_core"]
+
+[[steps]]
+name = "BROM boundary status"
+argv = ["brom", "status"]
+expect_exit = 0
+expect_stdout = ["UNSUPPORTED", "TODO(verify)", "bkerler/mtkclient"]
+
+[[steps]]
+name = "create a Phase 2 virtual device"
+argv = ["device", "create", "phase2-test", "--dir", ".selene-vm/devices/phase2-test"]
+expect_exit = 0
+expect_stdout = ["Created virtual device"]
+
+[[steps]]
+name = "write the immutable GPT geometry"
+argv = ["gpt", "create", "--device", "phase2-test", "--dir", ".selene-vm/devices/phase2-test"]
+expect_exit = 0
+expect_stdout = ["wrote GPT"]
+
+[[steps]]
+name = "run the one-process TCP fastboot selftest"
+argv = ["fastboot", "selftest", "--device", "phase2-test", "--dir", ".selene-vm/devices/phase2-test", "--profile", "selene.toml", "--out", ".selene-vm/phase2-selftest.txt"]
+expect_exit = 0
+expect_stdout = ["FB01 handshake", "set_active:b", "selftest complete"]
+
+[[steps]]
+name = "parse the synthetic STUB scatter file"
+argv = ["brom", "parse-scatter", "fixtures/selene-scatter-stub.txt", "--out", ".selene-vm/phase2-scatter.json"]
+expect_exit = 0
+expect_stdout = ["parsed 61 scatter entries", "TODO(verify)"]
+
+[[steps]]
+name = "external fastboot conformance policy"
+argv = ["fastboot", "conformance"]
+expect_exit = 0
+expect_stdout = ["conformance"]
+
+[[steps]]
+name = "mtkclient conformance policy"
+argv = ["brom", "conformance"]
+expect_exit = 0
+expect_stdout = ["conformance"]

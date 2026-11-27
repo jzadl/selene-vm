@@ -1,0 +1,21 @@
+# selene-vm CLI report: avb-inspect
+# command: selene-vm avb inspect /tmp/tmp.VRT0xOAWId/build-out/vbmeta.img
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:33Z
+
+magic: AVB0
+required_libavb_version: 1.0
+algorithm_type: 0 (NONE)
+auth_block_size: 0x40
+aux_block_size: 0x100
+hash: offset=0x0 (abs 0x100) size=0x20
+signature: offset=0x0 (abs 0x100) size=0x0
+public_key: offset=0x0 (abs 0x140) size=0x0
+public_key_metadata: offset=0x0 (abs 0x140) size=0x0
+descriptors: offset=0x0 (abs 0x140) size=0xd0
+rollback_index: 1 (location 0)
+flags: 0x0 (none)
+release_string: "selene-vm synthetic"
+descriptor_count: 1
+descriptor 0: HASH name=system image_size=0x200000 alg=sha256 salt=0x20 root_digest=e57872b44162ca7c2478b50d7eecd40a6fe70f2c5040de3a4bd4a0f52ff0f47c flags=0x0
+footer: none (raw vbmeta partition image)

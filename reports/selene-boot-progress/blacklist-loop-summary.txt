@@ -1,0 +1,5 @@
+=== iteration 1 ===
+blacklist: BTIF_init,scp_init,mtk_sleep_init,mt65xx_leds_init
+qemu rc: 0 (timeout marker=-9 if killed)
+parse_fail: ('log_store_late_init', 3166)
+next fatal initcall: log_store_late_init

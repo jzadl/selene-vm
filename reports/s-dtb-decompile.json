@@ -1,0 +1,10 @@
+{
+  "decompiler": "dtc",
+  "dtb_count": 1,
+  "dtb_sizes": [
+    137383
+  ],
+  "fidelity": "FAITHFUL",
+  "format": "android_dt_table",
+  "public_source": "Android libufdt dt_table.h; dtc -I dtb -O dts; Python fdt 0.3.3 fallback"
+}

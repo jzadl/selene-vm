@@ -1,0 +1,12 @@
+# selene-vm CLI report: brom-status
+# command: selene-vm brom status
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:35Z
+
+[PASS] Phase 2 selene-brom status: STUB (scatter parser only)
+  note: scatter parser STUB; real BROM/preloader handshake, DA loading, USB and USB/IP UNSUPPORTED; USB IDs TODO(verify)
+  real handshake: UNSUPPORTED/TODO(verify): real MediaTek BROM/preloader handshake needs verified USB IDs, descriptors, preloader.bin, lk.img, and USB traces
+  DA loading: UNSUPPORTED/TODO(verify): DA loading needs a verified DA payload and a real BROM/preloader transport
+  USB/IP: UNSUPPORTED/TODO(verify): no verified USB IDs or USB/IP topology
+  public source: bkerler/mtkclient ref main commit f591dcffa90684ea6e6973c373dd06a8a0a5c640: mtkclient/config/usb_ids.py blob 5e1dc51e293eb313f32647e40c2fcba4d00557bf; mtkclient/config/brom_config.py blob 8bb0c14757a0839a67dc48bfe377d153f9ec274a
+  no values copied: USB IDs and BROM registers remain TODO(verify)
