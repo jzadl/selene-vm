@@ -1,0 +1,16 @@
+# selene-vm CLI report: flash-offline
+# command: selene-vm flash-offline /tmp/tmp.gHeIrQHMUf/build-out --device phase1-reports --dir /tmp/tmp.gHeIrQHMUf/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-27T00:44:33Z
+
+[PASS] flashed boot.img -> boot_a (0x2004 / 0x4000000)
+[PASS] flashed dtbo.img -> dtbo_a (0x40 / 0x800000)
+[PASS] flashed lk.img -> lk_a (0x2000 / 0x200000)
+[PASS] flashed logo.bin -> logo_a (0x2000 / 0x800000)
+[PASS] flashed vbmeta.img -> vbmeta_a (0x240 / 0x800000)
+[PASS] flashed vbmeta_system.img -> vbmeta_system_a (0x240 / 0x800000)
+[PASS] flashed vbmeta_vendor.img -> vbmeta_vendor_a (0x240 / 0x800000)
+[PASS] flashed preloader.bin -> preloader (eMMC boot area)
+[PASS] flashed userdata.img -> userdata (0x100000 / 0x1937800000)
+[PASS] flashed super.img -> super (0x2000000 / 0x220000000)
+[PASS] flash-offline complete: 10 images

@@ -1,0 +1,20 @@
+name: selene-vm CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cargo-test:
+    name: Cargo workspace tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+      - name: Select stable Rust
+        run: rustup update stable && rustup default stable
+      - name: Show toolchain versions
+        run: rustc --version && cargo --version
+      - name: Build and test every crate
+        run: cargo test --workspace --all-targets

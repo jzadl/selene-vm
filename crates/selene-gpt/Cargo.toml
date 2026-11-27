@@ -11,6 +11,7 @@ selene-profile = { path = "../selene-profile" }
 anyhow.workspace = true
 serde.workspace = true
 crc32fast.workspace = true
+hex.workspace = true
 sha2.workspace = true
 byteorder.workspace = true
 thiserror.workspace = true

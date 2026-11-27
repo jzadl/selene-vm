@@ -36,7 +36,7 @@ pub fn generated_serialno(seed: &str) -> String {
 /// Never derived from a real device identifier.
 pub fn generated_token(seed: &str) -> String {
     let d = Sha256::digest(format!("selene-vm/token/{}", seed).as_bytes());
-    base64_encode(&d[..36])
+    base64_encode(&d)
 }
 
 fn parse_hex(s: &str, what: &str) -> Result<u64> {
@@ -359,11 +359,11 @@ pub fn profile_from_dump(text: &str, source_label: &str, seed: &str) -> Result<P
             fidelity_entry("sparse images, raw images, COW overlay", FIDELITY_FAITHFUL, "Android sparse spec; overlay is a host-side implementation detail"),
             fidelity_entry("boot.img / vendor_boot / init_boot / dtbo parsing", FIDELITY_FAITHFUL, "AOSP bootimg.h layouts; exact header version TODO(verify)"),
             fidelity_entry("AVB vbmeta parsing and verification", FIDELITY_FAITHFUL, "AOSP libavb formats; keys/flags TODO(verify)"),
-            fidelity_entry("LP (super) metadata", FIDELITY_FAITHFUL, "AOSP liblp metadata_format.h; TODO(verify) with lpunpack and a real super.img"),
+            fidelity_entry("LP (super) metadata", FIDELITY_FAITHFUL, "AOSP platform_system_core (aosp-mirror/platform_system_core), fs_mgr/liblp/include/liblp/metadata_format.h, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d, blob 8d77097ed67b047603d4571e514730ca98b63cf8; TODO(verify) with lpunpack and a real super.img"),
             fidelity_entry("USB IDs", FIDELITY_UNSUPPORTED, "TODO(verify); TCP fastboot transport needs none"),
             fidelity_entry("memory map / interrupts / MSDC / PMIC", FIDELITY_UNSUPPORTED, "TODO(verify); DTS generator fails closed"),
-            fidelity_entry("fastbootd-only variables", FIDELITY_UNSUPPORTED, "TODO(verify); dormant until reference data exists"),
-            fidelity_entry("BROM / preloader / peripheral models", FIDELITY_UNSUPPORTED, "Phase 4; public documentation is thin"),
+            fidelity_entry("fastbootd-only variables", FIDELITY_STUB, "dormant until real super.img LP metadata is supplied; is-logical:* can then be derived from AOSP liblp; other fastbootd variables TODO(verify)"),
+            fidelity_entry("BROM / preloader / peripheral models", FIDELITY_STUB, "Phase 2 scatter parser is input-driven STUB; real BROM/DA/USB and peripheral models remain UNSUPPORTED/TODO(verify)"),
         ],
     };
 
@@ -441,7 +441,7 @@ mod tests {
         assert_eq!(s.len(), 12);
         assert!(s.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
         let t = generated_token("vm-one");
-        assert_eq!(t.len(), 48);
+        assert_eq!(t.len(), 44);
         assert_ne!(generated_serialno("vm-one"), generated_serialno("vm-two"));
         assert_ne!(t, "VQECIAEEJnQcUwMGc2VsZW5lAhD31ebJaztnJDZUJjMijyOf");
     }

@@ -24,6 +24,8 @@ selene-bootimg = { path = "../selene-bootimg" }
 selene-avb = { path = "../selene-avb" }
 selene-super = { path = "../selene-super" }
 selene-dt = { path = "../selene-dt" }
+selene-fastboot = { path = "../selene-fastboot" }
+selene-brom = { path = "../selene-brom" }
 selene-testkit = { path = "../selene-testkit" }
 
 [dev-dependencies]

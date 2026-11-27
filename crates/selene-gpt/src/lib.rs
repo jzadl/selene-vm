@@ -10,7 +10,7 @@ pub mod guid;
 
 pub use guid::{deterministic_guid, format_guid, parse_guid, LINUX_FILESYSTEM_GUID};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 use crc32fast;
 use selene_profile::Profile;
@@ -369,7 +369,6 @@ pub fn write_gpt(f: &mut File, geom: &GptGeometry, extents: &[PartitionExtent]) 
 
     // pgpt/sgpt consistency (DERIVED interpretation, TODO(verify)).
     let primary_end = (2 + entry_sectors) * lba;
-    let backup_start = backup_entries_lba * lba;
     let mut notes = Vec::new();
     notes.push(format!(
         "Primary GPT occupies LBA 0..{} (0x{:x} bytes) inside the pgpt region (0x{:x})",

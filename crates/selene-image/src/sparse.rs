@@ -42,7 +42,7 @@ pub enum SparseChunk {
 impl SparseChunk {
     pub fn blocks(&self) -> u32 {
         match self {
-            SparseChunk::Raw(data) => 0, // size is in bytes, not blocks
+            SparseChunk::Raw(_data) => 0, // size is in bytes, not blocks
             SparseChunk::Fill { blocks, .. } | SparseChunk::DontCare { blocks } => *blocks,
             SparseChunk::Crc32(_) => 0,
         }
@@ -97,7 +97,7 @@ fn read_header<R: Read>(r: &mut R) -> Result<SparseHeader> {
     if magic != SPARSE_MAGIC {
         bail!("not an Android sparse image (magic 0x{:08x})", magic);
     }
-    Ok(SparseHeader {
+    let h = SparseHeader {
         major_version: r.read_u16::<LittleEndian>()?,
         minor_version: r.read_u16::<LittleEndian>()?,
         file_header_size: r.read_u16::<LittleEndian>()?,
@@ -106,7 +106,11 @@ fn read_header<R: Read>(r: &mut R) -> Result<SparseHeader> {
         total_blocks: r.read_u32::<LittleEndian>()?,
         total_chunks: r.read_u32::<LittleEndian>()?,
         image_checksum: r.read_u32::<LittleEndian>()?,
-    })
+    };
+    if h.block_size == 0 || h.file_header_size < 28 {
+        bail!("invalid Android sparse header: block_size={} file_header_size={}", h.block_size, h.file_header_size);
+    }
+    Ok(h)
 }
 
 fn write_header<W: Write>(w: &mut W, h: &SparseHeader) -> Result<()> {
@@ -196,6 +200,12 @@ pub fn parse_sparse<R: Read>(r: &mut R) -> Result<SparseImage> {
 pub fn read_sparse_file(path: &Path) -> Result<SparseImage> {
     let mut f = File::open(path).with_context(|| format!("opening {}", path.display()))?;
     parse_sparse(&mut f)
+}
+
+/// Read just the sparse header (for streaming writes that need block_size).
+pub fn read_sparse_header(path: &Path) -> Result<SparseHeader> {
+    let mut f = File::open(path).with_context(|| format!("opening {}", path.display()))?;
+    read_header(&mut f)
 }
 
 /// Read only the header to learn the expanded size. Fails closed on a raw

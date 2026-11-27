@@ -1,0 +1,24 @@
+# selene-vm CLI report: brom-parse-scatter
+# command: selene-vm brom parse-scatter /home/runner/work/selene-vm/selene-vm/fixtures/selene-scatter-stub.txt --out /home/runner/work/selene-vm/selene-vm/reports/scatter.json
+# exit_code: 0
+# generated_utc: 2026-11-27T00:44:35Z
+
+[PASS] parsed 61 scatter entries
+  01: sgpt size=0x3b08000 download=true file=sgpt.img
+  02: xnusys size=0x1000f8000 download=true file=xnusys.img
+  03: flashinfo size=0x1000000 download=true file=flashinfo.img
+  04: otp size=0x2b00000 download=true file=otp.img
+  05: userdata size=0x1937800000 download=true file=userdata.img
+  06: super size=0x220000000 download=true file=super.img
+  07: bk size=0x100000 download=true file=bk.img
+  08: rescue size=0x8000000 download=true file=rescue.img
+  09: cust size=0x80000000 download=true file=cust.img
+  10: ffu size=0x800000 download=true file=ffu.img
+  11: devinfo size=0x800000 download=true file=devinfo.img
+  12: gsort size=0x1000000 download=true file=gsort.img
+  ... 49 more entries
+[WARN] Scatter parsing is input-driven STUB; no hardware addresses, USB IDs, or DA payloads are invented.
+[WARN] Physical/linear addresses are preserved as written and remain TODO(verify) until a real scatter file, GPT dump, and EXT_CSD are supplied.
+[WARN] Public source consulted for vocabulary only: bkerler/mtkclient ref main commit f591dcffa90684ea6e6973c373dd06a8a0a5c640 (config/usb_ids.py, config/brom_config.py); no values copied.
+[PASS] wrote scatter JSON report to /home/runner/work/selene-vm/selene-vm/reports/scatter.json
+[PASS] parsed 61 scatter entries from /home/runner/work/selene-vm/selene-vm/fixtures/selene-scatter-stub.txt

@@ -1,0 +1,39 @@
+# selene-vm CLI report: bootimg-inspect
+# command: selene-vm bootimg inspect /tmp/tmp.gHeIrQHMUf/build-out/boot.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-27T00:44:33Z
+
+kind: boot
+source_len: 0x2004
+magic: ANDROID!
+header_version: 0
+page_size: 0x1000
+header_size: 0x660
+kernel_size: 0x1000
+kernel_addr: 0x40080000
+ramdisk_size: 0x4
+ramdisk_addr: 0x44000000
+second_size: 0x0
+second_addr: 0x0
+tags_addr: 0x40000100
+os_version: 0x1a0001ab
+name: selene-vm
+cmdline: console=tty0 androidboot.slot_suffix=_a
+extra_cmdline: 
+id: 71cbdbeec021b7f441e73b1594b1a99d2366ffe2011bb71d9a0c256d616c34c3
+recovery_dtbo_size: 0x0
+recovery_dtbo_offset: 0x0
+dtb_size: 0x0
+dtb_addr: 0x0
+os_version: 13.0.0, patch 2026-11 (raw 0x1a0001ab)
+cmdline: "console=tty0 androidboot.slot_suffix=_a"
+extra_cmdline: ""
+kernel_size: 0x1000
+ramdisk_size: 0x4 (gzip)
+vendor_ramdisk_size: 0x0 (empty)
+second_size: 0x0
+dtb_size: 0x0
+recovery_dtbo_size: 0x0
+signature_size: 0x0
+dt_entry_count: 0
+fdt_magic_count: 0

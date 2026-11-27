@@ -1,0 +1,16 @@
+# selene-vm CLI report: avb-verify-broken-hash
+# command: selene-vm avb verify /tmp/tmp.gHeIrQHMUf/vbmeta-bad.img --partition-image /tmp/tmp.gHeIrQHMUf/build-out/system.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 1
+# generated_utc: 2026-11-27T00:44:34Z
+
+[PASS] vbmeta image fits in partition 0x800000
+[PASS] authentication block is 64-byte aligned and bounds the hash/signature
+[PASS] auxiliary block is 64-byte aligned and bounds descriptors/key material
+[PASS] 1 descriptors parsed
+[PASS] rollback_index=1 at location 0 (LOCKED)
+[WARN] expected minimum rollback index is TODO(verify) in the profile
+[FAIL] [LOCKED] vbmeta hash MISMATCH: the image was modified after signing
+[WARN] [UNLOCKED] an unlocked bootloader would only warn about this modification
+[WARN] algorithm_type NONE: no signature present; TODO(verify) with a real vbmeta.img
+[PASS] system root digest matches
+Error: 1 AVB verification failures

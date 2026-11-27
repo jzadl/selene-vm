@@ -1,0 +1,14 @@
+# selene-vm CLI report: fastboot-status
+# command: selene-vm fastboot status
+# exit_code: 0
+# generated_utc: 2026-11-27T00:44:34Z
+
+[PASS] Phase 2 selene-fastboot fastboot status: FAITHFUL (TCP only)
+  tcp: IMPLEMENTED: FB01 handshake + 8-byte big-endian length frames
+  udp: UNSUPPORTED: AOSP UDP reliability is out of Phase 2 scope
+  usb: UNSUPPORTED: no verified USB IDs/descriptors
+  usb_ip: UNSUPPORTED: no verified USB/IP topology
+  usb_ids: TODO(verify): descriptor dump or stock firmware required
+  fastbootd: STUB: real LP metadata enables is-logical:* only when supplied
+  public_source: AOSP platform_system_core (aosp-mirror/platform_system_core), fastboot/README.md, fastboot/device/commands.cpp, fastboot/fastboot.cpp, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d
+  note: TCP FB01 protocol FAITHFUL to AOSP platform_system_core; virtual device STUB; USB/UDP/USB-IP UNSUPPORTED; USB IDs TODO(verify)

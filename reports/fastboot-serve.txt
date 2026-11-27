@@ -1,0 +1,3 @@
+[PASS] virtual fastboot TCP server listening on 127.0.0.1:46131 (device /tmp/tmp.gHeIrQHMUf/phase2-device)
+  public source: AOSP platform_system_core (aosp-mirror/platform_system_core), fastboot/README.md, fastboot/device/commands.cpp, fastboot/fastboot.cpp, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d
+  serving 1 connection(s)

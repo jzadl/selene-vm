@@ -1,0 +1,6 @@
+# selene-vm CLI report: image-read-wiped
+# command: selene-vm image read userdata --length 16 --out /tmp/tmp.gHeIrQHMUf/wiped.bin --device phase1-reports --dir /tmp/tmp.gHeIrQHMUf/device
+# exit_code: 0
+# generated_utc: 2026-11-27T00:44:34Z
+
+[PASS] read 0x10 bytes from userdata into /tmp/tmp.gHeIrQHMUf/wiped.bin
