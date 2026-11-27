@@ -1,7 +1,7 @@
-# Phase 1 CLI report: gpt-verify
-# command: selene-vm gpt verify --device phase1-reports --dir /tmp/tmp.qiDT7r2pX1/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# selene-vm CLI report: gpt-verify
+# command: selene-vm gpt verify --device phase1-reports --dir /tmp/tmp.PIvkhdKQV4/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-26T23:35:54Z
+# generated_utc: 2026-11-27T00:33:51Z
 
 [PASS] primary and backup GPT headers and entry CRCs are valid
 [PASS] protective MBR has type 0xEE and signature 0x55AA

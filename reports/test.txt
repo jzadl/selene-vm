@@ -1,34 +1,34 @@
  Downloading crates ...
   Downloaded errno v0.3.15
   Downloaded fastrand v2.5.0
-  Downloaded getrandom v0.4.3
-  Downloaded bitflags v2.13.2
-  Downloaded tempfile v3.27.0
   Downloaded once_cell v1.21.4
+  Downloaded tempfile v3.27.0
+  Downloaded bitflags v2.13.2
+  Downloaded getrandom v0.4.3
   Downloaded rustix v1.1.6
   Downloaded libc v0.2.191
   Downloaded linux-raw-sys v0.12.1
    Compiling libc v0.2.191
    Compiling getrandom v0.4.3
    Compiling rustix v1.1.6
-   Compiling linux-raw-sys v0.12.1
    Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.12.1
    Compiling fastrand v2.5.0
    Compiling once_cell v1.21.4
    Compiling tempfile v3.27.0
-   Compiling selene-avb v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-avb)
    Compiling selene-vm v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-vm)
-   Compiling selene-fastboot v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-fastboot)
-   Compiling selene-profile v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-profile)
-   Compiling selene-testkit v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-testkit)
    Compiling selene-image v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-image)
+   Compiling selene-fastboot v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-fastboot)
    Compiling selene-dt v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-dt)
    Compiling selene-brom v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-brom)
    Compiling selene-bootimg v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-bootimg)
+   Compiling selene-gpt v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-gpt)
+   Compiling selene-testkit v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-testkit)
    Compiling selene-super v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-super)
    Compiling selene-qemu v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-qemu)
-   Compiling selene-gpt v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-gpt)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.19s
+   Compiling selene-avb v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-avb)
+   Compiling selene-profile v0.1.0 (/home/runner/work/selene-vm/selene-vm/crates/selene-profile)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.34s
      Running unittests src/lib.rs (target/debug/build/selene-avb/3a602e76a6b63124/out/selene_avb-3a602e76a6b63124)
 
 running 6 tests
@@ -39,13 +39,13 @@ test tests::tampered_vbmeta_hash_fails_with_the_right_reason ... ok
 test tests::verification_disabled_flag_explains_locked_vs_unlocked ... ok
 test tests::broken_hash_descriptor_fails_when_partition_image_is_supplied ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
      Running unittests src/lib.rs (target/debug/build/selene-bootimg/e33963795c53f390/out/selene_bootimg-e33963795c53f390)
 
 running 6 tests
-test tests::dtbo_table_parses_entries_and_dtbs ... ok
 test tests::corrupted_magic_fails_closed ... ok
+test tests::dtbo_table_parses_entries_and_dtbs ... ok
 test tests::validate_rejects_oversized_image ... ok
 test tests::v0_header_is_fully_inspected ... ok
 test tests::vendor_boot_v3_parses ... ok
@@ -53,12 +53,26 @@ test tests::validate_warns_on_unverified_header_version ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (target/debug/build/selene-brom/abf440c828aba6a8/out/selene_brom-abf440c828aba6a8)
+     Running unittests src/lib.rs (target/debug/build/selene-brom/e60e984dd88c53fc/out/selene_brom-e60e984dd88c53fc)
+
+running 8 tests
+test scatter::tests::downloadable_entry_requires_file_name ... ok
+test scatter::tests::duplicate_names_fail_closed ... ok
+test scatter::tests::missing_partition_name_fails_closed ... ok
+test scatter::tests::parses_a_valid_stub_scatter ... ok
+test tests::public_source_is_named ... ok
+test tests::real_brom_and_da_paths_fail_closed ... ok
+test tests::status_is_explicit_stub ... ok
+test scatter::tests::checked_in_stub_fixture_parses ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/debug/build/selene-brom/2810e561e5ff996f/out/conformance-2810e561e5ff996f)
 
 running 1 test
-test tests::status_is_explicitly_unsupported ... ok
+test mtkclient_conformance_skips_when_module_is_absent ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
      Running unittests src/lib.rs (target/debug/build/selene-dt/491ed5760cf3a5b5/out/selene_dt-491ed5760cf3a5b5)
 
@@ -77,12 +91,40 @@ test tests::parser_requires_explicit_source ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (target/debug/build/selene-fastboot/cf49359f428ab111/out/selene_fastboot-cf49359f428ab111)
+     Running unittests src/lib.rs (target/debug/build/selene-fastboot/ed7e9e4c18a7b19b/out/selene_fastboot-ed7e9e4c18a7b19b)
+
+running 15 tests
+test backend::tests::memory_backend_records_flash_erase_and_reboot ... ok
+test backend::tests::memory_backend_round_trips_variables_and_slot ... ok
+test client::tests::finish_rejects_unexpected_data_phase ... ok
+test client::tests::getvar_info_lines_parse_keys_with_colons ... ok
+test protocol::tests::malformed_handshake_is_rejected ... ok
+test protocol::tests::oversized_frame_is_rejected ... ok
+test protocol::tests::response_round_trips ... ok
+test protocol::tests::tcp_frame_round_trips_and_clean_eof_is_detected ... ok
+test server::tests::download_data_phase_is_written_before_reading ... ok
+test server::tests::response_cap_is_applied_to_info_lines ... ok
+test server::tests::getvar_all_and_unknown_variable_round_trip ... ok
+test server::tests::tcp_handshake_helper_accepts_fb01 ... ok
+test tests::aosp_source_is_named ... ok
+test tests::status_is_implemented_but_explicit_about_stubs ... ok
+test tests::transport_policy_is_explicit ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/debug/build/selene-fastboot/ca4a5878e20ec677/out/conformance-ca4a5878e20ec677)
 
 running 1 test
-test tests::status_is_explicitly_unsupported ... ok
+test external_fastboot_conformance_skips_when_binary_is_absent ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tcp_roundtrip.rs (target/debug/build/selene-fastboot/d666f7950b9c0a7d/out/tcp_roundtrip-d666f7950b9c0a7d)
+
+running 1 test
+test tcp_client_and_server_complete_a_fastboot_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
 
      Running unittests src/lib.rs (target/debug/build/selene-gpt/d0a81403c19285ab/out/selene_gpt-d0a81403c19285ab)
 
@@ -93,15 +135,15 @@ test tests::profile_extents_exclude_wrappers_and_boot_partitions ... ok
 test tests::corrupted_entry_crc_is_detected ... ok
 test tests::write_read_verify_round_trip ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 
      Running unittests src/lib.rs (target/debug/build/selene-image/b5950c6b66f420bd/out/selene_image-b5950c6b66f420bd)
 
 running 14 tests
-test device::tests::boot_partition_mapping_is_honored ... ok
 test device::tests::base_image_stays_pristine_after_writes ... ok
-test device::tests::snapshot_name_cannot_escape_the_directory ... ok
+test device::tests::boot_partition_mapping_is_honored ... ok
 test device::tests::oversized_image_is_rejected ... ok
+test device::tests::snapshot_name_cannot_escape_the_directory ... ok
 test sparse::tests::bad_magic_is_rejected ... ok
 test sparse::tests::expanded_size_is_available_from_header_only ... ok
 test sparse::tests::fill_and_dont_care_chunks_expand ... ok
@@ -113,16 +155,16 @@ test device::tests::snapshot_wipe_restore_returns_userdata ... ok
 test tests::partial_block_write_preserves_base_bytes ... ok
 test tests::sparse_copy_round_trips_dirty_blocks ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
      Running unittests src/lib.rs (target/debug/build/selene-profile/f0bc103a19eb33b1/out/selene_profile-f0bc103a19eb33b1)
 
 running 22 tests
 test dt::tests::dts_without_reg_fails_closed ... ok
 test dt::tests::generated_region_is_cited_to_exact_line ... ok
-test dt::tests::synthetic_dts_yields_cited_regions_and_interrupts ... ok
-test getvar::tests::diff_ignores_only_volatile_keys ... ok
 test dt::tests::missing_dts_fails_closed ... ok
+test getvar::tests::diff_ignores_only_volatile_keys ... ok
+test dt::tests::synthetic_dts_yields_cited_regions_and_interrupts ... ok
 test getvar::tests::empty_values_and_prefixed_keys_parse ... ok
 test getvar::tests::export_keeps_trailing_space_for_empty_values ... ok
 test getvar::tests::host_noise_is_ignored ... ok
@@ -141,7 +183,7 @@ test tests::validation_reports_todo_and_exact_facts ... ok
 test tests::wrapped_lines_and_host_noise_are_tolerated ... ok
 test tests::asymmetric_sizes_survive_toml_round_trip ... ok
 
-test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running unittests src/bin/selene-dt-to-toml.rs (target/debug/build/selene-profile/21391f8327d3f08c/out/selene_dt_to_toml-21391f8327d3f08c)
 
@@ -166,16 +208,17 @@ test tests::oversized_group_is_rejected ... ok
 test tests::pack_list_extract_round_trip ... ok
 test tests::super_larger_than_partition_is_rejected ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
 
      Running unittests src/lib.rs (target/debug/build/selene-testkit/32de1364237343ae/out/selene_testkit-32de1364237343ae)
 
-running 3 tests
+running 4 tests
 test tests::missing_stdout_substring_fails ... ok
+test tests::phase2_scenario_parses ... ok
 test tests::parse_and_evaluate_a_scenario ... ok
 test tests::runs_a_real_binary ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running unittests src/bin/selene-testkit.rs (target/debug/build/selene-testkit/3f0a7d20e8a2c0b7/out/selene_testkit-3f0a7d20e8a2c0b7)
 
@@ -184,20 +227,27 @@ test tests::parser_accepts_a_scenario_path ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (target/debug/build/selene-vm/e2812f30669cdb44/out/selene_vm-e2812f30669cdb44)
+     Running unittests src/main.rs (target/debug/build/selene-vm/7f75b0c97ca5da24/out/selene_vm-7f75b0c97ca5da24)
 
 running 4 tests
 test fixtures::tests::synthetic_images_are_valid ... ok
-test tests::boot_rules_come_from_the_profile ... ok
-test tests::patch_vbmeta_flags_sets_expected_bits ... ok
 test tests::image_map_has_no_duplicate_targets_except_nvram ... ok
+test tests::patch_vbmeta_flags_sets_expected_bits ... ok
+test tests::boot_rules_come_from_the_profile ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests/phase1.rs (target/debug/build/selene-vm/655e6afb155276f0/out/phase1-655e6afb155276f0)
+     Running tests/phase1.rs (target/debug/build/selene-vm/5194ac267d7fe9c0/out/phase1-5194ac267d7fe9c0)
 
 running 1 test
 test phase1_end_to_end_acceptance ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+     Running tests/phase2.rs (target/debug/build/selene-vm/a1b9e6123500da16/out/phase2-a1b9e6123500da16)
+
+running 1 test
+test phase2_end_to_end_acceptance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
 

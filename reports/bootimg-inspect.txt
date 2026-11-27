@@ -1,7 +1,7 @@
-# Phase 1 CLI report: bootimg-inspect
-# command: selene-vm bootimg inspect /tmp/tmp.qiDT7r2pX1/build-out/boot.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# selene-vm CLI report: bootimg-inspect
+# command: selene-vm bootimg inspect /tmp/tmp.PIvkhdKQV4/build-out/boot.img --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-26T23:35:55Z
+# generated_utc: 2026-11-27T00:33:52Z
 
 kind: boot
 source_len: 0x2004

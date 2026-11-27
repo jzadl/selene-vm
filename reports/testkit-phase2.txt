@@ -1,0 +1,14 @@
+# selene-vm CLI report: testkit-phase2
+# command: selene-vm testkit run --scenario /home/runner/work/selene-vm/selene-vm/crates/selene-testkit/scenarios/phase2.toml --selene-vm /home/runner/work/selene-vm/selene-vm/target/debug/selene-vm --workdir /home/runner/work/selene-vm/selene-vm
+# exit_code: 0
+# generated_utc: 2026-11-27T00:33:55Z
+
+scenario: phase2 (8 / 8 steps passed)
+[PASS] fastboot transport status — OK (exit 0)
+[PASS] BROM boundary status — OK (exit 0)
+[PASS] create a Phase 2 virtual device — OK (exit 0)
+[PASS] write the immutable GPT geometry — OK (exit 0)
+[PASS] run the one-process TCP fastboot selftest — OK (exit 0)
+[PASS] parse the synthetic STUB scatter file — OK (exit 0)
+[PASS] external fastboot conformance policy — OK (exit 0)
+[PASS] mtkclient conformance policy — OK (exit 0)

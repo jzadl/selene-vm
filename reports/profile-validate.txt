@@ -1,7 +1,7 @@
-# Phase 1 CLI report: profile-validate
+# selene-vm CLI report: profile-validate
 # command: selene-vm profile-validate --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-26T23:35:54Z
+# generated_utc: 2026-11-27T00:33:51Z
 
 [PASS] profile format version is supported
 [PASS] 61 unique partitions, total user-area sizes sum to 0x1d22700000

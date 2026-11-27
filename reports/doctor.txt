@@ -1,9 +1,9 @@
-# Phase 1 CLI report: doctor
-# command: selene-vm doctor /tmp/tmp.qiDT7r2pX1/build-out --device phase1-reports --dir /tmp/tmp.qiDT7r2pX1/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# selene-vm CLI report: doctor
+# command: selene-vm doctor /tmp/tmp.PIvkhdKQV4/build-out --device phase1-reports --dir /tmp/tmp.PIvkhdKQV4/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-26T23:35:55Z
+# generated_utc: 2026-11-27T00:33:52Z
 
-selene-vm doctor: /tmp/tmp.qiDT7r2pX1/build-out
+selene-vm doctor: /tmp/tmp.PIvkhdKQV4/build-out
 [PASS] boot.img fits boot_a (0x2004 <= 0x4000000)
 [PASS] boot.img: image fits in boot partition 0x4000000
 [PASS] boot.img: page_size 0x1000 is sane

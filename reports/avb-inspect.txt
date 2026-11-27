@@ -1,7 +1,7 @@
-# Phase 1 CLI report: avb-inspect
-# command: selene-vm avb inspect /tmp/tmp.qiDT7r2pX1/build-out/vbmeta.img
+# selene-vm CLI report: avb-inspect
+# command: selene-vm avb inspect /tmp/tmp.PIvkhdKQV4/build-out/vbmeta.img
 # exit_code: 0
-# generated_utc: 2026-11-26T23:35:55Z
+# generated_utc: 2026-11-27T00:33:52Z
 
 magic: AVB0
 required_libavb_version: 1.0

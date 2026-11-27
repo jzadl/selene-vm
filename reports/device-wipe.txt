@@ -1,6 +1,6 @@
-# Phase 1 CLI report: device-wipe
-# command: selene-vm device wipe phase1-reports userdata --length 4096 --dir /tmp/tmp.qiDT7r2pX1/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# selene-vm CLI report: device-wipe
+# command: selene-vm device wipe phase1-reports userdata --length 4096 --dir /tmp/tmp.PIvkhdKQV4/device --profile /home/runner/work/selene-vm/selene-vm/selene.toml
 # exit_code: 0
-# generated_utc: 2026-11-26T23:35:55Z
+# generated_utc: 2026-11-27T00:33:52Z
 
 [PASS] wiped 0x1000 bytes of userdata (phase1-reports)

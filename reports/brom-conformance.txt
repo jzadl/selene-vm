@@ -1,0 +1,11 @@
+# selene-vm CLI report: brom-conformance
+# command: selene-vm brom conformance
+# exit_code: 0
+# generated_utc: 2026-11-27T00:33:54Z
+
+[SKIP] mtkclient import failed; real hardware conformance SKIP: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import mtkclient; print('ok')
+    ^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'mtkclient'
+  public source: bkerler/mtkclient ref main commit f591dcffa90684ea6e6973c373dd06a8a0a5c640: mtkclient/config/usb_ids.py blob 5e1dc51e293eb313f32647e40c2fcba4d00557bf; mtkclient/config/brom_config.py blob 8bb0c14757a0839a67dc48bfe377d153f9ec274a
