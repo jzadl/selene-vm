@@ -64,7 +64,7 @@ pub struct MemoryBackend {
 
 impl MemoryBackend {
     pub fn with_fastboot_defaults() -> Self {
-        let mut variables = vec![
+        let mut variables: Vec<(String, String)> = vec![
             ("version".into(), "0.5".into()),
             ("product".into(), "selene".into()),
             ("serialno".into(), "phase2stub01".into()),

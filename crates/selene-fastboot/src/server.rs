@@ -53,8 +53,7 @@ where
 {
     let mut served = 0usize;
     for incoming in listener.incoming() {
-        let (stream, peer) = incoming.context("accepting fastboot TCP connection")?;
-        let _ = peer;
+        let stream = incoming.context("accepting fastboot TCP connection")?;
         handle_connection(stream, &backend)
             .with_context(|| format!("handling fastboot connection #{}", served + 1))?;
         served += 1;
