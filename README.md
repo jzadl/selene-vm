@@ -16,10 +16,12 @@ axis, DTB/DTS extraction and trimming, generation-aware profiles/CLI, QEMU
 **Phase 4 (polish/conformance) remains `UNSUPPORTED`.** A full Android userspace
 boot, `sys.boot_completed=1`, `adb shell getprop`, recovery userspace, and
 hardware-in-the-loop conformance are not claimed: `qemu-system-aarch64`,
-`dtc`, `fastboot`, `adb`, GSI/system images, `vbmeta.img`, and `super.img`/LP
-metadata are absent on the evidence runner. Missing host tools produce `SKIP`,
-never a false `PASS`. USB, UDP, USB/IP, real BROM/DA, and physical-phone
-conformance remain `UNSUPPORTED`.
+`fastboot`, `adb`, GSI/system images, `vbmeta.img`, and `super.img`/LP
+metadata are absent on the evidence runner. The reports workflow installs
+`dtc` and performs the real DTB decompile; the local sandbox uses a labelled
+Python `fdt` STUB fallback only when `dtc` is absent. Missing QEMU host tools
+produce `SKIP`, never a false `PASS`. USB, UDP, USB/IP, real BROM/DA, and
+physical-phone conformance remain `UNSUPPORTED`.
 
 The repository originally contained only `LICENSE` (MIT, © 2026 jzadl). That
 file is the only reused artifact; every other file is new.
@@ -91,6 +93,10 @@ cargo run -p selene-vm -- dt-to-toml --dts reports/s-dtb.dts --generation s \
   --profile selene.toml --out /tmp/phase3-dt-s.toml
 cargo run -p selene-vm -- dt-trim --dts reports/s-dtb.dts --generation s \
   --out /tmp/phase3-qemu-s.dts --report /tmp/phase3-trim-s.txt
+cargo run -p selene-dt --bin selene-dt-trim -- --dts reports/s-dtb.dts \
+  --out /tmp/standalone-qemu-s.dts --report /tmp/standalone-trim-s.txt
+cargo run -p selene-profile --bin selene-dt-to-toml -- --dts reports/s-dtb.dts \
+  --profile selene.toml --out /tmp/standalone-dt-s.toml
 cargo run -p selene-vm -- phase3 initramfs --generation s --out /tmp/shim-s.cpio
 cargo run -p selene-vm -- boot --generation s --headless --kernel-only --mode android
 cargo run -p selene-vm -- boot --generation r --headless --kernel-only --mode android
@@ -128,9 +134,10 @@ to the branch.
   mapping, generation detection fingerprints, QEMU virt command line, and
   copy-on-write rewind estimate.
 - **STUB / TODO(verify)**: QEMU virt/PL011/GICv3/virtio replacements, initramfs
-  by-name links, vendor init overrides, kernel config fragment without real
-  IKCONFIG, GSI/system images, AVB keys, real LP metadata, Virtual A/B
-  snapshots, R vendor init policy, USB IDs, scatter addresses, BROM/LK traces.
+  by-name links, vendor init overrides, QEMU-virt additions to the kernel
+  config fragment (real S IKCONFIG lines are FAITHFUL), GSI/system images,
+  AVB keys, real LP metadata, Virtual A/B snapshots, R vendor init policy,
+  USB IDs, scatter addresses, BROM/LK traces.
 - `r`/`s` are user labels for vendor eras (MIUI 12 and MIUI 13/14), not Android
   versions. S header says Android 12.0.0 / 2024-04 while public MIUI 14
   listings say Android 13 and the ramdisk contains conflicting `13` props;
@@ -143,9 +150,11 @@ to the branch.
   denials, last 50 relevant serial lines, and pstore/ramoops notes. A kernel
   panic, init crash loop, SELinux denial storm, missing partition, AVB failure,
   or unreachable adbd is classified rather than silently passed.
-- Missing `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces `SKIP`.
-  The local sandbox also has no `cargo`/`rustc`; all build/test evidence comes
-  from GitHub Actions.
+- Missing any of `qemu-system-aarch64`, `dtc`, `fastboot`, or `adb` produces
+  `SKIP`. The reports runner installed `dtc`, so DTB decompile ran; QEMU boot
+  SKIPs because `qemu-system-aarch64`, `fastboot`, `adb`, and system/vbmeta/super
+  images are absent. The local sandbox also has no `cargo`/`rustc`; all
+  build/test evidence comes from GitHub Actions.
 
 ## Public sources named
 

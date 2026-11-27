@@ -148,6 +148,13 @@ pub fn missing_host_tools() -> Vec<String> {
     host_tool_status().into_iter().filter(|t| t.path.is_none()).map(|t| t.name).collect()
 }
 
+/// Data-driven classification: a generation manifest may name a host tool in
+/// `required_files`; that item belongs in the missing-tools list, not in the
+/// missing-files list. It is never silently removed from the SKIP report.
+pub fn is_host_tool(name: &str) -> bool {
+    REQUIRED_HOST_TOOLS.iter().any(|tool| *tool == name)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct QemuConfig {
@@ -728,7 +735,7 @@ impl BootReport {
 
     pub fn skip(generation: &str, missing_tools: Vec<String>, missing_files: Vec<String>) -> Self {
         let detail = format!(
-            "SKIP: missing host tools [{}]; missing firmware files [{}]",
+            "SKIP: missing host tools [{}]; missing inputs [{}]",
             missing_tools.join(", "),
             missing_files.join(", ")
         );
@@ -892,7 +899,10 @@ pub struct LaunchPlan {
 
 pub fn plan_boot(req: &BootRequest) -> Result<LaunchPlan> {
     let missing_tools = missing_host_tools();
-    let mut missing_files = req.missing_generation_files.clone();
+    let mut missing_files: Vec<String> = req.missing_generation_files.iter()
+        .filter(|f| !is_host_tool(f.as_str()))
+        .cloned()
+        .collect();
     if !req.bootimg.is_file() {
         missing_files.push(format!("boot.img ({})", req.bootimg.display()));
     }

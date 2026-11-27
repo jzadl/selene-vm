@@ -1,4 +1,4 @@
-# Generated from /home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts by scripts/dtb_report.py. Do not edit by hand.
+# Generated from reports/r-dtb.dts by scripts/dtb_report.py. Do not edit by hand.
 [memory_map]
 source = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img:r-dtb.dts)"
 provenance = "FIRMWARE:r"

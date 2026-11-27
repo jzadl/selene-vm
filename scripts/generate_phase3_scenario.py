@@ -45,8 +45,14 @@ def main() -> None:
         fw = g["firmware"]
         dts = f"reports/{key}-dtb.dts"
         missing = ", ".join(x for x in g.get("required_files", []) if x not in g.get("present_files", []))
-        step(lines, f"inspect {key} firmware", ["bootimg", "inspect", fw],
-             ["header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"])
+        step(lines, f"inspect {key} firmware (detected generation)",
+             ["bootimg", "inspect", fw],
+             [f"generation {key} (detected from boot.img)",
+              "detection: android_version=",
+              "detection: os_patch_level=",
+              "detection: cmdline=",
+              "detection: miui_version=",
+              "header_version: 2", "os_version:", "ramdisk_size:", "dtb_size:"])
         step(lines, f"validate {key} firmware", ["bootimg", "validate", fw, "--generation", key],
              ["header_version 2 matches", f"generation {key}"])
         step(lines, f"DTS to TOML for {key}",

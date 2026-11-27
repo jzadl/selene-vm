@@ -2,9 +2,11 @@
 
 **Status:** implemented with explicit `EXACT` / `FAITHFUL` / `STUB` /
 `UNSUPPORTED` labels. A full Android userspace boot is **not claimed** on this
-runner: `qemu-system-aarch64`, `dtc`, `fastboot`, `adb`, a GSI/system image,
-`vbmeta.img`, and `super.img`/`lpdump` are absent. Missing host tools and
-firmware produce clean `SKIP`, never a false `PASS`.
+runner: `qemu-system-aarch64`, `fastboot`, `adb`, a GSI/system image,
+`vbmeta.img`, and `super.img`/`lpdump` are absent. The reports workflow
+installs `dtc` and runs the real DTB decompile; the local sandbox has no
+`dtc`, and its Python `fdt` output is labelled STUB. Missing QEMU host tools
+and firmware produce clean `SKIP`, never a false `PASS`.
 
 ## What works
 
@@ -15,16 +17,21 @@ firmware produce clean `SKIP`, never a false `PASS`.
   and `firmware/r/`, and never commits them. The connected Dropbox mirror was
   used only to materialize the same bytes when direct asset download failed in
   the sandbox.
-- **Real boot.img inspection.** `scripts/firmware_inspect.py` reads AOSP v2
-  boot headers, gzip ramdisk CPIO entry names, `default.prop`, and the Android
-  DT table. `selene-vm bootimg inspect` and `validate --generation s/r` are run
-  in CI and their real output is embedded in `docs/FIRMWARE_S_REPORT.md`.
+- **Real boot.img inspection and detection.** `scripts/firmware_inspect.py`
+  reads AOSP v2 boot headers, gzip ramdisk CPIO entry names, `default.prop`,
+  and the Android DT table. `selene-vm bootimg inspect` (without
+  `--generation`) detects the overlay from OS version, patch level, cmdline,
+  MIUI version, build fingerprint, and Android release string, then prints each
+  value with `FIRMWARE:<generation>` provenance. `validate --generation s/r`
+  and the real CLI outputs are in `docs/FIRMWARE_S_REPORT.md`. Ambiguous or
+  absent detection asks for an explicit key and never picks a closest match.
 - **Real DTB facts.** The v2 DTB section is split according to
   `dt_table_header`/`dt_table_entry` (no guessed FDT offset), decompiled with
-  `dtc` when installed, and reported with node/property citations in
-  `docs/DTB_S_REPORT.md` and `docs/DTB_R_REPORT.md`. `selene-vm dt-to-toml`
-  and `selene-vm dt-trim` run on those DTS files; the trim report lists every
-  node kept, replaced, disabled, or stubbed and why.
+  `dtc` in the reports workflow, and reported with node/property citations
+  in `docs/DTB_S_REPORT.md` and `docs/DTB_R_REPORT.md`. The standalone
+  `selene-dt-to-toml` and `selene-dt-trim` binaries as well as the
+  `selene-vm dt-to-toml` / `dt-trim` commands run on those DTS files; the
+  trim report lists every node kept, replaced, disabled, or stubbed and why.
 - **Open-ended generation axis.** `profiles/selene/generations.toml` lists
   keys `s` and `r`. `gen-s.toml` / `gen-r.toml` hold all differing values over
   the shared `selene.toml` base: header/cmdline, fstab/vbmeta/super notes,
@@ -73,10 +80,12 @@ firmware produce clean `SKIP`, never a false `PASS`.
   `cortex-a76` CPU are `STUB`/`SPEC` replacements. The real DTB has A55 little
   and A75 big cores; QEMU supports `cortex-a76` as a big-core stand-in but does
   not reproduce MT6768 big.LITTLE, clocks, PMIC, MSDC, errata, or timing.
-- `selene-kconfig-vm.fragment` is `STUB`/`TODO(verify)` unless the kernel
-  exposes an embedded IKCONFIG payload. Every option has an explanation. The
-  documented generic arm64 fallback is in `docs/GENERIC_KERNEL_FALLBACK.md`
-  with exact `gregkh/linux` tag/commit/tarball SHA-256.
+- `selene-kconfig-vm.fragment` cites the real S kernel's embedded IKCONFIG
+  payload (`reports/kconfig-fragment-s.json`: 1,600 config lines found) with
+  `FAITHFUL` provenance. QEMU-virt additions are SPEC/STUB and every option has
+  an explanation; the exact kernel source commit is still `TODO(verify)`. The
+  generic arm64 fallback is in `docs/GENERIC_KERNEL_FALLBACK.md` with exact
+  `gregkh/linux` tag/commit/tarball SHA-256.
 - A GSI/fresh AOSP system reaching `sys.boot_completed=1`, `adb shell getprop`,
   recovery userspace, and broken-fstab acceptance are **SKIP** here because the
   exact required images and host tools are absent. The CLI says `SKIP`, lists
@@ -95,7 +104,8 @@ firmware produce clean `SKIP`, never a false `PASS`.
 - FAITHFUL: AOSP header/DT-table parsers, `dtc` decompile, and `selene-dt-trim`
   transformation with a complete node report.
 - STUB / SPEC: QEMU virt devices, trimmed DTS replacements, initramfs links,
-  service overrides, kconfig fragment, QMP snapshot timing, and boot-mode shims.
+  service overrides, QEMU-virt kconfig additions (real S IKCONFIG lines are
+  FAITHFUL), QMP snapshot timing, and boot-mode shims.
 - UNSUPPORTED / TODO(verify): stock kernel source/config, vbmeta/AVB keys,
   real LP metadata and Virtual A/B snapshots, R vendor init policy, GSI images,
   USB IDs, DA/BROM traces, and any hardware register not in the supplied DTB.
@@ -104,15 +114,18 @@ firmware produce clean `SKIP`, never a false `PASS`.
 
 ## Evidence
 
-- `reports/test.txt`, `reports/phase3-scenario.txt`,
+- `reports/test.txt`, `reports/testkit-phase3.txt`,
   `reports/phase3-bootimg-inspect-s.txt`,
   `reports/phase3-bootimg-validate-s.txt`,
   `reports/s-dt-trim-report.txt`, `reports/r-dt-trim-report.txt`,
-  `reports/phase3-boot-s.md`, `reports/phase3-boot-r.md`, and
-  `reports/phase3-launch-*.json` are real CLI/CI outputs.
-- Green GitHub Actions evidence for the final pushed HEAD is recorded in the
-  final commit message and in `reports/test.txt`; see the workflow runs named
-  `selene-vm CI` and `Phase 1+2+3 CLI reports` on this branch.
+  `reports/phase3-selene-dt-trim-s.txt`,
+  `reports/phase3-selene-dt-to-toml-s.txt`, `reports/phase3-boot-s.md`,
+  `reports/phase3-boot-r.md`, and `reports/phase3-launch-*.json` are real
+  CLI/CI outputs.
+- Green GitHub Actions evidence for this branch is in the `selene-vm CI` and
+  `Phase 1+2+3 CLI reports` workflow runs; `reports/test.txt` and
+  `reports/build.txt` are captured from the reports runner. The final task
+  response names the exact run IDs for the final HEAD.
 
 ## Stop condition
 

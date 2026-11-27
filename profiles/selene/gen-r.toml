@@ -4,7 +4,7 @@
 key = "r"
 label = "RVendor"
 vendor_era = "MIUI 12 era vendor"
-fidelity = "STUB"
+fidelity = "MIXED: EXACT real boot.img/DTB facts; STUB/TODO(verify) for full R boot"
 provenance = "FIRMWARE:r (12.5.12.0.RKUCNXM_boot.img)"
 
 [detection]
@@ -46,7 +46,7 @@ virtual_ab = "TODO(verify): supply R super.img or lpdump output"
 snapshot_behavior = "TODO(verify): supply R super.img or lpdump output"
 selinux_policy = "TODO(verify): supply R vendor init and SELinux policy"
 vendor_init_service_list = "TODO(verify): supply R vendor/etc/init and sepolicy"
-kernel_config_fragment = "selene-kconfig-vm.fragment (TODO(verify) for R)"
+kernel_config_fragment = "selene-kconfig-vm.fragment (TODO(verify) for R; the S IKCONFIG-derived fragment is not an R kernel config)"
 dtbo_contents = "FIRMWARE:r boot.img v2 dtb section; Android dt_table with 1 FDT; see reports/r-dtb.dts"
 firmware_manifest = "firmware/MANIFEST.toml"
 

@@ -413,4 +413,51 @@ mod tests {
         assert!(format!("{}", err).contains("no generation overlay"));
         assert!(format!("{}", err).contains("no closest match"));
     }
+
+    #[test]
+    fn detection_matches_all_os_version_cmdline_and_miui_fields() {
+        let dir = tempfile::tempdir().unwrap();
+        let profiles = dir.path().join("profiles");
+        fs::create_dir_all(&profiles).unwrap();
+        fs::write(dir.path().join("base.toml"), "[meta]\nnotes = \"base\"\n").unwrap();
+        fs::write(profiles.join("gen-z.toml"), r#"
+[detection]
+os_version_major = 12
+os_version_minor = 0
+os_version_patch = 0
+os_patch_level = "2024-04"
+android_version = "12.0.0"
+miui_version = "V14.0.7.0.TKUMIXM"
+build_fingerprint_contains = "V14.0.7.0.TKUMIXM"
+cmdline_contains = "buildvariant=user"
+header_version = 2
+
+[profile_patch.meta]
+notes = "z"
+"#).unwrap();
+        let manifest = profiles.join("generations.toml");
+        let root_literal = format!("{:?}", dir.path());
+        fs::write(&manifest, format!(r#"version = 1
+root = {}
+base_profile = "base.toml"
+firmware_manifest = "firmware.toml"
+
+[[generation]]
+key = "z"
+label = "ZVendor"
+overlay = "profiles/gen-z.toml"
+patches = []
+firmware = "fw-z.img"
+status = "REAL"
+"#, root_literal)).unwrap();
+        let set = GenerationSet::load(&manifest).unwrap();
+        let facts = serde_json::json!({
+            "os_version": {"major": 12, "minor": 0, "patch": 0, "android_version": "12.0.0", "os_patch_level": "2024-04"},
+            "miui_version": "V14.0.7.0.TKUMIXM",
+            "build_fingerprint": "Redmi/selene/selene:12/TP1A/V14.0.7.0.TKUMIXM:user/release-keys",
+            "cmdline": "bootopt=64S3,32N2,64N2 buildvariant=user",
+            "header_version": 2
+        });
+        assert_eq!(set.detect_key(&facts).unwrap(), "z");
+    }
 }

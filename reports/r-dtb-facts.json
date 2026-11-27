@@ -5,7 +5,11 @@
     "arm,cortex-a75"
   ],
   "cpu_count": 8,
-  "dts": "/home/runner/work/selene-vm/selene-vm/reports/r-dtb.dts",
+  "decompile_fidelity": "FAITHFUL",
+  "decompile_report": "reports/r-dtb-decompile.json",
+  "decompiler": "dtc",
+  "dtb_count": 1,
+  "dts": "reports/r-dtb.dts",
   "firmware": "12.5.12.0.RKUCNXM_boot.img",
   "generation": "r",
   "gic_nodes": [

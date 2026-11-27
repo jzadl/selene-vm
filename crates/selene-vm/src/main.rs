@@ -1163,6 +1163,42 @@ fn effective_generations_path(a: &GenerationArgs) -> PathBuf {
     }
 }
 
+fn detection_value(facts: &serde_json::Value, path: &[&str]) -> Option<String> {
+    let mut cur = facts;
+    for p in path {
+        cur = cur.get(*p)?;
+    }
+    match cur {
+        serde_json::Value::String(s) => Some(s.clone()),
+        serde_json::Value::Number(n) => Some(n.to_string()),
+        serde_json::Value::Bool(b) => Some(b.to_string()),
+        _ => None,
+    }
+}
+
+fn print_generation_detection(r: &ResolvedGeneration, bootimg: &Path) {
+    let fields: [(&str, &[&str], &str); 7] = [
+        ("android_version", &["os_version", "android_version"], "header.os_version"),
+        ("os_patch_level", &["os_version", "os_patch_level"], "header.os_version"),
+        ("header_version", &["header_version"], "header.header_version"),
+        ("cmdline", &["cmdline"], "header.cmdline"),
+        ("miui_version", &["miui_version"], "ramdisk/default.prop"),
+        ("build_fingerprint", &["build_fingerprint"], "ramdisk/default.prop"),
+        ("android_release_string", &["android_release_string"], "ramdisk/default.prop"),
+    ];
+    for (label, path, source_field) in fields {
+        let value = detection_value(&r.detection, path).unwrap_or_else(|| "TODO(verify)".to_string());
+        println!(
+            "detection: {}={} (FIRMWARE:{} ({}:{}))",
+            label,
+            value,
+            r.key,
+            bootimg.display(),
+            source_field
+        );
+    }
+}
+
 fn generation_context(a: &GenerationArgs, candidate: Option<&Path>) -> Result<GenerationContext> {
     let manifest_path = effective_generations_path(a);
     let set = GenerationSet::load(&manifest_path)
@@ -1181,16 +1217,10 @@ fn generation_context(a: &GenerationArgs, candidate: Option<&Path>) -> Result<Ge
                 r.key,
                 if r.explicit { "explicit --generation" } else { "detected from boot.img" }
             );
-            if let Some(os) = r.detection.get("os_version") {
-                if let Some(v) = os.get("android_version").and_then(|x| x.as_str()) {
-                    println!("detection: android_version {} (FIRMWARE:{} ({}:header.os_version))", v, r.key, bootimg.display());
-                }
-                if let Some(v) = os.get("os_patch_level").and_then(|x| x.as_str()) {
-                    println!("detection: os_patch_level {} (FIRMWARE:{} ({}:header.os_version))", v, r.key, bootimg.display());
-                }
-            }
             if r.explicit {
                 println!("detection: explicit; no closest match was chosen");
+            } else {
+                print_generation_detection(&r, &bootimg);
             }
             Some(r)
         }

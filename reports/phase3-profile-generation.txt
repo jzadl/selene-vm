@@ -1,7 +1,7 @@
 # Phase 3 generated per-generation profiles
 
-base: /home/runner/work/selene-vm/selene-vm/selene.toml
-manifest: /home/runner/work/selene-vm/selene-vm/profiles/selene/generations.toml
+base: /home/user/selene-vm/selene.toml
+manifest: /home/user/selene-vm/profiles/selene/generations.toml
 
 generation s: profiles/selene/selene-s.toml
   overlay: profiles/selene/gen-s.toml
