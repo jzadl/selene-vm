@@ -6,10 +6,14 @@
 //! the Phase 1 `disk.overlay.img` / eMMC boot backing files.
 //!
 //! Fastbootd-only `is-logical:*` variables are derived only from real LP
-//! metadata through `selene-super::SuperMetadata::getvar_is_logical_lines()`;
-//! the public AOSP LP source is named in `selene-super` as
-//! `system/extras/liblp/include/liblp/metadata_format.h`. No `is-logical`,
-//! logical size, group, or Virtual A/B value is guessed here.
+//! metadata through `selene-super::SuperMetadata::getvar_is_logical_lines()`.
+//! Public source, named at the point of use: **AOSP `platform_system_core`**
+//! (GitHub mirror `aosp-mirror/platform_system_core`), file
+//! `fs_mgr/liblp/include/liblp/metadata_format.h`, ref `main`, commit
+//! `a3b721a32242006b59cb12bd62c9133632af3a2d`, blob
+//! `8d77097ed67b047603d4571e514730ca98b63cf8`; see
+//! `selene_super::AOSP_LIBLP_SOURCE`. No `is-logical`, logical size, group, or
+//! Virtual A/B value is guessed here.
 
 use anyhow::{bail, Context, Result};
 use selene_image::sparse::{parse_sparse, SPARSE_MAGIC};

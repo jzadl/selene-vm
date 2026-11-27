@@ -1,9 +1,16 @@
 //! `selene-super`: Android dynamic partition (LP) metadata.
 //!
-//! Layouts follow the public AOSP `system/extras/liblp/include/liblp/metadata_format.h`
-//! header. Fidelity: FAITHFUL, with `TODO(verify)` notes: exact struct sizes,
-//! checksum semantics, and Virtual A/B flags must be cross-checked with
-//! `lpmake`/`lpunpack` and a real selene `super.img` when one is supplied.
+//! Public source, named at the point of use: **AOSP
+//! `platform_system_core`** (GitHub mirror `aosp-mirror/platform_system_core`),
+//! file `fs_mgr/liblp/include/liblp/metadata_format.h`, ref `main`, commit
+//! `a3b721a32242006b59cb12bd62c9133632af3a2d`, blob
+//! `8d77097ed67b047603d4571e514730ca98b63cf8`. It defines the geometry magic
+//! `0x616c4467`, 4096-byte geometry block, header magic `0x414C5030`,
+//! 256-byte header, major version 10, 512-byte sectors, table descriptors,
+//! partition/extent/group/block-device entries, and little-endian
+//! serialization. Fidelity is FAITHFUL for those named fields; exact
+//! checksum/Virtual A/B behavior still needs `lpmake`/`lpunpack` and a real
+//! selene `super.img` before it can be called EXACT (`TODO(verify)`).
 //!
 //! REF-DUMP-1 gives `super = 0x220000000` (EXACT). Logical partition names,
 //! sizes, and `is-logical:*` values are derived ONLY from real LP metadata and
@@ -16,7 +23,8 @@ use std::fs::{File, OpenOptions};
 use std::io::{Cursor, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-pub const LP_METADATA_GEOMETRY_MAGIC: u32 = 0x616c_5067;
+pub const AOSP_LIBLP_SOURCE: &str = "AOSP platform_system_core (aosp-mirror/platform_system_core), fs_mgr/liblp/include/liblp/metadata_format.h, ref main, commit a3b721a32242006b59cb12bd62c9133632af3a2d, blob 8d77097ed67b047603d4571e514730ca98b63cf8";
+pub const LP_METADATA_GEOMETRY_MAGIC: u32 = 0x616c_4467;
 pub const LP_METADATA_HEADER_MAGIC: u32 = 0x414c_5030;
 pub const LP_METADATA_GEOMETRY_SIZE: u64 = 4096;
 pub const LP_METADATA_HEADER_SIZE: u32 = 256;
@@ -663,6 +671,18 @@ pub fn list_text(meta: &SuperMetadata) -> String {
 mod tests {
     use super::*;
     use std::io::Cursor;
+
+    #[test]
+    fn aosp_liblp_constants_match_the_named_public_header() {
+        assert_eq!(LP_METADATA_GEOMETRY_MAGIC, 0x616c_4467);
+        assert_eq!(LP_METADATA_HEADER_MAGIC, 0x414c_5030);
+        assert_eq!(LP_METADATA_GEOMETRY_SIZE, 4096);
+        assert_eq!(LP_METADATA_HEADER_SIZE, 256);
+        assert_eq!(LP_MAJOR_VERSION, 10);
+        assert_eq!(LP_SECTOR_SIZE, 512);
+        assert!(AOSP_LIBLP_SOURCE.contains("fs_mgr/liblp/include/liblp/metadata_format.h"));
+        assert!(AOSP_LIBLP_SOURCE.contains("8d77097ed67b047603d4571e514730ca98b63cf8"));
+    }
 
     fn make_inputs(dir: &Path) -> Vec<(String, PathBuf)> {
         let a = dir.join("system.img");
