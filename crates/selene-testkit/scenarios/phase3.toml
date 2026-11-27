@@ -102,5 +102,5 @@ expect_stdout = ["SKIP", "generation r"]
 name = "boot r generation"
 argv = ["boot", "--generation", "r", "--headless", "--kernel-only", "--mode", "android"]
 expect_exit = 0
-expect_stdout = ["generation r", "SKIP", "missing: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc"]
+expect_stdout = ["generation r", "SKIP", "missing: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img"]
 
