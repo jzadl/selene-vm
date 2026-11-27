@@ -1,10 +1,15 @@
-# Phase 1 per-crate reports
+# Phase 1 per-crate reports (historical)
+
+> **Historical note:** this document records the final Phase 1 workspace at
+> commit `818a136` (76/76 green). Phase 2 was later delivered on the same fixed
+> branch; current sources, test counts, and CLI commands are in
+> `docs/PHASE2_CRATE_REPORTS.md`. Current `reports/test.txt` has 103 tests.
 
 For each workspace member: **source inventory**, **tests**, **build command**,
 **run command**, and **expected output**. “Full source” here means the complete
-file inventory; the Rust sources themselves are in the paths listed. All
-`test result` lines come from `reports/test.txt` (76/76 green). Commands are
-run from the repository root with stable Rust.
+file inventory; the Rust sources themselves are in the paths listed. The
+historical `test result` lines came from `reports/test.txt` (76/76 green at the
+Phase 1 stop). Commands are run from the repository root with stable Rust.
 
 Common build/test forms:
 
@@ -98,14 +103,22 @@ cargo run   -p <crate> -- <args>          # only for crates with binaries
 
 - **Sources:** `Cargo.toml`, `src/lib.rs`.
 - **Direct deps:** `anyhow`, `serde`, `sha2`, `byteorder`, `crc32fast`; dev `tempfile`.
-- **Tests:** 5. Includes `pack_list_extract_round_trip`,
-  `bad_geometry_magic_fails_closed`, `duplicate_names_are_rejected`,
-  `oversized_group_is_rejected`, `super_larger_than_partition_is_rejected`.
+- **Public source (current):** **AOSP `platform_system_core`** (GitHub mirror
+  `aosp-mirror/platform_system_core`), file
+  `fs_mgr/liblp/include/liblp/metadata_format.h`, ref `main`, commit
+  `a3b721a32242006b59cb12bd62c9133632af3a2d`, blob
+  `8d77097ed67b047603d4571e514730ca98b63cf8`. Phase 2 source recon corrected
+  the synthetic geometry magic to AOSP `0x616c4467`.
+- **Tests:** 5 at the Phase 1 stop; **6 now**. Includes
+  `pack_list_extract_round_trip`, `bad_geometry_magic_fails_closed`,
+  `duplicate_names_are_rejected`, `oversized_group_is_rejected`,
+  `super_larger_than_partition_is_rejected`, and Phase 2's
+  `aosp_liblp_constants_match_the_named_public_header`.
 - **Build:** `cargo build -p selene-super`.
 - **Run:** `cargo run -p selene-vm -- super validate build-out/super.img --profile selene.toml`.
-- **Expected output:** 5 passing tests; `doctor` reports 2 logical partitions
-  and fit within the `0x220000000` super partition, with `WARN` notes that LP
-  checksum/struct sizes and Virtual A/B need real metadata.
+- **Expected output:** 6 passing tests now; `doctor` reports 2 logical
+  partitions and fit within the `0x220000000` super partition, with `WARN`
+  notes that LP checksum/struct sizes and Virtual A/B need real metadata.
 
 ## 7. `selene-dt`
 
@@ -120,23 +133,30 @@ cargo run   -p <crate> -- <args>          # only for crates with binaries
 - **Expected output:** 5 passing tests; report lists KEEP/REPLACE/DISABLE/STUB
   node decisions; QEMU substitutes are labelled `SPEC`, never hardware facts.
 
-## 8. `selene-fastboot` (UNSUPPORTED scaffold)
+## 8. `selene-fastboot` (historical UNSUPPORTED scaffold)
 
-- **Sources:** `Cargo.toml`, `src/lib.rs`.
-- **Direct deps:** `anyhow`, `serde`; dev `tempfile`.
-- **Tests:** 1 (`status_is_explicitly_unsupported`).
+- **Sources at Phase 1 stop:** `Cargo.toml`, `src/lib.rs`.
+- **Direct deps at Phase 1 stop:** `anyhow`, `serde`; dev `tempfile`.
+- **Tests at Phase 1 stop:** 1 (`status_is_explicitly_unsupported`).
 - **Build:** `cargo build -p selene-fastboot`.
-- **Run:** no binary; status is queried by later phases.
-- **Expected output:** 1 passing test, `PhaseStatus::Unsupported`.
+- **Run:** no binary at Phase 1 stop; status was queried by later phases.
+- **Expected output at Phase 1 stop:** 1 passing test,
+  `PhaseStatus::Unsupported`.
+- **Current:** Phase 2 implements the AOSP TCP v1 client/server and backend;
+  see `docs/PHASE2_CRATE_REPORTS.md` section 1 (17 tests now).
 
-## 9. `selene-brom` (UNSUPPORTED scaffold)
+## 9. `selene-brom` (historical UNSUPPORTED scaffold)
 
-- **Sources:** `Cargo.toml`, `src/lib.rs`.
-- **Direct deps:** `anyhow`, `serde`; dev `tempfile`.
-- **Tests:** 1 (`status_is_explicitly_unsupported`).
+- **Sources at Phase 1 stop:** `Cargo.toml`, `src/lib.rs`.
+- **Direct deps at Phase 1 stop:** `anyhow`, `serde`; dev `tempfile`.
+- **Tests at Phase 1 stop:** 1 (`status_is_explicitly_unsupported`).
 - **Build:** `cargo build -p selene-brom`.
-- **Run:** no binary; status is queried by later phases.
-- **Expected output:** 1 passing test, `PhaseStatus::Unsupported`.
+- **Run:** no binary at Phase 1 stop; status was queried by later phases.
+- **Expected output at Phase 1 stop:** 1 passing test,
+  `PhaseStatus::Unsupported`.
+- **Current:** Phase 2 implements the fail-closed scatter parser but keeps real
+  BROM/DA/USB UNSUPPORTED; see `docs/PHASE2_CRATE_REPORTS.md` section 2
+  (9 tests now).
 
 ## 10. `selene-qemu` (UNSUPPORTED scaffold)
 
@@ -150,37 +170,42 @@ cargo run   -p <crate> -- <args>          # only for crates with binaries
 ## 11. `selene-testkit`
 
 - **Sources:** `Cargo.toml`, `src/lib.rs`, `src/bin/selene-testkit.rs`,
-  `scenarios/phase1.toml`.
+  `scenarios/phase1.toml`, and now `scenarios/phase2.toml`.
 - **Direct deps:** `clap`, `anyhow`, `serde`, `toml`, `serde_json`; dev `tempfile`.
-- **Tests:** 3 lib + 1 bin = 4. Includes `parse_and_evaluate_a_scenario`,
-  `runs_a_real_binary`, `missing_stdout_substring_fails`,
-  `parser_accepts_a_scenario_path`.
+- **Tests:** 3 lib + 1 bin = 4 at the Phase 1 stop; **4 lib + 1 bin = 5 now**.
+  Includes `parse_and_evaluate_a_scenario`, `runs_a_real_binary`,
+  `missing_stdout_substring_fails`, `parser_accepts_a_scenario_path`, and
+  Phase 2's `phase2_scenario_parses`.
 - **Build:** `cargo build -p selene-testkit`.
 - **Run:** `cargo run -p selene-vm -- testkit run --scenario crates/selene-testkit/scenarios/phase1.toml`
   (12 CLI-compatible steps; also runnable via the `selene-testkit` binary with
-  `--selene-vm`).
-- **Expected output:** 4 passing tests; scenario report is `N / 12 steps passed`
-  with `[PASS]` lines for import, diff, validation, fixtures, device, GPT
-  create/verify, flash-offline, doctor, snapshot, wipe, restore.
+  `--selene-vm`), or the 8-step `phase2.toml`.
+- **Expected output:** 5 passing tests now; Phase 1 scenario `N / 12 steps passed`;
+  Phase 2 scenario `8 / 8 steps passed`.
 
 ## 12. `selene-vm` (orchestrator)
 
-- **Sources:** `Cargo.toml`, `src/main.rs`, `src/fixtures.rs`, `tests/phase1.rs`.
-- **Direct deps:** all nine Phase 1 library crates plus `anyhow`, `serde`,
-  `toml`, `serde_json`, `clap`, `sha2`, `hex`, `byteorder`, `crc32fast`,
-  `num-bigint`; dev `tempfile`.
-- **Tests:** 4 main + 1 integration = 5. Includes
-  `phase1_end_to_end_acceptance`, `synthetic_images_are_valid`,
-  `patch_vbmeta_flags_sets_expected_bits`, `boot_rules_come_from_the_profile`.
+- **Sources:** `Cargo.toml`, `src/main.rs`, `src/fixtures.rs`,
+  `tests/phase1.rs`, and now `tests/phase2.rs`.
+- **Direct deps:** all 11 library crates (Phase 2 added `selene-fastboot` and
+  `selene-brom`) plus `anyhow`, `serde`, `toml`, `serde_json`, `clap`, `sha2`,
+  `hex`, `byteorder`, `crc32fast`, `num-bigint`; dev `tempfile`.
+- **Tests:** 4 main + 1 integration = 5 at the Phase 1 stop; **4 main + 2
+  integration = 6 now**. Includes `phase1_end_to_end_acceptance`,
+  `synthetic_images_are_valid`, `patch_vbmeta_flags_sets_expected_bits`,
+  `boot_rules_come_from_the_profile`, and `phase2_end_to_end_acceptance`.
 - **Build:** `cargo build -p selene-vm` (full log in `reports/build.txt`).
 - **Run:** `cargo run -p selene-vm -- --help`, then the commands in
-  `docs/PHASE1_CLI_REPORTS.md`.
-- **Expected output:** 5 passing tests; `flash-offline complete: 10 images`;
-  `doctor summary: 43 PASS, 14 WARN, 0 FAIL`; negative paths exit 1.
+  `docs/PHASE1_CLI_REPORTS.md` and `docs/PHASE2_CLI_REPORTS.md`.
+- **Expected output:** 6 passing tests now; `flash-offline complete: 10 images`;
+  `doctor summary: 43 PASS, 14 WARN, 0 FAIL`; `Phase 2 TCP fastboot selftest
+  complete`; `8 / 8 steps passed`; negative paths exit 1.
 
 ## Workspace totals
 
-- 12 crates, 76 tests, 0 failures.
+- 12 crates, 76 tests, 0 failures at the Phase 1 stop.
+- **Current:** 12 crates, 103 tests, 0 failures; see
+  `docs/PHASE2_CRATE_REPORTS.md` and `docs/BUILD_AND_TEST_REPORT.md`.
 - `cargo test --workspace --all-targets` is the single green gate.
 - `Cargo.lock` is generated by CI and intentionally not committed.
 - Conformance tests requiring absent host binaries are **SKIP**, not PASS.

@@ -1,6 +1,8 @@
 # Phase 3 — QEMU boot (UNSUPPORTED scaffolding)
 
-**Status:** `UNSUPPORTED`. `crates/selene-qemu/src/lib.rs` only reports
+**Status:** `UNSUPPORTED`. Phase 2 is delivered on this branch (AOSP fastboot
+TCP, virtual flashing, slot handling, and the fail-closed scatter boundary),
+but `crates/selene-qemu/src/lib.rs` still only reports
 `PhaseStatus::Unsupported`. `selene-dt` can trim a **real** DTS into a
 QEMU-friendly DTS, but the generator fails closed without one and the
 substitutes are explicitly `SPEC`/`STUB`, not bootable hardware facts.

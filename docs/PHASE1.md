@@ -1,4 +1,10 @@
-# Phase 1 — offline profile, disk, and validation (DELIVERED)
+# Phase 1 — offline profile, disk, and validation (DELIVERED, historical)
+
+> **Historical note:** this document records the Phase 1 stop at commit
+> `818a136`. Phase 2 was later delivered on the same fixed branch; see
+> `docs/PHASE2.md` for the current fastboot/BROM status and
+> `docs/PHASE2_CLI_REPORTS.md` / `docs/PHASE2_CRATE_REPORTS.md` for current
+> reports. The current workspace has 103 tests, not 76.
 
 ## Goal
 
@@ -23,7 +29,8 @@ with CI green and full reports.
 - `selene-avb`: AOSP-block-relative vbmeta header, hash descriptors, self-hash,
   locked/unlocked wording, RSA key-blob parser stub.
 - `selene-super`: LP metadata pack/list/extract/validate with no guessed
-  `is-logical`, group sizes, or Virtual A/B claims.
+  `is-logical`, group sizes, or Virtual A/B claims. Phase 2 later corrected the
+  LP geometry magic to the AOSP `0x616c4467` value.
 - `selene-dt`: DTS → QEMU-friendly DTS rewrite that **fails closed** without a
   real DTS; full node report.
 - `selene-testkit`: scenario parser/runner and the 12-step `phase1.toml`.
@@ -33,8 +40,8 @@ with CI green and full reports.
 - `fixtures/selene-getvar-ref1.txt`: repaired REF-DUMP-1 golden.
 - `.github/workflows/ci.yml`: green workspace test workflow.
 - `.github/workflows/reports.yml` + `scripts/generate_reports.sh`: manual
-  workflow that builds/tests, runs every Phase 1 CLI path, and commits
-  `reports/` + generated `selene.toml`.
+  workflow that builds/tests, runs every Phase 1 and (now) Phase 2 CLI path,
+  and commits `reports/` + generated `selene.toml`.
 
 ## Exact / derived / unverified
 
@@ -50,7 +57,9 @@ Derived user-area geometry: Σ61 = `0x1d22880000` (116.540 GiB); minus three
 
 ## CLI evidence
 
-Actual outputs are in `reports/`; see `docs/PHASE1_CLI_REPORTS.md`.
+Actual outputs are in `reports/`; see `docs/PHASE1_CLI_REPORTS.md` for the
+historical Phase 1 report table and `docs/PHASE2_CLI_REPORTS.md` for current
+Phase 2 reports.
 
 - `reports/import-getvar.txt`: `[PASS] 204 getvar entries, 61 partitions`.
 - `reports/flash-offline.txt`: `[PASS] flash-offline complete: 10 images`.
@@ -65,29 +74,32 @@ Actual outputs are in `reports/`; see `docs/PHASE1_CLI_REPORTS.md`.
 - `cmd_gpt` writes the GPT into `disk.base.img` **intentionally**: the
   partition table is immutable factory geometry, not a guest write. Flashed
   payloads and user writes still land in `disk.overlay.img`.
-- Synthetic `vbmeta.img` now follows **AOSP `platform_external_avb`
+- Synthetic `vbmeta.img` follows **AOSP `platform_external_avb`
   `libavb/avb_vbmeta_image.h` (LineageOS mirror, ref `lineage-21.0`)**:
   offsets are block-relative and the authentication/auxiliary blocks are
   64-byte aligned. See `docs/SOURCES.md`.
 - GPT entries use the **UAPI.2 DPS Generic Linux Data Partition GUID**
   `0fc63daf-8483-4772-8e79-3d69d8477de4`; Android-specific GUIDs stay
   `TODO(verify)`. See `docs/SOURCES.md`.
-- DTS generator and `selene-dt-trim` fail closed; fastbootd-only variables
-  stay dormant; no `is-logical`, logical group sizes, or Virtual A/B state is
-  invented without real LP metadata.
+- DTS generator and `selene-dt-trim` fail closed. Fastbootd-only variables
+  stayed dormant at the Phase 1 stop; in Phase 2 they can be derived only from
+  supplied real LP metadata. No `is-logical`, logical group size, or Virtual
+  A/B state is invented without that input.
 
-## Works
+## Works (at the Phase 1 stop)
 
 Everything needed for offline Phase 1 works: profile import/export/diff,
 profile validation, synthetic fixture generation, device create/status/wipe,
 GPT create/list/verify, sparse/raw utilities, boot/AVB/super inspection,
 `flash-offline`, `doctor`, snapshot/wipe/restore, testkit scenario parsing,
-and the 12-step CLI-compatible scenario. CI is green
-(`cargo test --workspace --all-targets`, 76 tests).
+and the 12-step CLI-compatible scenario. CI was green
+(`cargo test --workspace --all-targets`, 76 tests at that time).
 
-## Stubs / limits
+## Stubs / limits (at the Phase 1 stop)
 
-- `selene-fastboot`, `selene-brom`, `selene-qemu` are `UNSUPPORTED` scaffolds.
+- At commit `818a136`, `selene-fastboot`, `selene-brom`, and `selene-qemu`
+  were `UNSUPPORTED` scaffolds. Phase 2 later implemented the first two as
+  described in `docs/PHASE2.md`; `selene-qemu` remains unsupported.
 - All synthetic images are STUBs and must never be flashed to a real phone.
 - Conformance against host tools is **SKIP** here: the sandbox lacks Rust,
   QEMU, Android platform tools, dtc, sgdisk, lpunpack, avbtool, etc. All
@@ -96,7 +108,8 @@ and the 12-step CLI-compatible scenario. CI is green
 - The checked-in `selene.toml` contains one generated serial/token pair; a new
   import produces a different pair by design.
 
-## Phase-end stop
+## Historical phase-end stop
 
-**Phase 1 is complete.** Phase 2/3/4 behavior is intentionally not
-implemented. Summarized above; waiting for `continue` before Phase 2.
+**Phase 1 was complete at `818a136` and stopped pending `continue`.** The user
+then advanced to Phase 2 on the same fixed active branch. Current works,
+stubs, and limits are in `docs/PHASE2.md`.
