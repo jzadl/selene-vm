@@ -1,6 +1,6 @@
 # Status — selene-vm Master Plan
 
-**Next step:** STEP 5 — DISPLAY AND RECOVERY UI. Inspect DTB display nodes (`mediatek,mtkfb` / `mediatek-drm`), add reserved framebuffer RAM + scanout device + DISP/DSI/SMI STUBs, capture PNG via QMP `screendump` in CI smoke test.
+**Next step:** Fix `selene` machine registration in `hw/arm/virt.c` (`qemu-system-aarch64 -M help | grep selene` returned empty on run 46114467937, masked by `tee`), then boot OrangeFox `boot.img` with `-M selene --gpu`.
 
 | Step | Status | Evidence | Verified by |
 |------|--------|----------|-------------|
