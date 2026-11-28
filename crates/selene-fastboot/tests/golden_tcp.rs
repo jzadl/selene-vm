@@ -151,6 +151,10 @@ fn version_bootloader_via_tcp_is_not_0_5() -> Result<()> {
         .join()
         .map_err(|_| anyhow::anyhow!("server thread panicked"))??;
     assert_ne!(vb, "0.5", "version-bootloader must not be the version value");
-    assert_eq!(vb.len(), 59, "REF-DUMP-1 version-bootloader is 59 chars");
+    assert_eq!(vb, "selene-f7e84c13d-20230328191338-2024042");
+    assert!(
+        format!("version-bootloader: {}", vb).len() <= 60,
+        "full INFO text must fit in 60-byte fastboot INFO payload"
+    );
     Ok(())
 }

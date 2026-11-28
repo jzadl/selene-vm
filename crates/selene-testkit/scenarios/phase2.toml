@@ -43,7 +43,7 @@ expect_stdout = ["parsed 61 scatter entries", "TODO(verify)"]
 name = "external fastboot conformance policy"
 argv = ["fastboot", "conformance"]
 expect_exit = 0
-expect_stdout = ["conformance"]
+expect_stdout = ["external fastboot"]
 
 [[steps]]
 name = "mtkclient conformance policy"

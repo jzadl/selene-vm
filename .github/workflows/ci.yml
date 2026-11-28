@@ -2,6 +2,8 @@ name: selene-vm CI
 
 on:
   push:
+    branches-ignore:
+      - ci-logs
   pull_request:
   workflow_dispatch:
 
@@ -48,6 +50,8 @@ jobs:
     name: Cargo workspace tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     needs: cargo-check
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -74,9 +78,9 @@ jobs:
           test ${PIPESTATUS[0]} -eq 0
       - name: Test
         run: |
-          cargo test --workspace --all-targets 2>&1 | tee reports/ci/test.txt
+          cargo test --workspace --all-targets --no-fail-fast 2>&1 | tee reports/ci/test.txt
           test ${PIPESTATUS[0]} -eq 0
-      - name: Summarize failures
+      - name: Annotate and summarize failures
         if: always()
         run: |
           {
@@ -85,9 +89,18 @@ jobs:
             if [ -f reports/ci/test.txt ]; then
               echo "### Failed tests"
               grep -E "^test .* FAILED" reports/ci/test.txt | head -n 50 || echo "No FAILED lines found"
+              grep -E "^test .* FAILED" reports/ci/test.txt | while IFS= read -r line; do
+                echo "::error::$line"
+              done
               echo ""
               echo "### First panic"
-              grep -m1 "panicked at" reports/ci/test.txt || echo "No panic found"
+              PANIC=$(grep -m1 "panicked at" reports/ci/test.txt || true)
+              if [ -n "$PANIC" ]; then
+                echo "$PANIC"
+                echo "::error::$PANIC"
+              else
+                echo "No panic found"
+              fi
               echo ""
               echo "### Test result"
               grep -E "test result:" reports/ci/test.txt | head -n 30 || echo "No test result lines"
@@ -100,6 +113,36 @@ jobs:
               grep -E "^error" reports/ci/build.txt | head -n 50 || echo "No error lines"
             fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push logs to ci-logs branch
+        if: always()
+        run: |
+          RUN_ID="${GITHUB_RUN_ID}"
+          OS="${{ matrix.os }}"
+          TMP_DIR=$(mktemp -d)
+          cp -r reports/ci "$TMP_DIR/logs"
+          cd "$TMP_DIR"
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git fetch origin ci-logs 2>/dev/null; then
+            git checkout -b ci-logs origin/ci-logs
+          else
+            git checkout --orphan ci-logs
+          fi
+          mkdir -p "$RUN_ID/$OS"
+          for f in "$TMP_DIR/logs"/*.txt; do
+            [ -f "$f" ] && tail -n 300 "$f" > "$RUN_ID/$OS/$(basename "$f")"
+          done
+          git add "$RUN_ID/$OS"
+          git commit -m "CI logs: $RUN_ID ($OS)" || true
+          for i in 1 2 3 4 5; do
+            if git push origin ci-logs; then
+              break
+            fi
+            git pull --rebase origin ci-logs || true
+            sleep 2
+          done
       - name: Upload CI logs
         if: always()
         uses: actions/upload-artifact@v4

@@ -111,11 +111,22 @@ mod tests {
     #[test]
     fn hardening_detects_out_of_region() {
         let mut trace = MmioTrace::new();
-        trace.record(0x99999999, 4, true, 0);
+        trace.record(0x99999000, 4, true, 0);
         let regions = vec![(0x11230000, 0x10000)];
         let violations = trace.hardening_violations(&regions);
         assert_eq!(violations.len(), 1);
         assert!(violations[0].contains("outside known MMIO"));
+    }
+
+    #[test]
+    fn hardening_detects_out_of_region_and_unaligned() {
+        let mut trace = MmioTrace::new();
+        trace.record(0x99999999, 4, true, 0);
+        let regions = vec![(0x11230000, 0x10000)];
+        let violations = trace.hardening_violations(&regions);
+        assert_eq!(violations.len(), 2);
+        assert!(violations.iter().any(|v| v.contains("outside known MMIO")));
+        assert!(violations.iter().any(|v| v.contains("unaligned")));
     }
 
     #[test]
