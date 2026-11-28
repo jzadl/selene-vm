@@ -81,11 +81,15 @@ cd "qemu-${QEMU_VERSION}"
 echo "[INFO] Applying selene machine patch"
 if patch -p2 -R --dry-run < "$PATCH" >/dev/null 2>&1; then
     echo "[INFO] Patch already applied"
-elif patch -p2 --dry-run < "$PATCH"; then
-    patch -p2 < "$PATCH"
 else
-    echo "[FAIL] build-qemu.sh: patch does not apply cleanly"
-    exit 1
+    if ! patch -p2 --dry-run < "$PATCH" >/dev/null 2>&1; then
+        echo "[INFO] Cached source differs from patch; re-extracting QEMU ${QEMU_VERSION}"
+        cd ..
+        rm -rf "qemu-${QEMU_VERSION}"
+        tar -xf "qemu-${QEMU_VERSION}.tar.xz"
+        cd "qemu-${QEMU_VERSION}"
+    fi
+    patch -p2 < "$PATCH"
 fi
 
 # Ensure VirtMachineClass has `bool selene;` in include/hw/arm/virt.h
