@@ -79,11 +79,14 @@ cd "qemu-${QEMU_VERSION}"
 
 # Apply patch (out-of-tree: patch is applied to the extracted source)
 echo "[INFO] Applying selene machine patch"
-if ! patch -p1 --dry-run < "$PATCH" >/dev/null 2>&1; then
-    echo "[SKIP] build-qemu.sh: patch does not apply cleanly; QEMU not built"
-    exit 0
+if patch -p1 -R --dry-run < "$PATCH" >/dev/null 2>&1; then
+    echo "[INFO] Patch already applied"
+elif patch -p1 --dry-run < "$PATCH"; then
+    patch -p1 < "$PATCH"
+else
+    echo "[FAIL] build-qemu.sh: patch does not apply cleanly"
+    exit 1
 fi
-patch -p1 < "$PATCH"
 
 # Configure (aarch64-softmmu only)
 echo "[INFO] Configuring QEMU (aarch64-softmmu only)"
