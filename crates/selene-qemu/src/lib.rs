@@ -7,6 +7,9 @@
 //! `FIRMWARE:<generation>`; anything the DTB header does not expose remains
 //! `TODO(verify)`. Missing host tools produce `SKIP`, never a false `PASS`.
 
+pub mod msdc;
+pub mod mmio;
+
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

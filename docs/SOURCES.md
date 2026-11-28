@@ -102,7 +102,8 @@ we refuse to make** (`TODO(verify)`, `UNSUPPORTED`, fail-closed).
   hwcode, DA payload, or hardware address was copied.** Public MediaTek IDs are
   not selene facts; profile USB IDs remain disabled / `TODO(verify)`.
 - **Where used:** `crates/selene-brom/src/lib.rs`,
-  `crates/selene-brom/src/scatter.rs`, `crates/selene-vm/src/main.rs`,
+  `crates/selene-brom/src/scatter.rs`, `crates/selene-brom/src/state.rs`,
+  `crates/selene-brom/src/bootmode.rs`, `crates/selene-vm/src/main.rs`,
   `fixtures/selene-scatter-stub.txt`, `reports/brom-status.txt`, and
   `reports/brom-parse-scatter.txt`.
 - **Named again in:** `README.md`, `docs/PHASE2.md`,

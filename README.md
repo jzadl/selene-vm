@@ -13,7 +13,7 @@ adds real `bootimg` Release firmware facts, an open-ended `vendor_generation`
 axis, DTB/DTS extraction and trimming, generation-aware profiles/CLI, QEMU
 `virt` launch/report/snapshot plumbing, and clean SKIPs for missing tools/images.
 
-**Phase 4 (polish/conformance) remains `UNSUPPORTED`.** A full Android userspace
+**Phase 4 (MSDC/MMIO/BROM STUBs) is `STUB`.** A full Android userspace
 boot, `sys.boot_completed=1`, `adb shell getprop`, recovery userspace, and
 hardware-in-the-loop conformance are not claimed: `qemu-system-aarch64`,
 `fastboot`, `adb`, GSI/system images, `vbmeta.img`, and `super.img`/LP
