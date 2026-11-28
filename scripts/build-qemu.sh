@@ -105,9 +105,22 @@ if "selene.dispsys" not in ctxt:
     anchor = 'create_unimplemented_device("selene.'
     if anchor in ctxt:
         idx = ctxt.index(anchor)
-        ctxt = ctxt[:idx] + 'create_unimplemented_device("selene.dispsys", 0x14000000, 0x30000);' + chr(10) + "        " + ctxt[idx:]
+        stubs = (
+            'create_unimplemented_device("selene.dispsys", 0x14000000, 0x30000);' + chr(10) + "        " +
+            'create_unimplemented_device("selene.kp", 0x10010000, 0x1000);' + chr(10) + "        " +
+            'create_unimplemented_device("selene.usb0", 0x11200000, 0x10000);' + chr(10) + "        " +
+            'create_unimplemented_device("selene.usbphy", 0x11cc0000, 0x10000);' + chr(10) + "        "
+        )
+        ctxt = ctxt[:idx] + stubs + ctxt[idx:]
+        fdt_anchor = 'qemu_fdt_setprop_string(ms->fdt, "/chosen", "stdout-path", nodename);'
+        if fdt_anchor in ctxt and "atag,videolfb" not in ctxt:
+            videolfb = fdt_anchor + chr(10) + """        if (VIRT_MACHINE_GET_CLASS(vms)->selene) {
+            uint32_t vfb[5] = { cpu_to_be32(1), cpu_to_be32(6000), cpu_to_be32(0x7f000000), cpu_to_be32(0x01000000), 0 };
+            qemu_fdt_setprop(ms->fdt, "/chosen", "atag,videolfb", vfb, sizeof(vfb));
+        }"""
+            ctxt = ctxt.replace(fdt_anchor, videolfb, 1)
         c.write_text(ctxt)
-        print("[INFO] Added selene.dispsys MMIO stub to hw/arm/virt.c")
+        print("[INFO] Added selene.dispsys/kp/usb0/usbphy MMIO stubs + atag,videolfb to hw/arm/virt.c")
 PY
 
 # Configure (aarch64-softmmu only)
