@@ -58,19 +58,25 @@ PY
 mkdir -p firmware/tmp firmware/s firmware/r
 
 verify() {
-    local path="$1" expected="$2" size="$3" actual size_actual
+    local path="$1" expected="$2" size="$3"
     [ -f "$path" ] || { echo "missing file: $path" >&2; return 1; }
-    actual="$(sha256sum "$path" | awk '{print $1}')"
-    size_actual="$(stat -c %s "$path")"
-    if [ "$actual" != "$expected" ]; then
-        echo "SHA-256 mismatch for $path: expected $expected, got $actual" >&2
-        return 1
-    fi
-    if [ "$size_actual" != "$size" ]; then
-        echo "size mismatch for $path: expected $size, got $size_actual" >&2
-        return 1
-    fi
-    echo "[PASS] verified $path ($size bytes, $expected)"
+    # Portable verification via Python (works on GNU and BSD/macOS).
+    # Portable verification (GNU and BSD/macOS compatible).
+    python3 - "$path" "$expected" "$size" <<'PY'
+import hashlib, sys
+from pathlib import Path
+path, expected, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+data = Path(path).read_bytes()
+actual = hashlib.sha256(data).hexdigest()
+size_actual = len(data)
+if actual != expected:
+    print(f"SHA-256 mismatch for {path}: expected {expected}, got {actual}", file=sys.stderr)
+    sys.exit(1)
+if size_actual != size:
+    print(f"size mismatch for {path}: expected {size}, got {size_actual}", file=sys.stderr)
+    sys.exit(1)
+print(f"[PASS] verified {path} ({size} bytes, {expected})")
+PY
 }
 
 download_asset() {

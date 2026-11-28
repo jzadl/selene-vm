@@ -2,15 +2,17 @@
 //!
 //! Public source, named at the point of use: **AOSP
 //! `platform_system_core`** (GitHub mirror `aosp-mirror/platform_system_core`),
-//! file `fastboot/README.md`, ref `main`, commit
-//! `a3b721a32242006b59cb12bd62c9133632af3a2d`, blob
-//! `6996d4a0024713cf53884985e05af214c720d3aa`, sections "Transport and
-//! Framing", "Command Reference", and "TCP Protocol v1".
-//!
-//! That source defines the 4-byte `FB01` handshake, the 8-byte big-endian TCP
+//! files `fastboot/README.md`, `fastboot/tcp.cpp`, and `fastboot/socket.cpp`,
+//! ref `main`, commit `a3b721a32242006b59cb12bd62c9133632af3a2d`.
+//! The README defines the 4-byte `FB01` handshake, the 8-byte big-endian TCP
 //! length prefix, the 4096-byte command cap, the 256-byte response cap, and
-//! the `OKAY` / `FAIL` / `INFO` / `TEXT` / `DATA` response types implemented
-//! here. USB, UDP, and USB/IP transports are deliberately not implemented.
+//! the `OKAY` / `FAIL` / `INFO` / `TEXT` / `DATA` response types.
+//! `tcp.cpp` (`TcpTransport::Read`, `TcpTransport::Write`) and `socket.cpp`
+//! (`Socket::Read`, `Socket::Write`) show that *every* TCP fastboot write,
+//! including the `download` data phase, is length-prefixed: an 8-byte
+//! big-endian length followed by that many bytes. The data phase is one or
+//! more such frames until the announced `DATA%08X` size has arrived.
+//! USB, UDP, and USB/IP transports are deliberately not implemented.
 
 use anyhow::{bail, Context, Result};
 use std::io::{Read, Write};
@@ -120,20 +122,29 @@ pub fn read_response<R: Read>(r: &mut R) -> Result<Response> {
     parse_response(&bytes)
 }
 
-/// The data phase is raw bytes, not a length-prefixed packet.
+/// The data phase is carried as one or more length-prefixed packets, like
+/// every other TCP fastboot write (AOSP `fastboot/tcp.cpp` and
+/// `fastboot/socket.cpp`). Accumulate frames until `len` bytes arrive.
 pub fn read_data<R: Read>(r: &mut R, len: u64) -> Result<Vec<u8>> {
     if len > usize::MAX as u64 {
         bail!("fastboot data phase 0x{:x} is too large for this host", len);
     }
-    let mut data = vec![0u8; len as usize];
-    r.read_exact(&mut data)?;
+    let total = len as usize;
+    let mut data = Vec::with_capacity(total);
+    while data.len() < total {
+        let remaining = total - data.len();
+        let frame = read_frame(r, remaining)?
+            .context("unexpected EOF during the fastboot data phase")?;
+        if frame.is_empty() {
+            bail!("empty packet in the fastboot data phase");
+        }
+        data.extend_from_slice(&frame);
+    }
     Ok(data)
 }
 
 pub fn write_data<W: Write>(w: &mut W, data: &[u8]) -> Result<()> {
-    w.write_all(data)?;
-    w.flush()?;
-    Ok(())
+    write_frame(w, data)
 }
 
 fn verify_handshake(peer: &[u8; 4]) -> Result<u8> {
@@ -209,5 +220,70 @@ mod tests {
         assert!(verify_handshake(b"XX01").is_err());
         assert!(verify_handshake(b"FB00").is_err());
         assert_eq!(verify_handshake(HANDSHAKE).unwrap(), 1);
+    }
+
+    #[test]
+    fn data_phase_single_frame_round_trips() {
+        let payload = b"HELLO-DATA-PHASE";
+        let mut out = Vec::new();
+        write_data(&mut out, payload).unwrap();
+        let mut cur = Cursor::new(out);
+        assert_eq!(read_data(&mut cur, payload.len() as u64).unwrap(), payload);
+    }
+
+    #[test]
+    fn data_phase_multi_frame_accumulates_until_size() {
+        // AOSP fastboot may split the data phase into several length-prefixed
+        // frames; read_data must accumulate until the announced size arrives.
+        let mut out = Vec::new();
+        write_frame(&mut out, b"AB").unwrap();
+        write_frame(&mut out, b"CDE").unwrap();
+        write_frame(&mut out, b"F").unwrap();
+        let mut cur = Cursor::new(out);
+        assert_eq!(read_data(&mut cur, 6).unwrap(), b"ABCDEF");
+    }
+
+    #[test]
+    fn data_phase_independent_byte_level_client() {
+        // Independent byte-level client written straight from the AOSP
+        // framing in fastboot/tcp.cpp and fastboot/socket.cpp: every write
+        // is an 8-byte big-endian length followed by that many bytes.
+        // This test does not use write_frame/write_data; it builds the wire
+        // bytes by hand so a shared wrong assumption cannot hide here.
+        fn aosp_write(w: &mut Vec<u8>, data: &[u8]) {
+            w.extend_from_slice(&(data.len() as u64).to_be_bytes());
+            w.extend_from_slice(data);
+        }
+        let mut wire = Vec::new();
+        aosp_write(&mut wire, b"download:00000008");
+        // DATA response is itself a framed packet.
+        aosp_write(&mut wire, b"DATA00000008");
+        // The data phase is framed, not raw.
+        aosp_write(&mut wire, b"12345678");
+        // Next command after the data phase.
+        aosp_write(&mut wire, b"flash:boot");
+
+        let mut cur = Cursor::new(wire);
+        // Server side: read the download command frame.
+        let cmd = read_frame(&mut cur, MAX_COMMAND_BYTES).unwrap().unwrap();
+        assert_eq!(cmd, b"download:00000008");
+        // Server side: read the DATA response frame (as the client would send it).
+        let data_resp = read_frame(&mut cur, MAX_RESPONSE_BYTES).unwrap().unwrap();
+        assert_eq!(parse_response(&data_resp).unwrap(), Response::Data(8));
+        // Server side: read the data phase as framed bytes.
+        let payload = read_data(&mut cur, 8).unwrap();
+        assert_eq!(payload, b"12345678");
+        // The next frame must be the flash command, not trailing bytes parsed
+        // as an empty command (the old raw-bytes bug).
+        let next = read_frame(&mut cur, MAX_COMMAND_BYTES).unwrap().unwrap();
+        assert_eq!(next, b"flash:boot");
+    }
+
+    #[test]
+    fn data_phase_rejects_empty_frame() {
+        let mut out = Vec::new();
+        write_frame(&mut out, b"").unwrap();
+        let mut cur = Cursor::new(out);
+        assert!(read_data(&mut cur, 1).is_err());
     }
 }

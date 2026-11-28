@@ -173,6 +173,12 @@ struct BootArgs {
     disk: Option<PathBuf>,
     #[arg(long)]
     out_dir: Option<PathBuf>,
+    /// Virtual device name (reads disk from ~/.selene-vm/devices/<name>/).
+    #[arg(long)]
+    device: Option<String>,
+    /// Override device state directory (or parent when --device is omitted).
+    #[arg(long)]
+    dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Args)]
@@ -1669,11 +1675,34 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
     let bootimg = a.bootimg.clone()
         .or_else(|| a.generation.detect_bootimg.clone())
         .unwrap_or_else(|| ctx.bootimg.clone());
-    let disk = a.disk.clone().unwrap_or_else(|| repo_path("disk.base.img"));
+    // Default disk comes from the device directory, not the repo root.
+    let disk = match a.disk.clone() {
+        Some(d) => d,
+        None => {
+            let dev_dir = match (&a.device, &a.dir) {
+                (Some(name), None) => home_devices_dir().join(name),
+                (Some(name), Some(d)) => {
+                    if d.join("disk.base.img").is_file() { d.clone() } else { d.join(name) }
+                }
+                (None, Some(d)) => d.clone(),
+                (None, None) => home_devices_dir().join("selene"),
+            };
+            dev_dir.join("disk.base.img")
+        }
+    };
     let out_dir = a.out_dir.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("selene-qemu-{}", key)));
+    // --kernel-only must not require system.img or a GSI.
     let missing_generation_files: Vec<String> = ctx.set.missing_files(&key)
         .into_iter()
         .filter(|f| !selene_qemu::is_host_tool(f.as_str()))
+        .filter(|f| {
+            if a.kernel_only {
+                let lower = f.to_ascii_lowercase();
+                !(lower.contains("system.img") || lower.contains("gsi"))
+            } else {
+                true
+            }
+        })
         .collect();
     let profile_generation_files = ctx.resolved.as_ref()
         .map(|r| r.entry.required_files.clone())
@@ -1703,6 +1732,24 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
     println!("missing: {}", missing_generation_files.join(", "));
     println!("missing tools: {}", plan.missing_tools.join(", "));
     println!("missing files: {}", plan.missing_files.join(", "));
+    // Every SKIP message prints the exact command that creates the missing input.
+    for f in &plan.missing_files {
+        let lower = f.to_ascii_lowercase();
+        if lower.contains("boot.img") {
+            println!("  create: scripts/fetch-firmware.sh --generation {}  # then use --bootimg {}", key, bootimg.display());
+        } else if lower.contains("disk") || lower.contains("gpt") {
+            println!("  create: selene-vm device create selene && selene-vm gpt create --device selene  # disk: {}", plan.config.disk.display());
+        } else if lower.contains("system.img") || lower.contains("gsi") {
+            println!("  create: flash a system.img/GSI via `selene-vm flash-offline <build-dir> --device selene`");
+        } else if lower.contains("vbmeta") {
+            println!("  create: scripts/fetch-firmware.sh --generation {}  # vbmeta for generation {}", key, key);
+        } else if lower.contains("super") || lower.contains("lpdump") {
+            println!("  create: supply super.img or `lpdump` output for generation {}", key);
+        }
+    }
+    for t in &plan.missing_tools {
+        println!("  install: {} (host tool; SKIP is not PASS)", t);
+    }
     println!("boot stages: {:?}", plan.boot_stages);
     println!("cpu: {} ({})", plan.config.cpu, plan.config.cpu_reason);
     println!("accel: {:?}", selene_qemu::host_accel(a.no_kvm));
@@ -1905,8 +1952,13 @@ fn cmd_fastboot_status() -> Result<()> {
 }
 
 fn cmd_fastboot_serve(a: FastbootServeArgs) -> Result<()> {
-    let ctx = generation_context(&a.generation, None)?;
-    warn_mixed_generation(&ctx);
+    // fastboot serve does not need a boot.img; only ask about generation
+    // detection when it is actually needed (explicit --generation or a
+    // supplied boot.img). Otherwise stay silent.
+    if a.generation.generation.is_some() || a.generation.detect_bootimg.is_some() {
+        let ctx = generation_context(&a.generation, None)?;
+        warn_mixed_generation(&ctx);
+    }
     let dir = phase2_device_dir(a.device.as_ref(), a.dir.as_ref())?;
     let listener = TcpListener::bind(a.listen.as_str())
         .with_context(|| format!("binding fastboot TCP listener {}", a.listen))?;

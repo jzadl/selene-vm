@@ -5,6 +5,15 @@
 //! resolves partitions through `selene.toml` and writes flashed payloads into
 //! the Phase 1 `disk.overlay.img` / eMMC boot backing files.
 //!
+//! Single source of truth: `ProfileDiskBackend::variables()` serves every
+//! non-volatile variable straight from `getvar.entries` (value, order,
+//! provenance REF-DUMP-1). Only volatile or stateful variables come from live
+//! state: `serialno`, `token`, `battery-voltage`, slot state
+//! (`current-slot`, `slot-count`, `slot-successful:*`, `slot-unbootable:*`,
+//! `slot-retry-count:*`), `unlocked`, `is-userspace`, and fastbootd-only
+//! `is-logical:*` from real LP metadata. The duplicated scalar fields in
+//! `[device]` and `[bootloader]` are derived caches, never the source.
+//!
 //! Fastbootd-only `is-logical:*` variables are derived only from real LP
 //! metadata through `selene-super::SuperMetadata::getvar_is_logical_lines()`.
 //! Public source, named at the point of use: **AOSP `platform_system_core`**
@@ -68,6 +77,8 @@ pub struct MemoryBackend {
 
 impl MemoryBackend {
     pub fn with_fastboot_defaults() -> Self {
+        // STUB values for conformance only; never claimed as REF-DUMP-1.
+        // version-bootloader is a placeholder, not a real bootloader string.
         let mut variables: Vec<(String, String)> = vec![
             ("version".into(), "0.5".into()),
             ("product".into(), "selene".into()),
@@ -78,7 +89,7 @@ impl MemoryBackend {
             ("max-download-size".into(), "0x8000000".into()),
             ("current-slot".into(), "a".into()),
             ("slot-count".into(), "2".into()),
-            ("version-bootloader".into(), "selene-phase2-stub".into()),
+            ("version-bootloader".into(), "STUB".into()),
             ("has-slot:boot".into(), "yes".into()),
             ("partition-size:boot_a".into(), "4000000".into()),
             ("partition-type:boot_a".into(), "raw data".into()),
@@ -245,51 +256,45 @@ impl ProfileDiskBackend {
 impl FastbootBackend for ProfileDiskBackend {
     fn variables(&self) -> Vec<(String, String)> {
         let p = &self.profile;
+        // Single source of truth: every non-volatile variable comes straight
+        // from getvar.entries (REF-DUMP-1 value, order, provenance). Only
+        // volatile/stateful keys are overridden from live state below.
         let mut vars: Vec<(String, String)> = p
             .getvar
             .entries
             .iter()
             .map(|e| (e.key.clone(), e.value.clone()))
             .collect();
-        set_var(&mut vars, "version", p.device.version.clone());
-        set_var(&mut vars, "product", p.device.product.clone());
-        set_var(&mut vars, "kernel", p.device.kernel.clone());
+        // Volatile / stateful overrides (live state, not REF-DUMP-1):
         set_var(&mut vars, "serialno", p.device.serialno.clone());
         set_var(&mut vars, "token", p.device.token.clone());
-        set_var(&mut vars, "variant", p.device.variant.clone());
         set_var(
             &mut vars,
             "battery-voltage",
             format!("{}mV", p.device.battery_voltage_mv),
         );
-        set_var(
-            &mut vars,
-            "max-download-size",
-            format!("0x{:x}", p.device.max_download_size),
-        );
-        set_var(
-            &mut vars,
-            "logical-block-size",
-            format!("0x{:x}", p.device.logical_block_size),
-        );
-        set_var(
-            &mut vars,
-            "erase-block-size",
-            format!("0x{:x}", p.device.erase_block_size),
-        );
-        set_var(&mut vars, "hw-revision", p.device.hw_revision.clone());
-        set_var(&mut vars, "slot-count", p.device.slot_count.to_string());
         set_var(&mut vars, "current-slot", p.device.current_slot.clone());
+        set_var(&mut vars, "slot-count", p.device.slot_count.to_string());
         set_var(
             &mut vars,
             "is-userspace",
             if self.fastbootd { "yes".into() } else { yes_no(p.device.is_userspace) },
         );
-        set_var(&mut vars, "secure", yes_no(p.bootloader.secure));
         set_var(&mut vars, "unlocked", yes_no(p.bootloader.unlocked));
-        set_var(&mut vars, "version-bootloader", p.bootloader.version.clone());
-        set_var(&mut vars, "version-baseband", p.bootloader.version_baseband.clone());
-        set_var(&mut vars, "version-preloader", p.bootloader.version_preloader.clone());
+        // Slot state that can change at runtime:
+        set_var(&mut vars, "slot-successful:a", yes_no(p.slots.a.successful));
+        set_var(&mut vars, "slot-unbootable:a", yes_no(p.slots.a.unbootable));
+        set_var(&mut vars, "slot-retry-count:a", p.slots.a.retry_count.to_string());
+        set_var(&mut vars, "slot-successful:b", yes_no(p.slots.b.successful));
+        set_var(&mut vars, "slot-unbootable:b", yes_no(p.slots.b.unbootable));
+        set_var(&mut vars, "slot-retry-count:b", p.slots.b.retry_count.to_string());
+        // NOTE: version, product, kernel, variant, max-download-size,
+        // logical-block-size, erase-block-size, hw-revision, secure,
+        // version-bootloader, version-baseband, version-preloader and all
+        // partition-size/type/has-slot entries are intentionally NOT
+        // overwritten here. They are served straight from getvar.entries.
+        // The duplicated [device]/[bootloader] scalar fields are derived
+        // caches and must never shadow getvar.entries.
         if self.fastbootd && !self.super_vars.is_empty() {
             for (k, v) in &self.super_vars {
                 set_var(&mut vars, k, v.clone());
