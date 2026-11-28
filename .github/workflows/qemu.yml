@@ -41,9 +41,7 @@ jobs:
         run: |
           QEMU_BIN="build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64"
           set +e
-          python3 -c 'import subprocess, sys
-try: sys.exit(subprocess.run(sys.argv[1:], timeout=5).returncode)
-except subprocess.TimeoutExpired: sys.exit(124)' "$QEMU_BIN" -M selene -display none -S -monitor none 2>&1 | tee reports/ci/qemu-start.txt
+          python3 -c "import subprocess, sys; exec('try: sys.exit(subprocess.run(sys.argv[1:], timeout=5).returncode)\nexcept subprocess.TimeoutExpired: sys.exit(124)')" "$QEMU_BIN" -M selene -display none -S -monitor none 2>&1 | tee reports/ci/qemu-start.txt
           RC=${PIPESTATUS[0]}
           set -e
           echo "qemu-start exit code: $RC" | tee -a reports/ci/qemu-start.txt
