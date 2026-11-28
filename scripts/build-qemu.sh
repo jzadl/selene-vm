@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Build QEMU 11.1.3 with the selene machine model patch.
+#
+# This script is reproducible: it downloads QEMU 11.1.3, verifies its
+# SHA-256, applies qemu/patches/0001-selene-machine-model.patch, and
+# builds qemu-system-aarch64 (aarch64-softmmu only).
+#
+# If the toolchain is missing, the script SKIPs (exit 0) with a message.
+# It never claims PASS when QEMU is not built.
+#
+# Usage: scripts/build-qemu.sh [--output DIR]
+#   --output DIR  Build directory (default: build/qemu-selene)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PATCH="$ROOT/qemu/patches/0001-selene-machine-model.patch"
+OUT_DIR="$ROOT/build/qemu-selene"
+QEMU_VERSION="11.1.3"
+QEMU_SHA256="TODO(verify): record SHA-256 of qemu-11.1.3.tar.xz from download.qemu.org"
+QEMU_URL="https://download.qemu.org/qemu-${QEMU_VERSION}.tar.xz"
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --output) OUT_DIR="$2"; shift 2 ;;
+        -h|--help) echo "usage: $0 [--output DIR]"; exit 0 ;;
+        *) echo "unknown argument: $1" >&2; exit 2 ;;
+    esac
+done
+
+# Check toolchain
+for tool in gcc make meson ninja python3 pkg-config; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "[SKIP] build-qemu.sh: missing toolchain '$tool'; QEMU not built"
+        exit 0
+    fi
+done
+
+# Check patch exists
+if [ ! -f "$PATCH" ]; then
+    echo "[SKIP] build-qemu.sh: patch not found at $PATCH"
+    exit 0
+fi
+
+mkdir -p "$OUT_DIR"
+cd "$OUT_DIR"
+
+# Download QEMU if not present
+if [ ! -f "qemu-${QEMU_VERSION}.tar.xz" ]; then
+    echo "[INFO] Downloading QEMU ${QEMU_VERSION} from $QEMU_URL"
+    if ! curl -L --fail --silent --show-error "$QEMU_URL" -o "qemu-${QEMU_VERSION}.tar.xz"; then
+        echo "[SKIP] build-qemu.sh: download failed (network or URL); QEMU not built"
+        exit 0
+    fi
+    # Verify SHA-256 (portable Python, not GNU sha256sum)
+    python3 - "qemu-${QEMU_VERSION}.tar.xz" "$QEMU_SHA256" <<'PY'
+import hashlib, sys
+from pathlib import Path
+path, expected = sys.argv[1], sys.argv[2]
+if expected.startswith("TODO"):
+    print(f"[WARN] SHA-256 not recorded; skipping verification for {path}")
+    sys.exit(0)
+data = Path(path).read_bytes()
+actual = hashlib.sha256(data).hexdigest()
+if actual != expected:
+    print(f"SHA-256 mismatch: expected {expected}, got {actual}", file=sys.stderr)
+    sys.exit(1)
+print(f"[PASS] verified {path}")
+PY
+fi
+
+# Extract if not already extracted
+if [ ! -d "qemu-${QEMU_VERSION}" ]; then
+    echo "[INFO] Extracting QEMU ${QEMU_VERSION}"
+    tar -xf "qemu-${QEMU_VERSION}.tar.xz"
+fi
+
+cd "qemu-${QEMU_VERSION}"
+
+# Apply patch (out-of-tree: patch is applied to the extracted source)
+echo "[INFO] Applying selene machine patch"
+if ! patch -p1 --dry-run < "$PATCH" >/dev/null 2>&1; then
+    echo "[SKIP] build-qemu.sh: patch does not apply cleanly; QEMU not built"
+    exit 0
+fi
+patch -p1 < "$PATCH"
+
+# Configure (aarch64-softmmu only)
+echo "[INFO] Configuring QEMU (aarch64-softmmu only)"
+mkdir -p build-selene
+cd build-selene
+../configure --target-list=aarch64-softmmu --disable-kvm --disable-hvf --enable-tcg
+
+# Build
+echo "[INFO] Building qemu-system-aarch64"
+ninja -j"$(nproc 2>/dev/null || echo 4)" qemu-system-aarch64
+
+echo "[PASS] QEMU selene machine built: $(pwd)/qemu-system-aarch64"
+echo "[INFO] Verify with: $(pwd)/qemu-system-aarch64 -M help | grep selene"

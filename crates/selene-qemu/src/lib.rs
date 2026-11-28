@@ -105,16 +105,102 @@ impl SelinuxMode {
 #[serde(rename_all = "lowercase")]
 pub enum HostAccel {
     Kvm,
+    Hvf,
     Tcg,
 }
 
+impl HostAccel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            HostAccel::Kvm => "kvm",
+            HostAccel::Hvf => "hvf",
+            HostAccel::Tcg => "tcg",
+        }
+    }
+
+    /// QEMU's `-accel` argument. TCG uses MTTCG (multi-thread TCG).
+    pub fn qemu_arg(self) -> &'static str {
+        match self {
+            HostAccel::Kvm => "kvm",
+            HostAccel::Hvf => "hvf",
+            HostAccel::Tcg => "tcg,thread=multi",
+        }
+    }
+}
+
+/// Explicit accelerator request from `--accel`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RequestedAccel {
+    Auto,
+    Tcg,
+    Kvm,
+    Hvf,
+}
+
+impl RequestedAccel {
+    pub fn parse(s: &str) -> Result<Self> {
+        match s.to_ascii_lowercase().as_str() {
+            "auto" => Ok(RequestedAccel::Auto),
+            "tcg" => Ok(RequestedAccel::Tcg),
+            "kvm" => Ok(RequestedAccel::Kvm),
+            "hvf" => Ok(RequestedAccel::Hvf),
+            other => bail!("unknown --accel {:?}; expected auto|tcg|kvm|hvf", other),
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RequestedAccel::Auto => "auto",
+            RequestedAccel::Tcg => "tcg",
+            RequestedAccel::Kvm => "kvm",
+            RequestedAccel::Hvf => "hvf",
+        }
+    }
+}
+
 pub fn host_accel(no_kvm: bool) -> (HostAccel, String) {
-    if no_kvm {
-        (HostAccel::Tcg, "DERIVED: --no-kvm requested; QEMU TCG is used".to_string())
-    } else if std::env::consts::ARCH == "aarch64" {
-        (HostAccel::Kvm, "DERIVED: host is aarch64; KVM requested".to_string())
-    } else {
-        (HostAccel::Tcg, format!("DERIVED: host is {}; KVM is aarch64-only, QEMU TCG is used", std::env::consts::ARCH))
+    accel_for(no_kvm, None).unwrap_or_else(|_| (HostAccel::Tcg, "DERIVED: accel fallback to TCG".into()))
+}
+
+/// Resolve the accelerator. Explicit kvm/hvf fail cleanly when unavailable;
+/// auto prefers native then falls back to MTTCG.
+pub fn accel_for(no_kvm: bool, requested: Option<RequestedAccel>) -> Result<(HostAccel, String)> {
+    let req = requested.unwrap_or(RequestedAccel::Auto);
+    if no_kvm && matches!(req, RequestedAccel::Kvm | RequestedAccel::Hvf) {
+        bail!("--no-kvm conflicts with --accel {}", req.as_str());
+    }
+    let arch = std::env::consts::ARCH;
+    let os = std::env::consts::OS;
+    let has_kvm = arch == "aarch64" && os == "linux";
+    let has_hvf = arch == "aarch64" && os == "macos";
+    match req {
+        RequestedAccel::Kvm => {
+            if has_kvm {
+                Ok((HostAccel::Kvm, "DERIVED: KVM requested and available".into()))
+            } else {
+                bail!("--accel kvm requested but KVM is unavailable on {}-{}", arch, os)
+            }
+        }
+        RequestedAccel::Hvf => {
+            if has_hvf {
+                Ok((HostAccel::Hvf, "DERIVED: HVF requested and available".into()))
+            } else {
+                bail!("--accel hvf requested but HVF is unavailable on {}-{}", arch, os)
+            }
+        }
+        RequestedAccel::Tcg => Ok((HostAccel::Tcg, "DERIVED: TCG requested".into())),
+        RequestedAccel::Auto => {
+            if no_kvm {
+                Ok((HostAccel::Tcg, "DERIVED: --no-kvm requested; MTTCG".into()))
+            } else if has_kvm {
+                Ok((HostAccel::Kvm, "DERIVED: host is aarch64 Linux; KVM".into()))
+            } else if has_hvf {
+                Ok((HostAccel::Hvf, "DERIVED: host is aarch64 macOS; HVF".into()))
+            } else {
+                Ok((HostAccel::Tcg, format!("DERIVED: host is {}-{}; MTTCG", arch, os)))
+            }
+        }
     }
 }
 
@@ -239,7 +325,7 @@ impl QemuConfig {
             "qemu-system-aarch64".to_string(),
             "-M".into(), self.machine.clone(),
             "-cpu".into(), self.cpu.clone(),
-            "-accel".into(), match accel { HostAccel::Kvm => "kvm".into(), HostAccel::Tcg => "tcg".into() },
+            "-accel".into(), accel.qemu_arg().into(),
             "-smp".into(), self.smp.to_string(),
             "-m".into(), self.memory_mb.to_string(),
             "-kernel".into(), self.kernel.display().to_string(),
@@ -949,6 +1035,10 @@ pub struct BootRequest {
     pub cpu: String,
     pub cpu_reason: String,
     pub adb_host_port: u16,
+    pub machine: String,
+    pub accel: Option<RequestedAccel>,
+    pub gpu: bool,
+    pub dtb_override: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1001,13 +1091,18 @@ pub fn plan_boot(req: &BootRequest) -> Result<LaunchPlan> {
     notes.push(format!("STUB initramfs shim written to {} ({} entries)", shim_path.display(), shim_files.len()));
     let mut config = QemuConfig {
         generation: req.generation.clone(),
+        machine: req.machine.clone(),
         cpu: req.cpu.clone(),
         cpu_reason: req.cpu_reason.clone(),
         kernel: payloads.as_ref().map(|p| p.kernel.clone()).unwrap_or_else(|| PathBuf::from("TODO(verify)")),
         initrd: payloads.as_ref().map(|p| p.initrd.clone()).unwrap_or_else(|| PathBuf::from("TODO(verify)")),
         // virt generates its own DTB; the MediaTek DTB must never be passed
-        // to virt. Only a future `selene` machine would receive it.
-        dtb: None,
+        // to virt. Only `selene` receives the real DTB.
+        dtb: if req.machine == "selene" {
+            req.dtb_override.clone().or_else(|| payloads.as_ref().and_then(|p| p.dtb.clone()))
+        } else {
+            None
+        },
         disk: req.disk.clone(),
         append: format!("console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.slot_suffix=_a {}", payloads.as_ref().map(|p| p.cmdline_text.clone()).unwrap_or_default()),
         serial_log: req.out_dir.join("serial.log"),
@@ -1018,8 +1113,9 @@ pub fn plan_boot(req: &BootRequest) -> Result<LaunchPlan> {
         gdb: req.gdb,
         trace: req.trace.clone(),
         selinux: req.selinux,
+        virtio_gpu: req.gpu,
         fidelity: FID_STUB.into(),
-        provenance: format!("FIRMWARE:{} + DERIVED(QEMU virt)", req.generation),
+        provenance: format!("FIRMWARE:{} + DERIVED(QEMU {})", req.generation, req.machine),
         ..Default::default()
     };
     if let Some(p) = &payloads {
