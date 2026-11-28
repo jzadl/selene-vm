@@ -1,10 +1,10 @@
 # Status — selene-vm Master Plan
 
-**Next step:** STEP 1 — CI HEALTH (BLOCKED). Build fails on ubuntu-latest and macos-15-intel (run 46094499552). Artifacts uploaded but `gh run download` fails with EOF (blob storage not in sandbox allowlist). Need someone with network access to download `ci-logs-ubuntu-latest` artifact and read `reports/ci/build.txt` for the first `error` line. Suspect compile error in recent changes (selene-qemu accel, selene-vm flash). Once build.txt is read, fix the error, push, verify CI green on both OS, then proceed to Step 2.
+**Next step:** STEP 1 — CI HEALTH. Cargo check passes both OS (run 46095627345). Test fails both OS. Need failed test names from job summary (GitHub UI) or `ci-logs-ubuntu-latest` artifact `test.txt`. Fix test, push, verify green, then Step 2.
 
 | Step | Status | Evidence | Verified by |
 |------|--------|----------|-------------|
-| 1. CI HEALTH | BLOCKED | Run 46094499552: Build fails both OS. Artifacts uploaded but download EOF. Need build.txt first error. | CI (blocked) |
+| 1. CI HEALTH | IN_PROGRESS | Run 46095627345: check PASS both OS, Test FAIL both OS. Need test.txt failed names. | CI |
 | 2. PATCHED QEMU IN CI | TODO | — | — |
 | 3. DATA DRIVEN TARGETS AND TEST MATRIX | TODO | — | — |
 | 4. FAITHFUL eMMC (MSDC) | TODO | — | — |
