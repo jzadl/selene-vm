@@ -28,3 +28,15 @@ firmware_asset = "12.5.12.0.RKUCNXM_boot.img.zip"
 status = "PARTIAL_SKIP"
 required_files = ["boot.img", "vendor_boot.img if any", "vbmeta", "super/lpdump output", "system.img or GSI system.img", "qemu-system-aarch64", "dtc"]
 present_files = ["boot.img"]
+
+[[generation]]
+key = "l24"
+label = "Lineage24"
+vendor_era = "LineageOS 24 era vendor"
+overlay = "profiles/selene/gen-l24.toml"
+patches = []
+firmware = "firmware/l24/boot.img"
+firmware_asset = "boot.img"
+status = "TODO(verify)"
+required_files = ["boot.img", "system.img or GSI system.img", "qemu-system-aarch64", "dtc"]
+present_files = []

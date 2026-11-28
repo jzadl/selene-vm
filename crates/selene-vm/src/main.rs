@@ -2439,4 +2439,31 @@ mod tests {
         assert_eq!(rules.expected_header_version, None);
         let _ = dir;
     }
+
+    #[test]
+    fn parse_flash_script_handles_kaeru() {
+        let script = r#"
+flash boot boot.img
+[ "$KAERU" = Y ] && flash lk_a kaeru.img
+[ "$KAERU" = N ] && flash lk_a stock-lk.img
+flash super super.img
+"#;
+        let stock = parse_flash_script(script, false);
+        assert_eq!(stock.len(), 3);
+        assert!(stock.iter().any(|o| o.file == "stock-lk.img"));
+        assert!(!stock.iter().any(|o| o.file == "kaeru.img"));
+
+        let kaeru = parse_flash_script(script, true);
+        assert_eq!(kaeru.len(), 3);
+        assert!(kaeru.iter().any(|o| o.file == "kaeru.img"));
+        assert!(!kaeru.iter().any(|o| o.file == "stock-lk.img"));
+    }
+
+    #[test]
+    fn parse_flash_script_handles_fastboot() {
+        let script = "fastboot flash boot boot.img\nfastboot flash super super.img\n";
+        let ops = parse_flash_script(script, false);
+        assert_eq!(ops.len(), 2);
+        assert_eq!(ops[0].partition, "boot");
+    }
 }
