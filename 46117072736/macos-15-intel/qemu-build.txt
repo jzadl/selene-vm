@@ -1,0 +1,10 @@
+[INFO] Applying selene machine patch
+patching file 'hw/arm/virt.c'
+1 out of 14 hunks failed while patching 'hw/arm/virt.c'
+patching file 'target/arm/cpu.h'
+patching file 'target/arm/cpu.c'
+patching file 'target/arm/helper.c'
+patching file 'target/arm/tcg/op_helper.c'
+[FAIL] build-qemu.sh: patch does not apply cleanly
+QEMU emulator version 11.1.3
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
