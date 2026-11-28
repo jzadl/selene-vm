@@ -116,6 +116,12 @@ if "selene.dispsys" not in ctxt:
             'create_unimplemented_device("selene.usbphy", 0x11cc0000, 0x10000);' + chr(10) + "        "
         )
         ctxt = ctxt[:idx] + stubs + ctxt[idx:]
+        if 'mc->name = "selene";' not in ctxt:
+            ctxt = ctxt.replace(
+                'mc->desc = "MediaTek MT6768 (selene) prototype machine model";',
+                'mc->name = "selene";' + chr(10) + '    mc->desc = "MediaTek MT6768 (selene) prototype machine model";',
+                1
+            )
         fdt_anchor = 'qemu_fdt_setprop_string(ms->fdt, "/chosen", "stdout-path", nodename);'
         if fdt_anchor in ctxt and "atag,videolfb" not in ctxt:
             videolfb = fdt_anchor + chr(10) + """        if (VIRT_MACHINE_GET_CLASS(vms)->selene) {

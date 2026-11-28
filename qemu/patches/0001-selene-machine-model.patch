@@ -592,7 +592,7 @@
  
      vms->virtio_transports = NUM_VIRTIO_TRANSPORTS;
  
-@@ -4446,6 +4874,37 @@
+@@ -4446,6 +4874,36 @@
  }
  DEFINE_VIRT_MACHINE_AS_LATEST(11, 1)
  
@@ -609,8 +609,7 @@
 +
 +    arm_virt_compat_default_set(mc);
 +    vmc->selene = true;
-+    mc->name = "selene";
-    mc->desc = "MediaTek MT6768 (selene) prototype machine model";
++    mc->desc = "MediaTek MT6768 (selene) prototype machine model";
 +    mc->max_cpus = 8;
 +}
 +
