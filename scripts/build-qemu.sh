@@ -133,6 +133,8 @@ if "selene.dispsys" not in ctxt:
         print("[INFO] Added selene.dispsys/kp/usb0/usbphy MMIO stubs + atag,videolfb to hw/arm/virt.c")
 PY
 
+touch hw/arm/virt.c
+
 # Configure (aarch64-softmmu only)
 echo "[INFO] Configuring QEMU (aarch64-softmmu only)"
 mkdir -p build-selene

@@ -267,7 +267,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PATCH_HASH=$(sha256sum qemu/patches/0001-selene-machine-model.patch 2>/dev/null | cut -c1-12 || shasum -a 256 qemu/patches/0001-selene-machine-model.patch | cut -c1-12)
-          TAG="qemu-build-${PATCH_HASH}"
+          TAG="qemu-build-${PATCH_HASH}-${GITHUB_RUN_NUMBER}"
           printf '%s\n' \
             "Patched QEMU 11.1.3 (selene machine model, patch $PATCH_HASH)" \
             "" \
