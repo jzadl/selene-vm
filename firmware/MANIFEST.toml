@@ -64,3 +64,21 @@ r = ["boot.img", "vendor_boot.img if the R build uses one", "vbmeta.img", "super
 [phase3_present]
 s = ["boot.img"]
 r = ["boot.img"]
+
+[[assets]]
+generation = "l24"
+label = "LineageOS 24"
+file = "boot.img"
+size = 0
+sha256 = "TODO(verify)"
+source_tag = "local"
+destination = "firmware/l24/boot.img"
+kind = "boot.img"
+vendor_era = "LineageOS 24 era vendor (user label l24)"
+android_version = "TODO(verify)"
+os_patch_level = "TODO(verify)"
+miui_version = "TODO(verify)"
+build_fingerprint = "TODO(verify)"
+provenance = "FIRMWARE:l24 (local, TODO(verify))"
+fidelity = "TODO(verify)"
+source = "local"

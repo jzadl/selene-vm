@@ -7,6 +7,9 @@
 //! `FIRMWARE:<generation>`; anything the DTB header does not expose remains
 //! `TODO(verify)`. Missing host tools produce `SKIP`, never a false `PASS`.
 
+pub mod msdc;
+pub mod mmio;
+
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -102,16 +105,102 @@ impl SelinuxMode {
 #[serde(rename_all = "lowercase")]
 pub enum HostAccel {
     Kvm,
+    Hvf,
     Tcg,
 }
 
+impl HostAccel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            HostAccel::Kvm => "kvm",
+            HostAccel::Hvf => "hvf",
+            HostAccel::Tcg => "tcg",
+        }
+    }
+
+    /// QEMU's `-accel` argument. TCG uses MTTCG (multi-thread TCG).
+    pub fn qemu_arg(self) -> &'static str {
+        match self {
+            HostAccel::Kvm => "kvm",
+            HostAccel::Hvf => "hvf",
+            HostAccel::Tcg => "tcg,thread=multi",
+        }
+    }
+}
+
+/// Explicit accelerator request from `--accel`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RequestedAccel {
+    Auto,
+    Tcg,
+    Kvm,
+    Hvf,
+}
+
+impl RequestedAccel {
+    pub fn parse(s: &str) -> Result<Self> {
+        match s.to_ascii_lowercase().as_str() {
+            "auto" => Ok(RequestedAccel::Auto),
+            "tcg" => Ok(RequestedAccel::Tcg),
+            "kvm" => Ok(RequestedAccel::Kvm),
+            "hvf" => Ok(RequestedAccel::Hvf),
+            other => bail!("unknown --accel {:?}; expected auto|tcg|kvm|hvf", other),
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RequestedAccel::Auto => "auto",
+            RequestedAccel::Tcg => "tcg",
+            RequestedAccel::Kvm => "kvm",
+            RequestedAccel::Hvf => "hvf",
+        }
+    }
+}
+
 pub fn host_accel(no_kvm: bool) -> (HostAccel, String) {
-    if no_kvm {
-        (HostAccel::Tcg, "DERIVED: --no-kvm requested; QEMU TCG is used".to_string())
-    } else if std::env::consts::ARCH == "aarch64" {
-        (HostAccel::Kvm, "DERIVED: host is aarch64; KVM requested".to_string())
-    } else {
-        (HostAccel::Tcg, format!("DERIVED: host is {}; KVM is aarch64-only, QEMU TCG is used", std::env::consts::ARCH))
+    accel_for(no_kvm, None).unwrap_or_else(|_| (HostAccel::Tcg, "DERIVED: accel fallback to TCG".into()))
+}
+
+/// Resolve the accelerator. Explicit kvm/hvf fail cleanly when unavailable;
+/// auto prefers native then falls back to MTTCG.
+pub fn accel_for(no_kvm: bool, requested: Option<RequestedAccel>) -> Result<(HostAccel, String)> {
+    let req = requested.unwrap_or(RequestedAccel::Auto);
+    if no_kvm && matches!(req, RequestedAccel::Kvm | RequestedAccel::Hvf) {
+        bail!("--no-kvm conflicts with --accel {}", req.as_str());
+    }
+    let arch = std::env::consts::ARCH;
+    let os = std::env::consts::OS;
+    let has_kvm = arch == "aarch64" && os == "linux";
+    let has_hvf = arch == "aarch64" && os == "macos";
+    match req {
+        RequestedAccel::Kvm => {
+            if has_kvm {
+                Ok((HostAccel::Kvm, "DERIVED: KVM requested and available".into()))
+            } else {
+                bail!("--accel kvm requested but KVM is unavailable on {}-{}", arch, os)
+            }
+        }
+        RequestedAccel::Hvf => {
+            if has_hvf {
+                Ok((HostAccel::Hvf, "DERIVED: HVF requested and available".into()))
+            } else {
+                bail!("--accel hvf requested but HVF is unavailable on {}-{}", arch, os)
+            }
+        }
+        RequestedAccel::Tcg => Ok((HostAccel::Tcg, "DERIVED: TCG requested".into())),
+        RequestedAccel::Auto => {
+            if no_kvm {
+                Ok((HostAccel::Tcg, "DERIVED: --no-kvm requested; MTTCG".into()))
+            } else if has_kvm {
+                Ok((HostAccel::Kvm, "DERIVED: host is aarch64 Linux; KVM".into()))
+            } else if has_hvf {
+                Ok((HostAccel::Hvf, "DERIVED: host is aarch64 macOS; HVF".into()))
+            } else {
+                Ok((HostAccel::Tcg, format!("DERIVED: host is {}-{}; MTTCG", arch, os)))
+            }
+        }
     }
 }
 
@@ -166,7 +255,9 @@ pub struct QemuConfig {
     pub memory_mb: u64,
     pub kernel: PathBuf,
     pub initrd: PathBuf,
-    pub dtb: PathBuf,
+    /// None for `virt` (QEMU generates its own DTB; the MediaTek DTB must
+    /// never be passed to `virt`). Some for `selene` (real DTB).
+    pub dtb: Option<PathBuf>,
     pub disk: PathBuf,
     pub append: String,
     pub serial_log: PathBuf,
@@ -194,7 +285,7 @@ impl Default for QemuConfig {
             memory_mb: 2048,
             kernel: PathBuf::from("TODO(verify)"),
             initrd: PathBuf::from("TODO(verify)"),
-            dtb: PathBuf::from("TODO(verify)"),
+            dtb: None,
             disk: PathBuf::from("TODO(verify)"),
             append: "console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.slot_suffix=_a".into(),
             serial_log: PathBuf::from("serial.log"),
@@ -234,12 +325,20 @@ impl QemuConfig {
             "qemu-system-aarch64".to_string(),
             "-M".into(), self.machine.clone(),
             "-cpu".into(), self.cpu.clone(),
-            "-accel".into(), match accel { HostAccel::Kvm => "kvm".into(), HostAccel::Tcg => "tcg".into() },
+            "-accel".into(), accel.qemu_arg().into(),
             "-smp".into(), self.smp.to_string(),
             "-m".into(), self.memory_mb.to_string(),
             "-kernel".into(), self.kernel.display().to_string(),
             "-initrd".into(), self.initrd.display().to_string(),
-            "-dtb".into(), self.dtb.display().to_string(),
+        ];
+        // Only pass -dtb when a DTB is explicitly provided (selene machine).
+        // For virt, QEMU generates its own DTB; passing the MediaTek DTB
+        // would be wrong.
+        if let Some(dtb) = &self.dtb {
+            a.push("-dtb".into());
+            a.push(dtb.display().to_string());
+        }
+        a.extend([
             "-append".into(), self.full_append(),
             "-drive".into(), format!("file={},format=raw,if=virtio,cache=none", self.disk.display()),
             "-netdev".into(), format!("user,id=net0,hostfwd=tcp::{}-:{}", self.adb_host_port, self.adb_guest_port),
@@ -248,7 +347,7 @@ impl QemuConfig {
             "-qmp".into(), format!("unix:{},server,nowait", self.qmp_socket.display()),
             "-monitor".into(), "none".into(),
             "-nodefaults".into(),
-        ];
+        ]);
         if self.headless {
             a.push("-display".into());
             a.push("none".into());
@@ -265,7 +364,11 @@ impl QemuConfig {
         }
         if self.virtio_gpu {
             a.push("-device".into());
-            a.push("virtio-gpu-pci".into());
+            if self.machine == "selene" {
+                a.push("ramfb".into());
+            } else {
+                a.push("virtio-gpu-pci".into());
+            }
         }
         a
     }
@@ -296,32 +399,80 @@ pub struct BootPayloads {
     pub bootimg: PathBuf,
     pub kernel: PathBuf,
     pub initrd: PathBuf,
-    pub dtb: PathBuf,
+    pub dtb: Option<PathBuf>,
     pub cmdline: PathBuf,
     pub cmdline_text: String,
     pub kernel_size: usize,
     pub ramdisk_size: usize,
     pub dtb_size: usize,
+    pub kernel_decompressed: bool,
     pub fidelity: String,
     pub provenance: String,
 }
 
-pub fn extract_boot_payloads(bootimg: &Path, generation: &str, out_dir: &Path) -> Result<BootPayloads> {
-    let data = fs::read(bootimg).with_context(|| format!("reading boot.img {}", bootimg.display()))?;
-    let img = selene_bootimg::parse_auto(&data).with_context(|| format!("parsing boot.img {}", bootimg.display()))?;
-    let fdt = selene_bootimg::android_dt_fdt_blob(&img.dtb)
-        .context("splitting the Android DT table from boot.img")?;
+fn try_gunzip_kernel(gz_path: &Path, img_path: &Path) -> bool {
+    if tool_path("gzip").is_none() {
+        return false;
+    }
+    let out = match std::process::Command::new("gzip").args(["-dc"]).arg(gz_path).output() {
+        Ok(o) if !o.stdout.is_empty() => {
+            let stderr = String::from_utf8_lossy(&o.stderr);
+            // boot.img payloads are padded to a page boundary after the gzip
+            // stream. gzip returns 2 for that trailing padding but still emits
+            // the complete decompressed image; accept it only when the arm64
+            // Image magic is present at the documented offset.
+            let padding_only = o.status.code() == Some(2)
+                && stderr.contains("trailing garbage ignored");
+            if !o.status.success() && !padding_only {
+                return false;
+            }
+            o.stdout
+        }
+        _ => return false,
+    };
+    if out.len() < 64 || &out[56..60] != b"ARMd" {
+        return false;
+    }
+    fs::write(img_path, &out).is_ok()
+}
+
+pub fn extract_boot_payloads_bytes(
+    data: &[u8],
+    source_label: &Path,
+    generation: &str,
+    out_dir: &Path,
+) -> Result<BootPayloads> {
+    let img = selene_bootimg::parse_auto(data)
+        .with_context(|| format!("parsing boot.img {}", source_label.display()))?;
     fs::create_dir_all(out_dir)?;
-    let kernel = out_dir.join("kernel.gz");
+    let kernel_raw = out_dir.join("kernel.gz");
+    let kernel_img = out_dir.join("kernel.img");
     let initrd = out_dir.join("ramdisk.cpio.gz");
-    let dtb = out_dir.join("dtb.img");
     let cmdline = out_dir.join("cmdline.txt");
-    fs::write(&kernel, &img.kernel)?;
+    fs::write(&kernel_raw, &img.kernel)?;
     fs::write(&initrd, &img.ramdisk)?;
-    fs::write(&dtb, &fdt)?;
     fs::write(&cmdline, img.cmdline.clone() + "\n")?;
+
+    let is_gzip = img.kernel.starts_with(&[0x1f, 0x8b]);
+    let kernel_decompressed = if is_gzip {
+        try_gunzip_kernel(&kernel_raw, &kernel_img)
+    } else {
+        false
+    };
+    let kernel = if kernel_decompressed { kernel_img } else { kernel_raw };
+
+    let (dtb, dtb_size) = if img.dtb.is_empty() {
+        (None, 0)
+    } else {
+        let fdt = selene_bootimg::android_dt_fdt_blob(&img.dtb)
+            .context("splitting the Android DT table from boot.img")?;
+        let dtb_path = out_dir.join("dtb.img");
+        fs::write(&dtb_path, &fdt)?;
+        (Some(dtb_path), fdt.len())
+    };
+
     let payloads = BootPayloads {
-        bootimg: bootimg.to_path_buf(),
+        bootimg: source_label.to_path_buf(),
         kernel,
         initrd,
         dtb,
@@ -329,12 +480,18 @@ pub fn extract_boot_payloads(bootimg: &Path, generation: &str, out_dir: &Path) -
         cmdline_text: img.cmdline.clone(),
         kernel_size: img.kernel.len(),
         ramdisk_size: img.ramdisk.len(),
-        dtb_size: fdt.len(),
+        dtb_size,
+        kernel_decompressed,
         fidelity: FID_EXACT.into(),
-        provenance: format!("FIRMWARE:{} ({}:header/payload)", generation, bootimg.display()),
+        provenance: format!("FIRMWARE:{} ({}:header/payload)", generation, source_label.display()),
     };
     fs::write(out_dir.join("payloads.json"), serde_json::to_string_pretty(&payloads)? + "\n")?;
     Ok(payloads)
+}
+
+pub fn extract_boot_payloads(bootimg: &Path, generation: &str, out_dir: &Path) -> Result<BootPayloads> {
+    let data = fs::read(bootimg).with_context(|| format!("reading boot.img {}", bootimg.display()))?;
+    extract_boot_payloads_bytes(&data, bootimg, generation, out_dir)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -882,6 +1039,10 @@ pub struct BootRequest {
     pub cpu: String,
     pub cpu_reason: String,
     pub adb_host_port: u16,
+    pub machine: String,
+    pub accel: Option<RequestedAccel>,
+    pub gpu: bool,
+    pub dtb_override: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -934,11 +1095,18 @@ pub fn plan_boot(req: &BootRequest) -> Result<LaunchPlan> {
     notes.push(format!("STUB initramfs shim written to {} ({} entries)", shim_path.display(), shim_files.len()));
     let mut config = QemuConfig {
         generation: req.generation.clone(),
+        machine: req.machine.clone(),
         cpu: req.cpu.clone(),
         cpu_reason: req.cpu_reason.clone(),
         kernel: payloads.as_ref().map(|p| p.kernel.clone()).unwrap_or_else(|| PathBuf::from("TODO(verify)")),
         initrd: payloads.as_ref().map(|p| p.initrd.clone()).unwrap_or_else(|| PathBuf::from("TODO(verify)")),
-        dtb: req.out_dir.join("qemu.dtb"),
+        // virt generates its own DTB; the MediaTek DTB must never be passed
+        // to virt. Only `selene` receives the real DTB.
+        dtb: if req.machine == "selene" {
+            req.dtb_override.clone().or_else(|| payloads.as_ref().and_then(|p| p.dtb.clone()))
+        } else {
+            None
+        },
         disk: req.disk.clone(),
         append: format!("console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.slot_suffix=_a {}", payloads.as_ref().map(|p| p.cmdline_text.clone()).unwrap_or_default()),
         serial_log: req.out_dir.join("serial.log"),
@@ -949,14 +1117,19 @@ pub fn plan_boot(req: &BootRequest) -> Result<LaunchPlan> {
         gdb: req.gdb,
         trace: req.trace.clone(),
         selinux: req.selinux,
+        virtio_gpu: req.gpu,
         fidelity: FID_STUB.into(),
-        provenance: format!("FIRMWARE:{} + DERIVED(QEMU virt)", req.generation),
+        provenance: format!("FIRMWARE:{} + DERIVED(QEMU {})", req.generation, req.machine),
         ..Default::default()
     };
     if let Some(p) = &payloads {
-        let decompile = decompile_dtb(&p.dtb, &req.generation, &req.out_dir.join("qemu.dts"))?;
-        notes.push(format!("DTB decompile {}: {} ({})", decompile.status, decompile.reason, decompile.fidelity));
-        config.dtb = p.dtb.clone();
+        if let Some(dtb_path) = &p.dtb {
+            let decompile = decompile_dtb(dtb_path, &req.generation, &req.out_dir.join("qemu.dts"))?;
+            notes.push(format!("DTB decompile {}: {} ({})", decompile.status, decompile.reason, decompile.fidelity));
+        }
+        if p.kernel_decompressed {
+            notes.push("kernel was gzip; decompressed to arm64 Image (ARMd at offset 56)".into());
+        }
     }
     let status = if !missing_tools.is_empty() || !missing_files.is_empty() { "SKIP" } else { "READY" };
     Ok(LaunchPlan {
@@ -992,7 +1165,7 @@ mod tests {
         assert!(argv.contains("-cpu cortex-a76"));
         assert!(argv.contains("-kernel"));
         assert!(argv.contains("-initrd"));
-        assert!(argv.contains("-dtb"));
+        assert!(!argv.contains("-dtb"));
         assert!(argv.contains("-append"));
         assert!(argv.contains("console=ttyAMA0"));
         assert!(argv.contains("-netdev user,id=net0,hostfwd=tcp::5555-:5555"));
@@ -1003,6 +1176,43 @@ mod tests {
             assert!(argv.contains("-accel kvm"));
         } else {
             assert!(argv.contains("-accel tcg"));
+        }
+    }
+
+    #[test]
+    fn virt_does_not_pass_mediatek_dtb() {
+        let c = QemuConfig::default();
+        assert_eq!(c.machine, "virt");
+        assert!(c.dtb.is_none());
+        let argv = c.argv();
+        assert!(!argv.iter().any(|a| a == "-dtb"));
+        // selene machine with explicit DTB does pass it
+        let mut s = QemuConfig::default();
+        s.machine = "selene".into();
+        s.dtb = Some(PathBuf::from("/tmp/dtb.img"));
+        let argv2 = s.argv();
+        assert!(argv2.iter().any(|a| a == "-dtb"));
+        assert!(argv2.iter().any(|a| a == "/tmp/dtb.img"));
+    }
+
+    #[test]
+    fn gunzip_kernel_checks_armd_magic() {
+        // Non-gzip kernel is not decompressed
+        let dir = tempfile::tempdir().unwrap();
+        let gz = dir.path().join("k.gz");
+        let img = dir.path().join("k.img");
+        fs::write(&gz, b"not gzip").unwrap();
+        assert!(!try_gunzip_kernel(&gz, &img));
+        // gzip without ARMd magic is rejected
+        // (gzip tool may be missing in CI; then try_gunzip returns false)
+        if tool_path("gzip").is_some() {
+            use std::io::Write as _;
+            let mut enc = std::process::Command::new("gzip").args(["-c"]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
+            enc.stdin.take().unwrap().write_all(b"hello world not a kernel").unwrap();
+            let out = enc.wait_with_output().unwrap();
+            let gz2 = dir.path().join("k2.gz");
+            fs::write(&gz2, &out.stdout).unwrap();
+            assert!(!try_gunzip_kernel(&gz2, &img));
         }
     }
 

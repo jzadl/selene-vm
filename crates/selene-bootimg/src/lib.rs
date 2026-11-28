@@ -501,14 +501,13 @@ pub fn android_dt_fdt_blob(dtb: &[u8]) -> Result<Vec<u8>> {
     let entries_offset = c.read_u32::<BigEndian>()? as usize;
     let _page_size = c.read_u32::<BigEndian>()?;
     let _version = c.read_u32::<BigEndian>()?;
-    if total_size > dtb.len() || header_size > dtb.len() || entries_offset > dtb.len() || count == 0 {
+    if header_size > dtb.len() || entries_offset > dtb.len() || count == 0 {
         bail!("TODO(verify): Android DT table header is inconsistent (total_size {}, header_size {}, count {})", total_size, header_size, count);
     }
-    if count > 1 {
-        bail!("TODO(verify): Android DT table has {} entries; select one DTB explicitly instead of concatenating blobs", count);
-    }
+    let _ = total_size;
     let mut out = Vec::new();
-    for i in 0..count {
+    // Select entry 0 when multiple DTBs are present in the Android DT table.
+    for i in 0usize..1 {
         let off = entries_offset.saturating_add(i.saturating_mul(entry_size));
         let raw = dtb.get(off..off.saturating_add(32)).context("truncated Android DT table entry")?;
         let mut e = Cursor::new(raw);

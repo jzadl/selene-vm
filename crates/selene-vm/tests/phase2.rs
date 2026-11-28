@@ -119,11 +119,41 @@ fn phase2_end_to_end_acceptance() {
     expect_ok(&out, "parsed 61 scatter entries");
     assert!(scatter_out.is_file());
 
+    // Conformance must accept [PASS] (real fastboot present) or [SKIP]
+    // (binary absent), and must fail on [FAIL] or a missing line.
     let out = run(&bin, &vec!["fastboot".into(), "conformance".into()], &root);
-    expect_ok(&out, "conformance");
+    {
+        let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+        let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+        assert!(out.status.success(), "fastboot conformance failed: {}\n{}", stdout, stderr);
+        assert!(
+            stdout.contains("[PASS]") || stdout.contains("[SKIP]"),
+            "fastboot conformance must print [PASS] or [SKIP]: {}",
+            stdout
+        );
+        assert!(
+            !stdout.contains("[FAIL]"),
+            "fastboot conformance must not print [FAIL]: {}",
+            stdout
+        );
+    }
 
     let out = run(&bin, &vec!["brom".into(), "conformance".into()], &root);
-    expect_ok(&out, "conformance");
+    {
+        let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+        let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+        assert!(out.status.success(), "brom conformance failed: {}\n{}", stdout, stderr);
+        assert!(
+            stdout.contains("[PASS]") || stdout.contains("[SKIP]"),
+            "brom conformance must print [PASS] or [SKIP]: {}",
+            stdout
+        );
+        assert!(
+            !stdout.contains("[FAIL]"),
+            "brom conformance must not print [FAIL]: {}",
+            stdout
+        );
+    }
 
     let out = run(
         &bin,

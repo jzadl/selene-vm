@@ -53,9 +53,22 @@ where
 {
     let mut served = 0usize;
     for incoming in listener.incoming() {
-        let stream = incoming.context("accepting fastboot TCP connection")?;
-        handle_connection(stream, &backend)
-            .with_context(|| format!("handling fastboot connection #{}", served + 1))?;
+        let stream = match incoming {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("selene-fastboot: accept error (continuing): {}", e);
+                continue;
+            }
+        };
+        // A single bad connection (for example "Connection reset by peer")
+        // must not kill the server, even with --max-connections 0.
+        if let Err(e) = handle_connection(stream, &backend) {
+            eprintln!(
+                "selene-fastboot: connection #{} failed (continuing): {:#}",
+                served + 1,
+                e
+            );
+        }
         served += 1;
         if max_connections > 0 && served >= max_connections {
             break;
@@ -298,5 +311,30 @@ mod tests {
         assert!(String::from_utf8_lossy(&bytes).contains("DATA00000000"));
         assert_eq!(staged, Some(Vec::new()));
         assert!(matches!(responses.last(), Some(Response::Okay(_))));
+    }
+
+    #[test]
+    fn serve_survives_a_bad_connection() {
+        use std::io::Write;
+        use std::net::TcpListener;
+        use std::thread;
+        // First connection sends garbage and disconnects; the server must
+        // keep serving the second, well-formed connection.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let backend = Arc::new(Mutex::new(MemoryBackend::with_fastboot_defaults()));
+        let server_backend = backend.clone();
+        let server = thread::spawn(move || serve_with_listener(listener, server_backend, 2));
+        // Bad connection: garbage handshake.
+        {
+            let mut s = std::net::TcpStream::connect(addr).unwrap();
+            s.write_all(b"XXXX").unwrap();
+            s.flush().unwrap();
+        }
+        // Good connection: use the internal client.
+        let mut client = crate::client::FastbootClient::connect(addr).unwrap();
+        assert_eq!(client.getvar("version").unwrap(), "0.5");
+        let _ = client.shutdown();
+        server.join().unwrap().unwrap();
     }
 }

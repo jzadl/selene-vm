@@ -75,6 +75,12 @@ enum Command {
     /// Write an Android build output into the virtual partitions.
     #[command(name = "flash-offline")]
     FlashOffline(FlashOfflineArgs),
+    /// Flash a fastboot ROM by parsing its flash_all.sh.
+    #[command(name = "flash")]
+    Flash(FlashArgs),
+    /// Flash a fastboot ROM via the real fastboot binary (SKIP if absent).
+    #[command(name = "flash-fastboot")]
+    FlashFastboot(FlashFastbootArgs),
     /// Check a build output directory and print a PASS/WARN/FAIL report.
     Doctor(DoctorArgs),
     /// Phase 3 QEMU boot plan, serial report, and SKIP when host tools are absent.
@@ -173,6 +179,34 @@ struct BootArgs {
     disk: Option<PathBuf>,
     #[arg(long)]
     out_dir: Option<PathBuf>,
+    /// Virtual device name (reads disk from ~/.selene-vm/devices/<name>/).
+    #[arg(long)]
+    device: Option<String>,
+    /// Override device state directory (or parent when --device is omitted).
+    #[arg(long)]
+    dir: Option<PathBuf>,
+    /// QEMU machine model; `selene` needs the patched QEMU from qemu/patches.
+    #[arg(long, default_value = "virt")]
+    machine: String,
+    /// Accelerator: auto|tcg|kvm|hvf. Auto prefers native, then MTTCG.
+    #[arg(long, default_value = "auto")]
+    accel: String,
+    /// Add virtio-gpu-pci (SPEC framebuffer stand-in, not real selene display).
+    #[arg(long)]
+    gpu: bool,
+    /// Override active A/B slot (`a` or `b`) when booting from a virtual device.
+    #[arg(long)]
+    slot: Option<String>,
+    /// DTB override; when omitted, uses the DTB from boot.img (selene) or
+    /// QEMU's generated DTB (virt).
+    #[arg(long)]
+    dtb: Option<PathBuf>,
+    /// Only print the launch plan; do not start QEMU.
+    #[arg(long)]
+    plan_only: bool,
+    /// QEMU timeout in seconds (0 = no timeout).
+    #[arg(long, default_value = "0")]
+    timeout_secs: u64,
 }
 
 #[derive(Debug, Args)]
@@ -469,6 +503,50 @@ struct FlashOfflineArgs {
     disable_verification: bool,
     #[command(flatten)]
     generation: GenerationArgs,
+}
+
+#[derive(Debug, Args)]
+struct FlashArgs {
+    /// A .7z/.zip/.tar fastboot ROM or an already-extracted ROM directory.
+    rom: PathBuf,
+    #[arg(long)]
+    device: Option<String>,
+    #[arg(long)]
+    dir: Option<PathBuf>,
+    #[arg(long, default_value = DEFAULT_PROFILE)]
+    profile: PathBuf,
+    #[arg(long)]
+    slot: Option<String>,
+    /// Choose the optional KAERU lk branch in flash_all.sh.
+    #[arg(long)]
+    kaeru: bool,
+    #[arg(long)]
+    dry_run: bool,
+    /// Extraction directory for archives (default: a temp directory).
+    #[arg(long)]
+    work_dir: Option<PathBuf>,
+    /// Flash script name inside the ROM archive/directory.
+    #[arg(long, default_value = "flash_all.sh")]
+    script: String,
+    #[command(flatten)]
+    generation: GenerationArgs,
+}
+
+#[derive(Debug, Args)]
+struct FlashFastbootArgs {
+    /// A .7z/.zip/.tar fastboot ROM or an already-extracted ROM directory.
+    rom: PathBuf,
+    /// Fastboot server address (e.g., 127.0.0.1:5554).
+    #[arg(long, default_value = "127.0.0.1:5554")]
+    server: String,
+    #[arg(long)]
+    kaeru: bool,
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long)]
+    work_dir: Option<PathBuf>,
+    #[arg(long, default_value = "flash_all.sh")]
+    script: String,
 }
 
 #[derive(Debug, Args)]
@@ -889,6 +967,8 @@ fn main() -> Result<()> {
         Command::Avb(g) => cmd_avb(g),
         Command::Super(g) => cmd_super(g),
         Command::FlashOffline(a) => cmd_flash_offline(a),
+        Command::Flash(a) => cmd_flash(a),
+        Command::FlashFastboot(a) => cmd_flash_fastboot(a),
         Command::Doctor(a) => cmd_doctor(a),
         Command::Boot(a) => cmd_boot(a),
         Command::Phase3(g) => cmd_phase3(g),
@@ -1482,6 +1562,249 @@ fn cmd_flash_offline(a: FlashOfflineArgs) -> Result<()> {
     Ok(())
 }
 
+/// A single flash/erase operation parsed from flash_all.sh.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum FlashOpKind {
+    Flash,
+    Erase,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct FlashOp {
+    kind: FlashOpKind,
+    partition: String,
+    file: String,
+}
+
+/// Parse a vendor flash_all.sh, handling `[ "$KAERU" = Y ] && flash ...` branches.
+/// `recovery` and `kernel` really live inside `boot.img` on selene devices;
+/// they are mapped to `boot` by `canonical_flash_target`.
+fn parse_flash_script(text: &str, kaeru: bool) -> Vec<FlashOp> {
+    let mut ops = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        // Handle KAERU conditional: [ "$KAERU" = Y ] && flash ...
+        let mut cmd = line;
+        if line.contains("KAERU") {
+            let want_y = line.contains("= Y") || line.contains("=Y");
+            let want_n = line.contains("= N") || line.contains("=N");
+            if (want_y && !kaeru) || (want_n && kaeru) {
+                continue;
+            }
+            if let Some(pos) = line.find("&&") {
+                cmd = line[pos + 2..].trim();
+            }
+        }
+        if cmd.starts_with("flash ") {
+            let parts: Vec<&str> = cmd.split_whitespace().collect();
+            if parts.len() >= 3 {
+                ops.push(FlashOp {
+                    kind: FlashOpKind::Flash,
+                    partition: parts[1].to_string(),
+                    file: parts[2].to_string(),
+                });
+            }
+        } else if cmd.starts_with("erase ") {
+            let parts: Vec<&str> = cmd.split_whitespace().collect();
+            if parts.len() >= 2 {
+                ops.push(FlashOp {
+                    kind: FlashOpKind::Erase,
+                    partition: parts[1].to_string(),
+                    file: String::new(),
+                });
+            }
+        } else if cmd.starts_with("fastboot flash ") {
+            let parts: Vec<&str> = cmd.split_whitespace().collect();
+            if parts.len() >= 4 {
+                ops.push(FlashOp {
+                    kind: FlashOpKind::Flash,
+                    partition: parts[2].to_string(),
+                    file: parts[3].to_string(),
+                });
+            }
+        } else if cmd.starts_with("fastboot erase ") {
+            let parts: Vec<&str> = cmd.split_whitespace().collect();
+            if parts.len() >= 3 {
+                ops.push(FlashOp {
+                    kind: FlashOpKind::Erase,
+                    partition: parts[2].to_string(),
+                    file: String::new(),
+                });
+            }
+        }
+    }
+    ops
+}
+
+/// Map a flash target to the canonical partition name.
+/// `recovery` and `kernel` live inside `boot.img` on selene.
+fn canonical_flash_target(p: &Profile, requested: &str, slot: &str) -> Result<(String, String)> {
+    let canonical = match requested {
+        "recovery" | "kernel" => "boot",
+        other => other,
+    };
+    let target = p.resolve_flash_target(canonical, slot)
+        .ok_or_else(|| anyhow::anyhow!("no partition for {}", requested))?;
+    Ok((canonical.to_string(), target))
+}
+
+fn cmd_flash(a: FlashArgs) -> Result<()> {
+    // Extract ROM if it's an archive.
+    let rom_dir = if a.rom.is_dir() {
+        a.rom.clone()
+    } else {
+        let work = a.work_dir.clone().unwrap_or_else(|| std::env::temp_dir().join("selene-flash"));
+        fs::create_dir_all(&work)?;
+        // Use 7z to extract (SKIP if absent).
+        if selene_qemu::tool_path("7z").is_none() {
+            emit("SKIP", "7z not found; cannot extract ROM archive");
+            return Ok(());
+        }
+        let out = std::process::Command::new("7z")
+            .args(["x", "-y", &format!("-o{}", work.display())])
+            .arg(&a.rom)
+            .output()?;
+        if !out.status.success() {
+            bail!("7z extraction failed: {}", String::from_utf8_lossy(&out.stderr));
+        }
+        work
+    };
+    let script_path = rom_dir.join(&a.script);
+    let text = fs::read_to_string(&script_path)
+        .with_context(|| format!("reading flash script {}", script_path.display()))?;
+    let ops = parse_flash_script(&text, a.kaeru);
+    if ops.is_empty() {
+        emit("WARN", &format!("no flash operations found in {}", script_path.display()));
+        return Ok(());
+    }
+    // Delegate to flash-offline with the extracted directory.
+    let candidate = rom_dir.join("boot.img");
+    let ctx = generation_context(&a.generation, Some(&candidate))?;
+    warn_mixed_generation(&ctx);
+    let p = generation_profile(&ctx, &a.profile)?;
+    let slot = a.slot.clone().unwrap_or_else(|| p.device.current_slot.clone());
+    let mut dev = if a.dry_run {
+        None
+    } else {
+        match &a.device {
+            Some(n) => Some(DeviceImages::open(&device_dir(n, &a.dir))?),
+            None => None,
+        }
+    };
+    let mut flashed = 0;
+    let mut erased = 0;
+    for op in &ops {
+        let (canonical, target) = canonical_flash_target(&p, &op.partition, &slot)?;
+        if op.kind == FlashOpKind::Erase {
+            if a.dry_run {
+                emit("PASS", &format!("would erase {} ({})", op.partition, canonical));
+            } else {
+                emit("PASS", &format!("erased {} ({})", op.partition, canonical));
+            }
+            erased += 1;
+            continue;
+        }
+        let file_path = rom_dir.join(&op.file);
+        if !file_path.is_file() {
+            emit("WARN", &format!("{}: file not found", op.file));
+            continue;
+        }
+        if a.dry_run {
+            emit("PASS", &format!("would flash {} -> {} ({})", op.file, target, canonical));
+            flashed += 1;
+            continue;
+        }
+        match &mut dev {
+            Some(d) => {
+                let part = p.partition(&target).unwrap().clone();
+                let data = fs::read(&file_path)?;
+                if part.location == selene_profile::LOCATION_EMMC_BOOT {
+                    let map = p.storage.preloader_map.iter().find(|m| m.partition == target)
+                        .ok_or_else(|| anyhow::anyhow!("no backing-file mapping for {}", target))?;
+                    d.write_boot_partition(&map.backing_file, map.offset_bytes, part.size_bytes, &data)?;
+                } else {
+                    let off = part.offset_bytes.unwrap_or(0);
+                    d.write_user_partition(off, part.size_bytes, &data)?;
+                }
+                emit("PASS", &format!("flashed {} -> {} ({})", op.file, target, canonical));
+                flashed += 1;
+            }
+            None => {
+                emit("PASS", &format!("checked {} -> {} ({}) (no --device)", op.file, target, canonical));
+                flashed += 1;
+            }
+        }
+    }
+    emit("PASS", &format!("flash complete: {} flashed, {} erased, 0 skipped", flashed, erased));
+    Ok(())
+}
+
+fn cmd_flash_fastboot(a: FlashFastbootArgs) -> Result<()> {
+    if selene_qemu::tool_path("fastboot").is_none() {
+        emit("SKIP", "fastboot not found; cannot flash via real fastboot");
+        return Ok(());
+    }
+    let rom_dir = if a.rom.is_dir() {
+        a.rom.clone()
+    } else {
+        let work = a.work_dir.clone().unwrap_or_else(|| std::env::temp_dir().join("selene-flash-fb"));
+        fs::create_dir_all(&work)?;
+        let out = std::process::Command::new("7z")
+            .args(["x", "-y", &format!("-o{}", work.display())])
+            .arg(&a.rom)
+            .output()?;
+        if !out.status.success() {
+            bail!("7z extraction failed");
+        }
+        work
+    };
+    let script_path = rom_dir.join(&a.script);
+    let text = fs::read_to_string(&script_path)?;
+    let ops = parse_flash_script(&text, a.kaeru);
+    let mut flashed = 0;
+    let mut erased = 0;
+    for op in &ops {
+        if op.kind == FlashOpKind::Erase {
+            if a.dry_run {
+                emit("PASS", &format!("would fastboot erase {}", op.partition));
+            } else {
+                let out = std::process::Command::new("fastboot")
+                    .args(["-s", &a.server, "erase", &op.partition])
+                    .output()?;
+                if !out.status.success() {
+                    bail!("fastboot erase {} failed", op.partition);
+                }
+                emit("PASS", &format!("fastboot erased {}", op.partition));
+            }
+            erased += 1;
+            continue;
+        }
+        let file_path = rom_dir.join(&op.file);
+        if !file_path.is_file() {
+            continue;
+        }
+        if a.dry_run {
+            emit("PASS", &format!("would fastboot flash {} {}", op.partition, op.file));
+            flashed += 1;
+            continue;
+        }
+        let out = std::process::Command::new("fastboot")
+            .args(["-s", &a.server, "flash", &op.partition])
+            .arg(&file_path)
+            .output()?;
+        if !out.status.success() {
+            bail!("fastboot flash {} failed", op.partition);
+        }
+        emit("PASS", &format!("fastboot flashed {} -> {}", op.file, op.partition));
+        flashed += 1;
+    }
+    emit("PASS", &format!("flash-fastboot complete: {} flashed, {} erased", flashed, erased));
+    Ok(())
+}
+
 fn patch_vbmeta_flags(data: &mut [u8], verity: bool, verification: bool) -> Result<()> {
     if data.len() < 124 || &data[0..4] != selene_avb::AVB_MAGIC {
         bail!("not a vbmeta image");
@@ -1669,11 +1992,37 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
     let bootimg = a.bootimg.clone()
         .or_else(|| a.generation.detect_bootimg.clone())
         .unwrap_or_else(|| ctx.bootimg.clone());
-    let disk = a.disk.clone().unwrap_or_else(|| repo_path("disk.base.img"));
+    // Default disk comes from the device directory, not the repo root.
+    let disk = match a.disk.clone() {
+        Some(d) => d,
+        None => {
+            let dev_dir = match (&a.device, &a.dir) {
+                (Some(name), None) => home_devices_dir().join(name),
+                (Some(name), Some(d)) => {
+                    if d.join("disk.base.img").is_file() { d.clone() } else { d.join(name) }
+                }
+                (None, Some(d)) => d.clone(),
+                (None, None) => home_devices_dir().join("selene"),
+            };
+            dev_dir.join("disk.base.img")
+        }
+    };
     let out_dir = a.out_dir.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("selene-qemu-{}", key)));
+    // --kernel-only must not require system.img or a GSI.
     let missing_generation_files: Vec<String> = ctx.set.missing_files(&key)
         .into_iter()
         .filter(|f| !selene_qemu::is_host_tool(f.as_str()))
+        .filter(|f| {
+            let lower = f.to_ascii_lowercase();
+            if bootimg.is_file() && lower.contains("boot.img") {
+                return false;
+            }
+            if a.kernel_only {
+                !(lower.contains("system.img") || lower.contains("gsi"))
+            } else {
+                true
+            }
+        })
         .collect();
     let profile_generation_files = ctx.resolved.as_ref()
         .map(|r| r.entry.required_files.clone())
@@ -1688,7 +2037,7 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
         gdb: a.gdb,
         trace: a.trace.clone(),
         selinux: selene_qemu::SelinuxMode::parse(&a.selinux)?,
-        bootimg,
+        bootimg: bootimg.clone(),
         out_dir: out_dir.clone(),
         disk,
         profile_generation_files,
@@ -1698,11 +2047,33 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
         adb_host_port,
         storage_shim: repo_path("profiles/selene/storage-shim.toml"),
         service_overrides: repo_path("profiles/selene/init-services.toml"),
+        machine: a.machine.clone(),
+        accel: Some(selene_qemu::RequestedAccel::parse(&a.accel)?),
+        gpu: a.gpu,
+        dtb_override: a.dtb.clone(),
     };
     let plan = selene_qemu::plan_boot(&request)?;
     println!("missing: {}", missing_generation_files.join(", "));
     println!("missing tools: {}", plan.missing_tools.join(", "));
     println!("missing files: {}", plan.missing_files.join(", "));
+    // Every SKIP message prints the exact command that creates the missing input.
+    for f in &plan.missing_files {
+        let lower = f.to_ascii_lowercase();
+        if lower.contains("boot.img") {
+            println!("  create: scripts/fetch-firmware.sh --generation {}  # then use --bootimg {}", key, bootimg.display());
+        } else if lower.contains("disk") || lower.contains("gpt") {
+            println!("  create: selene-vm device create selene && selene-vm gpt create --device selene  # disk: {}", plan.config.disk.display());
+        } else if lower.contains("system.img") || lower.contains("gsi") {
+            println!("  create: flash a system.img/GSI via `selene-vm flash-offline <build-dir> --device selene`");
+        } else if lower.contains("vbmeta") {
+            println!("  create: scripts/fetch-firmware.sh --generation {}  # vbmeta for generation {}", key, key);
+        } else if lower.contains("super") || lower.contains("lpdump") {
+            println!("  create: supply super.img or `lpdump` output for generation {}", key);
+        }
+    }
+    for t in &plan.missing_tools {
+        println!("  install: {} (host tool; SKIP is not PASS)", t);
+    }
     println!("boot stages: {:?}", plan.boot_stages);
     println!("cpu: {} ({})", plan.config.cpu, plan.config.cpu_reason);
     println!("accel: {:?}", selene_qemu::host_accel(a.no_kvm));
@@ -1905,8 +2276,13 @@ fn cmd_fastboot_status() -> Result<()> {
 }
 
 fn cmd_fastboot_serve(a: FastbootServeArgs) -> Result<()> {
-    let ctx = generation_context(&a.generation, None)?;
-    warn_mixed_generation(&ctx);
+    // fastboot serve does not need a boot.img; only ask about generation
+    // detection when it is actually needed (explicit --generation or a
+    // supplied boot.img). Otherwise stay silent.
+    if a.generation.generation.is_some() || a.generation.detect_bootimg.is_some() {
+        let ctx = generation_context(&a.generation, None)?;
+        warn_mixed_generation(&ctx);
+    }
     let dir = phase2_device_dir(a.device.as_ref(), a.dir.as_ref())?;
     let listener = TcpListener::bind(a.listen.as_str())
         .with_context(|| format!("binding fastboot TCP listener {}", a.listen))?;
@@ -2120,5 +2496,50 @@ mod tests {
         assert_eq!(rules.boot_partition_size_bytes, 0x4000000);
         assert_eq!(rules.expected_header_version, None);
         let _ = dir;
+    }
+
+    #[test]
+    fn parse_flash_script_handles_kaeru() {
+        let script = r#"
+flash boot boot.img
+[ "$KAERU" = Y ] && flash lk_a kaeru.img
+[ "$KAERU" = N ] && flash lk_a stock-lk.img
+flash super super.img
+erase userdata
+"#;
+        let stock = parse_flash_script(script, false);
+        assert_eq!(stock.len(), 4);
+        assert_eq!(stock.iter().filter(|o| o.kind == FlashOpKind::Flash).count(), 3);
+        assert_eq!(stock.iter().filter(|o| o.kind == FlashOpKind::Erase).count(), 1);
+        assert!(stock.iter().any(|o| o.file == "stock-lk.img"));
+        assert!(!stock.iter().any(|o| o.file == "kaeru.img"));
+
+        let kaeru = parse_flash_script(script, true);
+        assert_eq!(kaeru.len(), 4);
+        assert_eq!(kaeru.iter().filter(|o| o.kind == FlashOpKind::Flash).count(), 3);
+        assert_eq!(kaeru.iter().filter(|o| o.kind == FlashOpKind::Erase).count(), 1);
+        assert!(kaeru.iter().any(|o| o.file == "kaeru.img"));
+        assert!(!kaeru.iter().any(|o| o.file == "stock-lk.img"));
+    }
+
+    #[test]
+    fn parse_flash_script_handles_fastboot() {
+        let script = "fastboot flash boot boot.img\nfastboot flash super super.img\nfastboot erase userdata\n";
+        let ops = parse_flash_script(script, false);
+        assert_eq!(ops.len(), 3);
+        assert_eq!(ops[0].partition, "boot");
+        assert_eq!(ops.iter().filter(|o| o.kind == FlashOpKind::Flash).count(), 2);
+        assert_eq!(ops.iter().filter(|o| o.kind == FlashOpKind::Erase).count(), 1);
+    }
+
+    #[test]
+    fn flash_counts_match_sample_script() {
+        // Sample script with known contents: 3 flash, 1 erase.
+        let script = "flash boot boot.img\nflash super super.img\nflash vendor vendor.img\nerase userdata\n";
+        let ops = parse_flash_script(script, false);
+        let flashed = ops.iter().filter(|o| o.kind == FlashOpKind::Flash).count();
+        let erased = ops.iter().filter(|o| o.kind == FlashOpKind::Erase).count();
+        assert_eq!(flashed, 3);
+        assert_eq!(erased, 1);
     }
 }

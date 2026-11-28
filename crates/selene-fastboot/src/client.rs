@@ -147,7 +147,7 @@ mod tests {
         let lines = vec![
             "partition-size:boot_a: 4000000".to_string(),
             "variant: ".to_string(),
-            "version-bootloader: selene-f7e84c13d".to_string(),
+            "version-bootloader: test-value".to_string(),
         ];
         let parsed: Vec<(String, String)> = lines
             .into_iter()
@@ -158,7 +158,7 @@ mod tests {
             .collect();
         assert_eq!(parsed[0], ("partition-size:boot_a".into(), "4000000".into()));
         assert_eq!(parsed[1], ("variant".into(), "".into()));
-        assert_eq!(parsed[2].1, "selene-f7e84c13d");
+        assert_eq!(parsed[2].1, "test-value");
     }
 
     #[test]

@@ -15,9 +15,13 @@
 //! conformance. Those need verified USB IDs/descriptors, real `preloader.bin`
 //! and `lk.img`, and USB traces; all remain `TODO(verify)`.
 
+pub mod bootmode;
 pub mod scatter;
+pub mod state;
 
+pub use bootmode::{detect_boot_mode, select_boot_mode, BootMode};
 pub use scatter::{ScatterEntry, ScatterFile};
+pub use state::{BromEvent, BromMachine, BromState, transition};
 
 use anyhow::{bail, Result};
 
