@@ -1,0 +1,300 @@
+[1840/2227] Compiling C object libsystem.a.p/hw_uefi_ovmf-log.c.o
+[1841/2227] Compiling C object libsystem.a.p/hw_ufs_lu.c.o
+[1842/2227] Compiling C object libsystem.a.p/hw_ufs_ufs.c.o
+[1843/2227] Compiling C object libsystem.a.p/hw_usb_bus.c.o
+[1844/2227] Compiling C object libsystem.a.p/hw_usb_combined-packet.c.o
+[1845/2227] Compiling C object libsystem.a.p/hw_usb_core.c.o
+[1846/2227] Compiling C object libsystem.a.p/hw_usb_desc.c.o
+[1847/2227] Compiling C object libsystem.a.p/hw_usb_desc-msos.c.o
+[1848/2227] Compiling C object libsystem.a.p/hw_usb_libhw.c.o
+[1849/2227] Compiling C object libsystem.a.p/hw_usb_pcap.c.o
+[1850/2227] Compiling C object libsystem.a.p/hw_usb_hcd-uhci.c.o
+[1851/2227] Compiling C object libsystem.a.p/hw_usb_hcd-ohci.c.o
+[1852/2227] Compiling C object libsystem.a.p/hw_usb_hcd-ohci-pci.c.o
+[1853/2227] Compiling C object libsystem.a.p/hw_usb_hcd-ohci-sysbus.c.o
+[1854/2227] Compiling C object libsystem.a.p/hw_usb_hcd-ehci-pci.c.o
+[1855/2227] Compiling C object libsystem.a.p/hw_usb_hcd-ehci-sysbus.c.o
+[1856/2227] Compiling C object libsystem.a.p/hw_usb_hcd-ehci.c.o
+[1857/2227] Compiling C object libsystem.a.p/hw_usb_hcd-xhci-pci.c.o
+[1858/2227] Compiling C object libsystem.a.p/hw_usb_hcd-xhci-sysbus.c.o
+[1859/2227] Compiling C object libsystem.a.p/hw_usb_hcd-xhci.c.o
+[1860/2227] Compiling C object libsystem.a.p/hw_usb_hcd-xhci-nec.c.o
+[1861/2227] Compiling C object libsystem.a.p/hw_usb_hcd-dwc3.c.o
+[1862/2227] Compiling C object libsystem.a.p/hw_usb_chipidea.c.o
+[1863/2227] Compiling C object libsystem.a.p/hw_usb_imx-usb-phy.c.o
+[1864/2227] Compiling C object libsystem.a.p/hw_usb_hcd-dwc2.c.o
+[1865/2227] Compiling C object libsystem.a.p/hw_usb_xlnx-versal-usb2-ctrl-regs.c.o
+[1866/2227] Compiling C object libsystem.a.p/hw_usb_xlnx-usb-subsystem.c.o
+[1867/2227] Compiling C object libsystem.a.p/hw_usb_dev-hid.c.o
+[1868/2227] Compiling C object libsystem.a.p/hw_usb_dev-hub.c.o
+[1869/2227] Compiling C object libsystem.a.p/hw_usb_dev-wacom.c.o
+[1870/2227] Compiling C object libsystem.a.p/hw_usb_dev-storage.c.o
+[1871/2227] Compiling C object libsystem.a.p/hw_usb_dev-storage-bot.c.o
+[1872/2227] Compiling C object libsystem.a.p/hw_usb_dev-storage-classic.c.o
+[1873/2227] Compiling C object libsystem.a.p/hw_usb_dev-uas.c.o
+[1874/2227] Compiling C object libsystem.a.p/hw_usb_dev-audio.c.o
+[1875/2227] Compiling C object libsystem.a.p/hw_usb_dev-serial.c.o
+[1876/2227] Compiling C object libsystem.a.p/hw_usb_dev-network.c.o
+[1877/2227] Compiling C object libsystem.a.p/hw_usb_dev-smartcard-reader.c.o
+[1878/2227] Compiling C object libsystem.a.p/hw_usb_u2f.c.o
+[1879/2227] Compiling C object libsystem.a.p/hw_usb_dev-mtp.c.o
+[1880/2227] Compiling C object libsystem.a.p/hw_usb_u2f-passthru.c.o
+[1881/2227] Compiling C object libsystem.a.p/hw_vfio_container.c.o
+[1882/2227] Compiling C object libsystem.a.p/hw_vfio_listener.c.o
+[1883/2227] Compiling C object libsystem.a.p/hw_vfio_helpers.c.o
+[1884/2227] Compiling C object libsystem.a.p/hw_vfio_container-legacy.c.o
+[1885/2227] Compiling C object libsystem.a.p/hw_vfio_pci-quirks.c.o
+[1886/2227] Compiling C object libsystem.a.p/hw_vfio_cpr.c.o
+[1887/2227] Compiling C object libsystem.a.p/hw_vfio_cpr-legacy.c.o
+[1888/2227] Compiling C object libsystem.a.p/hw_vfio_pci.c.o
+[1889/2227] Compiling C object libsystem.a.p/hw_vfio_device.c.o
+[1890/2227] Compiling C object libsystem.a.p/hw_vfio_migration-multifd.c.o
+[1891/2227] Compiling C object libsystem.a.p/hw_vfio_migration.c.o
+[1892/2227] Compiling C object libsystem.a.p/hw_vfio_region.c.o
+[1893/2227] Compiling C object libsystem.a.p/hw_vfio_iommufd.c.o
+[1894/2227] Compiling C object libsystem.a.p/hw_vfio_cpr-iommufd.c.o
+[1895/2227] Compiling C object libsystem.a.p/hw_vfio-user_container.c.o
+[1896/2227] Compiling C object libsystem.a.p/hw_vfio_display.c.o
+[1897/2227] Compiling C object libsystem.a.p/hw_vfio-user_device.c.o
+[1898/2227] Compiling C object libsystem.a.p/hw_vfio-user_pci.c.o
+[1899/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-bus.c.o
+[1900/2227] Compiling C object libsystem.a.p/hw_vfio-user_proxy.c.o
+[1901/2227] Compiling C object libsystem.a.p/hw_virtio_iothread-vq-mapping.c.o
+[1902/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-config-io.c.o
+[1903/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-mmio.c.o
+[1904/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-pci.c.o
+[1905/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-crypto.c.o
+[1906/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-vsock-common.c.o
+[1907/2227] Compiling C object libsystem.a.p/hw_virtio_vdpa-dev.c.o
+[1908/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-iommu.c.o
+[1909/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-qmp.c.o
+[1910/2227] Compiling C object libsystem.a.p/hw_virtio_vhost.c.o
+[1911/2227] Compiling C object libsystem.a.p/hw_virtio_virtio.c.o
+[1912/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-kernel.c.o
+[1913/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-iova-tree.c.o
+[1914/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-base.c.o
+[1915/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-test-device.c.o
+[1916/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-gpio.c.o
+[1917/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-i2c.c.o
+[1918/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user.c.o
+[1919/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-rng.c.o
+[1920/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-snd.c.o
+[1921/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-input.c.o
+[1922/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-spi.c.o
+[1923/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-rtc.c.o
+[1924/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-test-device-pci.c.o
+[1925/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-gpio-pci.c.o
+[1926/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-i2c-pci.c.o
+[1927/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-rng-pci.c.o
+[1928/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-snd-pci.c.o
+[1929/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-input-pci.c.o
+[1930/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-spi-pci.c.o
+[1931/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-rtc-pci.c.o
+[1932/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-shadow-virtqueue.c.o
+[1933/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-vsock.c.o
+[1934/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-vdpa.c.o
+[1935/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-rtc.c.o
+[1936/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-rng.c.o
+[1937/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-fs.c.o
+[1938/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-balloon.c.o
+[1939/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-vsock.c.o
+[1940/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-scmi.c.o
+[1941/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-vsock-pci.c.o
+[1942/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-mem.c.o
+[1943/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-vsock-pci.c.o
+[1944/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-blk-pci.c.o
+[1945/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-scsi-pci.c.o
+[1946/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-scsi-pci.c.o
+[1947/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-fs-pci.c.o
+[1948/2227] Compiling C object libsystem.a.p/hw_virtio_vhost-user-scmi-pci.c.o
+[1949/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-crypto-pci.c.o
+[1950/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-input-host-pci.c.o
+[1951/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-input-pci.c.o
+[1952/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-rng-pci.c.o
+[1953/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-rtc-pci.c.o
+[1954/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-balloon-pci.c.o
+[1955/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-9p-pci.c.o
+[1956/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-scsi-pci.c.o
+[1957/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-blk-pci.c.o
+[1958/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-net-pci.c.o
+[1959/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-serial-pci.c.o
+[1960/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-iommu-pci.c.o
+[1961/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-mem-pci.c.o
+[1962/2227] Compiling C object libsystem.a.p/hw_virtio_vdpa-dev-pci.c.o
+[1963/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-md-pci.c.o
+[1964/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-hmp-cmds.c.o
+[1965/2227] Compiling C object libsystem.a.p/hw_virtio_virtio-acpi.c.o
+[1966/2227] Compiling C object libsystem.a.p/hw_watchdog_watchdog.c.o
+[1967/2227] Compiling C object libsystem.a.p/hw_watchdog_allwinner-wdt.c.o
+[1968/2227] Compiling C object libsystem.a.p/hw_watchdog_cmsdk-apb-watchdog.c.o
+[1969/2227] Compiling C object libsystem.a.p/hw_watchdog_wdt_aspeed.c.o
+[1970/2227] Compiling C object libsystem.a.p/hw_watchdog_wdt_i6300esb.c.o
+[1971/2227] Compiling C object libsystem.a.p/hw_watchdog_wdt_imx2.c.o
+[1972/2227] Compiling C object libsystem.a.p/hw_watchdog_sbsa_gwdt.c.o
+[1973/2227] Compiling C object libsystem.a.p/hw_xen_xen_stubs.c.o
+[1974/2227] Compiling C object libsystem.a.p/hw_fsi_lbus.c.o
+[1975/2227] Compiling C object libsystem.a.p/hw_fsi_fsi.c.o
+[1976/2227] Compiling C object libsystem.a.p/hw_fsi_fsi-master.c.o
+[1977/2227] Compiling C object libsystem.a.p/hw_fsi_cfam.c.o
+[1978/2227] Compiling C object libsystem.a.p/hw_fsi_aspeed_apb2opb.c.o
+[1979/2227] Compiling C object libsystem.a.p/gdbstub_syscalls.c.o
+[1980/2227] Compiling C object libsystem.a.p/gdbstub_gdbstub.c.o
+[1981/2227] Compiling C object libsystem.a.p/gdbstub_system.c.o
+[1982/2227] Compiling C object libsystem.a.p/block_block-ram-registrar.c.o
+[1983/2227] Compiling C object libsystem.a.p/block_blkreplay.c.o
+[1984/2227] Compiling C object libsystem.a.p/block_qapi-system.c.o
+[1985/2227] Compiling C object libsystem.a.p/cpu-target.c.o
+[1986/2227] Compiling C object libsystem.a.p/block_monitor_block-hmp-cmds.c.o
+[1987/2227] Compiling C object libsystem.a.p/system_arch_init.c.o
+[1988/2227] Compiling C object libsystem.a.p/system_balloon.c.o
+[1989/2227] Compiling C object libsystem.a.p/system_bootdevice.c.o
+[1990/2227] Compiling C object libsystem.a.p/system_cpus.c.o
+[1991/2227] Compiling C object libsystem.a.p/system_vl.c.o
+[1992/2227] Compiling C object libsystem.a.p/system_cpu-timers.c.o
+[1993/2227] Compiling C object libsystem.a.p/system_dirtylimit.c.o
+[1994/2227] Compiling C object libsystem.a.p/system_dma-helpers.c.o
+[1995/2227] Compiling C object libsystem.a.p/system_exit-with-parent.c.o
+[1996/2227] Compiling C object libsystem.a.p/system_globals.c.o
+[1997/2227] Compiling C object libsystem.a.p/system_ioport.c.o
+[1998/2227] Compiling C object libsystem.a.p/system_ram-block-attributes.c.o
+[1999/2227] Compiling C object libsystem.a.p/system_ram-discard-manager.c.o
+[2000/2227] Compiling C object libsystem.a.p/system_memory_mapping.c.o
+[2001/2227] Compiling C object libsystem.a.p/system_memory.c.o
+[2002/2227] Compiling C object libsystem.a.p/system_qdev-monitor.c.o
+[2003/2227] Compiling C object libsystem.a.p/system_physmem.c.o
+[2004/2227] Compiling C object libsystem.a.p/system_rtc.c.o
+[2005/2227] Compiling C object libsystem.a.p/system_runstate-action.c.o
+[2006/2227] Compiling C object libsystem.a.p/system_qtest.c.o
+[2007/2227] Compiling C object libsystem.a.p/system_runstate-hmp-cmds.c.o
+[2008/2227] Compiling C object libsystem.a.p/system_tpm-hmp-cmds.c.o
+[2009/2227] Compiling C object libsystem.a.p/system_watchpoint.c.o
+[2010/2227] Compiling C object libsystem.a.p/system_runstate.c.o
+[2011/2227] Compiling C object libsystem.a.p/system_tpm.c.o
+[2012/2227] Compiling C object libsystem.a.p/system_async-teardown.c.o
+[2013/2227] Compiling C object libsystem.a.p/system_device_tree.c.o
+[2014/2227] Compiling C object libsystem.a.p/page-vary-system.c.o
+[2015/2227] Compiling C object libsystem.a.p/target-info-qom.c.o
+[2016/2227] Compiling C object libsystem.a.p/ui_curses.c.o
+[2017/2227] Compiling C object libsystem.a.p/ui_dbus-chardev.c.o
+[2018/2227] Compiling C object libsystem.a.p/ui_dbus-clipboard.c.o
+[2019/2227] Compiling C object libsystem.a.p/ui_dbus-console.c.o
+[2020/2227] Compiling C object libsystem.a.p/ui_dbus-error.c.o
+[2021/2227] Compiling C object libsystem.a.p/ui_dbus-listener.c.o
+[2022/2227] Compiling C object libsystem.a.p/ui_dbus.c.o
+[2023/2227] Compiling C object libsystem.a.p/accel_qtest_qtest.c.o
+[2024/2227] Compiling C object libsystem.a.p/hw_display_virtio-gpu-base.c.o
+[2025/2227] Compiling C object libsystem.a.p/hw_display_virtio-gpu-udmabuf.c.o
+[2026/2227] Compiling C object libsystem.a.p/hw_display_virtio-gpu.c.o
+[2027/2227] Compiling C object libsystem.a.p/hw_display_vhost-user-gpu.c.o
+[2028/2227] Compiling C object libsystem.a.p/hw_display_virtio-gpu-pci.c.o
+[2029/2227] Compiling C object libsystem.a.p/hw_display_vhost-user-gpu-pci.c.o
+[2030/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-core.c.o
+[2031/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-pcap.c.o
+[2032/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-json.c.o
+[2033/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-vars.c.o
+[2034/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-auth.c.o
+[2035/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-guid.c.o
+[2036/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-utils.c.o
+[2037/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-policy.c.o
+[2038/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-sysbus.c.o
+[2039/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-pkcs7-stub.c.o
+[2040/2227] Compiling C object libcommon.a.p/meson-generated_.._gdbstub_gdbstub-xml.c.o
+[2041/2227] Compiling C object libsystem.a.p/hw_uefi_var-service-siglist.c.o
+[2042/2227] Compiling C object libcommon.a.p/accel_accel-common.c.o
+[2043/2227] Compiling C object libcommon.a.p/disas_disas-host.c.o
+[2044/2227] Compiling C object libcommon.a.p/disas_objdump.c.o
+[2045/2227] Compiling C object libcommon.a.p/disas_disas-target.c.o
+[2046/2227] Compiling C object libcommon.a.p/disas_disas-common.c.o
+[2047/2227] Compiling C object libcommon.a.p/plugins_loader.c.o
+[2048/2227] Compiling C object libcommon.a.p/hw_core_cpu-common.c.o
+[2049/2227] Compiling C object libcommon.a.p/hw_core_machine-smp.c.o
+[2050/2227] Compiling C object libcommon.a.p/cpu-common.c.o
+[2051/2227] Compiling C object libcommon.a.p/page-vary-common.c.o
+[2052/2227] Compiling C object libcommon.a.p/target-info.c.o
+[2053/2227] Compiling C object libcommon_arm.a.p/target_arm_mmuidx.c.o
+[2054/2227] Compiling C object libcommon_arm.a.p/target_arm_tcg_arith_helper.c.o
+[2055/2227] Compiling C object libcommon_arm.a.p/target_arm_tcg_crypto_helper.c.o
+[2056/2227] Compiling C object libcommon_arm.a.p/target_arm_tcg_idau.c.o
+[2057/2227] Compiling C object libsystem_arm.a.p/target_arm_gdbstub.c.o
+[2058/2227] Compiling C object libsystem_arm.a.p/target_arm_arm-qmp-cmds.c.o
+[2059/2227] Compiling C object libsystem_arm.a.p/target_arm_cpu.c.o
+[2060/2227] Compiling C object libsystem_arm.a.p/target_arm_common-semi-target.c.o
+[2061/2227] Compiling C object libsystem_arm.a.p/target_arm_arch_dump.c.o
+[2062/2227] Compiling C object libsystem_arm.a.p/target_arm_arm-powerctl.c.o
+[2063/2227] Compiling C object libsystem_arm.a.p/target_arm_cortex-regs.c.o
+[2064/2227] Compiling C object libsystem_arm.a.p/target_arm_cpregs-omap.c.o
+[2065/2227] Compiling C object libsystem_arm.a.p/target_arm_cpu-irq.c.o
+[2066/2227] Compiling C object libcommon.a.p/fpu_softfloat.c.o
+[2067/2227] Compiling C object libsystem_arm.a.p/target_arm_machine.c.o
+[2068/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_cpu-v7m.c.o
+[2069/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_cpregs-at.c.o
+[2070/2227] Compiling C object libsystem_arm.a.p/target_arm_ptw.c.o
+[2071/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_gicv5-cpuif.c.o
+[2072/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_psci.c.o
+[2073/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_tlb_helper.c.o
+[2074/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_tlb-insns.c.o
+[2075/2227] Compiling C object libsystem_arm.a.p/target_arm_cpregs-gcs.c.o
+[2076/2227] Compiling C object libsystem_arm.a.p/target_arm_cpu-max.c.o
+[2077/2227] Compiling C object libsystem_arm.a.p/target_arm_cpregs-pmu.c.o
+[2078/2227] Compiling C object libsystem_arm.a.p/target_arm_debug_helper.c.o
+[2079/2227] Compiling C object libsystem_arm.a.p/target_arm_vfp_fpscr.c.o
+[2080/2227] Compiling C object libsystem_arm.a.p/target_arm_gdbstub64.c.o
+[2081/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_debug.c.o
+[2082/2227] Compiling C object libsystem_arm.a.p/target_arm_helper.c.o
+[2083/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_gengvec.c.o
+[2084/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_hflags.c.o
+[2085/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_m_helper.c.o
+[2086/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_neon_helper.c.o
+[2087/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_op_helper.c.o
+[2088/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_mve_helper.c.o
+[2089/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_translate-m-nocp.c.o
+[2090/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_translate.c.o
+[2091/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_translate-mve.c.o
+[2092/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_translate-neon.c.o
+[2093/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_translate-vfp.c.o
+[2094/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_vfp_helper.c.o
+[2095/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_cpu64.c.o
+[2096/2227] Compiling C object libsystem_arm.a.p/hw_arm_virt.c.o
+FAILED: [code=1] libsystem_arm.a.p/hw_arm_virt.c.o 
+cc -m64 -Ilibsystem_arm.a.p -I. -I.. -Itarget/arm -I../target/arm -Isubprojects/dtc/libfdt -I../subprojects/dtc/libfdt -Isubprojects/libvduse -I../subprojects/libvduse -Iqapi -Itrace -Iui -Iui/shader -I/usr/include/pixman-1 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/sysprof-6 -I/usr/include/gio-unix-2.0 -fdiagnostics-color=auto -Wall -Winvalid-pch -std=gnu11 -O2 -g -mcx16 -msse2 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -ftrivial-auto-var-init=zero -fzero-init-padding-bits=all -fzero-call-used-regs=used-gpr -fstack-protector-strong -Wempty-body -Wendif-labels -Wexpansion-to-defined -Wformat-overflow=2 -Wformat-security -Wformat-y2k -Wignored-qualifiers -Wimplicit-fallthrough=2 -Winit-self -Wmissing-format-attribute -Wmissing-prototypes -Wnested-externs -Wold-style-declaration -Wold-style-definition -Wredundant-decls -Wshadow=local -Wstrict-prototypes -Wtype-limits -Wundef -Wvla -Wwrite-strings -Wno-missing-include-dirs -Wno-psabi -Wno-shift-negative-value -isystem /home/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/linux-headers -isystem linux-headers -iquote . -iquote /home/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3 -iquote /home/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/include -iquote /home/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/host/include/x86_64 -iquote /home/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/host/include/generic -iquote /home/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/tcg/x86_64 -pthread -fPIE -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DNCURSES_WIDECHAR=1 -DCPU_DEFS_H -DCOMPILING_SYSTEM_VS_USER -DCONFIG_SOFTMMU -MD -MQ libsystem_arm.a.p/hw_arm_virt.c.o -MF libsystem_arm.a.p/hw_arm_virt.c.o.d -o libsystem_arm.a.p/hw_arm_virt.c.o -c ../hw/arm/virt.c
+../hw/arm/virt.c: In function ‘create_fdt’:
+../hw/arm/virt.c:659:12: error: ‘VirtMachineClass’ has no member named ‘selene’
+  659 |     if (vmc->selene) {
+      |            ^~
+../hw/arm/virt.c:705:30: error: ‘VirtMachineClass’ has no member named ‘selene’
+  705 |                           vmc->selene ? 26000000 : 24000000);
+      |                              ^~
+../hw/arm/virt.c:707:36: error: ‘VirtMachineClass’ has no member named ‘selene’
+  707 |                                 vmc->selene ? "clk26m" : "clk24mhz");
+      |                                    ^~
+../hw/arm/virt.c: In function ‘create_uart’:
+../hw/arm/virt.c:1769:12: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 1769 |     if (vmc->selene) {
+      |            ^~
+../hw/arm/virt.c: In function ‘virt_set_memmap’:
+../hw/arm/virt.c:2937:36: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 2937 |     const MemMapEntry *lowmap = vmc->selene ? selene_memmap : base_memmap;
+      |                                    ^~
+../hw/arm/virt.c: In function ‘machvirt_init’:
+../hw/arm/virt.c:3463:16: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 3463 |         if (vmc->selene && object_property_find(cpuobj,
+      |                ^~
+../hw/arm/virt.c:3572:12: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 3572 |     if (vmc->selene) {
+      |            ^~
+../hw/arm/virt.c:3675:12: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 3675 |     if (vmc->selene) {
+      |            ^~
+../hw/arm/virt.c: In function ‘virt_instance_init’:
+../hw/arm/virt.c:4816:22: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 4816 |     vms->irqmap = vmc->selene ? selene_irqmap : a15irqmap;
+      |                      ^~
+../hw/arm/virt.c:4818:12: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 4818 |     if (vmc->selene) {
+      |            ^~
+../hw/arm/virt.c: In function ‘selene_machine_class_init’:
+../hw/arm/virt.c:4889:8: error: ‘VirtMachineClass’ has no member named ‘selene’
+ 4889 |     vmc->selene = true;
+      |        ^~
+[2097/2227] Compiling C object libsystem_arm.a.p/target_arm_tcg_vec_helper.c.o
+ninja: build stopped: subcommand failed.
