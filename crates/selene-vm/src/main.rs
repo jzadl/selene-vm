@@ -2013,8 +2013,11 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
         .into_iter()
         .filter(|f| !selene_qemu::is_host_tool(f.as_str()))
         .filter(|f| {
+            let lower = f.to_ascii_lowercase();
+            if bootimg.is_file() && lower.contains("boot.img") {
+                return false;
+            }
             if a.kernel_only {
-                let lower = f.to_ascii_lowercase();
                 !(lower.contains("system.img") || lower.contains("gsi"))
             } else {
                 true
