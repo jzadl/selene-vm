@@ -1,0 +1,60 @@
+[INFO] Downloading QEMU 11.1.3 from https://download.qemu.org/qemu-11.1.3.tar.xz
+[WARN] SHA-256 not recorded; skipping verification for qemu-11.1.3.tar.xz
+[INFO] Extracting QEMU 11.1.3
+[INFO] Applying selene machine patch
+can't find file to patch at input line 3
+Perhaps you used the wrong -p or --strip option?
+The text leading up to this was:
+--------------------------
+|--- a/qemu-11.1.3/hw/arm/virt.c
+|+++ b/qemu-11.1.3/hw/arm/virt.c
+--------------------------
+File to patch: 
+Skip this patch? [y] 
+Skipping patch.
+14 out of 14 hunks ignored
+can't find file to patch at input line 634
+Perhaps you used the wrong -p or --strip option?
+The text leading up to this was:
+--------------------------
+|--- a/qemu-11.1.3/target/arm/cpu.h
+|+++ b/qemu-11.1.3/target/arm/cpu.h
+--------------------------
+File to patch: 
+Skip this patch? [y] 
+Skipping patch.
+1 out of 1 hunk ignored
+can't find file to patch at input line 650
+Perhaps you used the wrong -p or --strip option?
+The text leading up to this was:
+--------------------------
+|--- a/qemu-11.1.3/target/arm/cpu.c
+|+++ b/qemu-11.1.3/target/arm/cpu.c
+--------------------------
+File to patch: 
+Skip this patch? [y] 
+Skipping patch.
+1 out of 1 hunk ignored
+can't find file to patch at input line 661
+Perhaps you used the wrong -p or --strip option?
+The text leading up to this was:
+--------------------------
+|--- a/qemu-11.1.3/target/arm/helper.c
+|+++ b/qemu-11.1.3/target/arm/helper.c
+--------------------------
+File to patch: 
+Skip this patch? [y] 
+Skipping patch.
+1 out of 1 hunk ignored
+can't find file to patch at input line 691
+Perhaps you used the wrong -p or --strip option?
+The text leading up to this was:
+--------------------------
+|--- a/qemu-11.1.3/target/arm/tcg/op_helper.c
+|+++ b/qemu-11.1.3/target/arm/tcg/op_helper.c
+--------------------------
+File to patch: 
+Skip this patch? [y] 
+Skipping patch.
+1 out of 1 hunk ignored
+[FAIL] build-qemu.sh: patch does not apply cleanly
