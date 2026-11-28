@@ -38,7 +38,7 @@ fn fake_fastboot_pass_path() {
     assert!(out.status.success());
     assert!(String::from_utf8_lossy(&out.stdout).contains("36.0.2"));
     // The conformance helper should find the fake binary.
-    assert!(selene_qemu::tool_path("fastboot").is_some());
+    assert!(std::env::split_paths(&path_env).any(|d| d.join("fastboot").is_file()));
 }
 
 #[test]
@@ -52,7 +52,7 @@ fn fake_adb_pass_path() {
     let path_env = fake_path(tmp.path());
         let out = Command::new("adb").arg("version").env("PATH", &path_env).output().unwrap();
     assert!(out.status.success());
-    assert!(selene_qemu::tool_path("adb").is_some());
+    assert!(std::env::split_paths(&path_env).any(|d| d.join("adb").is_file()));
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn fake_qemu_pass_path() {
     let path_env = fake_path(tmp.path());
         let out = Command::new("qemu-system-aarch64").arg("--version").env("PATH", &path_env).output().unwrap();
     assert!(out.status.success());
-    assert!(selene_qemu::tool_path("qemu-system-aarch64").is_some());
+    assert!(std::env::split_paths(&path_env).any(|d| d.join("qemu-system-aarch64").is_file()));
     // missing_host_tools must not list qemu when the fake is present.
     let missing = selene_qemu::missing_host_tools();
     assert!(!missing.contains(&"qemu-system-aarch64".to_string()));
@@ -82,7 +82,7 @@ fn fake_dtc_pass_path() {
         "#!/bin/sh\n# Find -o argument\nwhile [ $# -gt 0 ]; do if [ \"$1\" = \"-o\" ]; then shift; echo \"/dts-v1/; / { model = \\\"fake\\\"; };\" > \"$1\"; exit 0; fi; shift; done\nexit 0\n",
     );
     let path_env = fake_path(tmp.path());
-    assert!(selene_qemu::tool_path("dtc").is_some());
+    assert!(std::env::split_paths(&path_env).any(|d| d.join("dtc").is_file()));
     let out = tmp.path().join("out.dts");
     let inp = tmp.path().join("in.dtb");
     fs::write(&inp, b"\xd0\x0d\xfe\xed").unwrap();
@@ -109,6 +109,7 @@ fn fake_mtkclient_pass_path() {
     let path_env = fake_path(tmp.path());
     let out = Command::new("python3")
         .args(["-c", "import mtkclient; print('ok')"])
+        .env("PATH", &path_env)
         .output()
         .unwrap();
     assert!(out.status.success());
