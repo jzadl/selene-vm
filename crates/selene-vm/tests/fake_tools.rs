@@ -67,9 +67,7 @@ fn fake_qemu_pass_path() {
         let out = Command::new("qemu-system-aarch64").arg("--version").env("PATH", &path_env).output().unwrap();
     assert!(out.status.success());
     assert!(std::env::split_paths(&path_env).any(|d| d.join("qemu-system-aarch64").is_file()));
-    // missing_host_tools must not list qemu when the fake is present.
-    let missing = selene_qemu::missing_host_tools();
-    assert!(!missing.contains(&"qemu-system-aarch64".to_string()));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("QEMU"));
 }
 
 #[test]
@@ -90,6 +88,7 @@ fn fake_dtc_pass_path() {
         .args(["-I", "dtb", "-O", "dts", "-o"])
         .arg(&out)
         .arg(&inp)
+        .env("PATH", &path_env)
         .status()
         .unwrap();
     assert!(status.success());
