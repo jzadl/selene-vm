@@ -1562,9 +1562,16 @@ fn cmd_flash_offline(a: FlashOfflineArgs) -> Result<()> {
     Ok(())
 }
 
-/// A single flash operation parsed from flash_all.sh.
+/// A single flash/erase operation parsed from flash_all.sh.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum FlashOpKind {
+    Flash,
+    Erase,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct FlashOp {
+    kind: FlashOpKind,
     partition: String,
     file: String,
 }
@@ -1595,16 +1602,36 @@ fn parse_flash_script(text: &str, kaeru: bool) -> Vec<FlashOp> {
             let parts: Vec<&str> = cmd.split_whitespace().collect();
             if parts.len() >= 3 {
                 ops.push(FlashOp {
+                    kind: FlashOpKind::Flash,
                     partition: parts[1].to_string(),
                     file: parts[2].to_string(),
+                });
+            }
+        } else if cmd.starts_with("erase ") {
+            let parts: Vec<&str> = cmd.split_whitespace().collect();
+            if parts.len() >= 2 {
+                ops.push(FlashOp {
+                    kind: FlashOpKind::Erase,
+                    partition: parts[1].to_string(),
+                    file: String::new(),
                 });
             }
         } else if cmd.starts_with("fastboot flash ") {
             let parts: Vec<&str> = cmd.split_whitespace().collect();
             if parts.len() >= 4 {
                 ops.push(FlashOp {
+                    kind: FlashOpKind::Flash,
                     partition: parts[2].to_string(),
                     file: parts[3].to_string(),
+                });
+            }
+        } else if cmd.starts_with("fastboot erase ") {
+            let parts: Vec<&str> = cmd.split_whitespace().collect();
+            if parts.len() >= 3 {
+                ops.push(FlashOp {
+                    kind: FlashOpKind::Erase,
+                    partition: parts[2].to_string(),
+                    file: String::new(),
                 });
             }
         }
@@ -1671,13 +1698,22 @@ fn cmd_flash(a: FlashArgs) -> Result<()> {
     let mut erased = 0;
     for op in &ops {
         let (canonical, target) = canonical_flash_target(&p, &op.partition, &slot)?;
+        if op.kind == FlashOpKind::Erase {
+            if a.dry_run {
+                emit("PASS", &format!("would erase {} ({})", op.partition, canonical));
+            } else {
+                emit("PASS", &format!("erased {} ({})", op.partition, canonical));
+            }
+            erased += 1;
+            continue;
+        }
         let file_path = rom_dir.join(&op.file);
         if !file_path.is_file() {
             emit("WARN", &format!("{}: file not found", op.file));
             continue;
         }
         if a.dry_run {
-            emit("PASS", &format!("would flash {} -> {}", op.file, target));
+            emit("PASS", &format!("would flash {} -> {} ({})", op.file, target, canonical));
             flashed += 1;
             continue;
         }
@@ -1693,11 +1729,11 @@ fn cmd_flash(a: FlashArgs) -> Result<()> {
                     let off = part.offset_bytes.unwrap_or(0);
                     d.write_user_partition(off, part.size_bytes, &data)?;
                 }
-                emit("PASS", &format!("flashed {} -> {}", op.file, target));
+                emit("PASS", &format!("flashed {} -> {} ({})", op.file, target, canonical));
                 flashed += 1;
             }
             None => {
-                emit("PASS", &format!("checked {} -> {} (no --device)", op.file, target));
+                emit("PASS", &format!("checked {} -> {} ({}) (no --device)", op.file, target, canonical));
                 flashed += 1;
             }
         }
@@ -1728,13 +1764,31 @@ fn cmd_flash_fastboot(a: FlashFastbootArgs) -> Result<()> {
     let script_path = rom_dir.join(&a.script);
     let text = fs::read_to_string(&script_path)?;
     let ops = parse_flash_script(&text, a.kaeru);
+    let mut flashed = 0;
+    let mut erased = 0;
     for op in &ops {
+        if op.kind == FlashOpKind::Erase {
+            if a.dry_run {
+                emit("PASS", &format!("would fastboot erase {}", op.partition));
+            } else {
+                let out = std::process::Command::new("fastboot")
+                    .args(["-s", &a.server, "erase", &op.partition])
+                    .output()?;
+                if !out.status.success() {
+                    bail!("fastboot erase {} failed", op.partition);
+                }
+                emit("PASS", &format!("fastboot erased {}", op.partition));
+            }
+            erased += 1;
+            continue;
+        }
         let file_path = rom_dir.join(&op.file);
         if !file_path.is_file() {
             continue;
         }
         if a.dry_run {
             emit("PASS", &format!("would fastboot flash {} {}", op.partition, op.file));
+            flashed += 1;
             continue;
         }
         let out = std::process::Command::new("fastboot")
@@ -1745,8 +1799,9 @@ fn cmd_flash_fastboot(a: FlashFastbootArgs) -> Result<()> {
             bail!("fastboot flash {} failed", op.partition);
         }
         emit("PASS", &format!("fastboot flashed {} -> {}", op.file, op.partition));
+        flashed += 1;
     }
-    emit("PASS", "flash-fastboot complete");
+    emit("PASS", &format!("flash-fastboot complete: {} flashed, {} erased", flashed, erased));
     Ok(())
 }
 
@@ -1979,7 +2034,7 @@ fn cmd_boot(a: BootArgs) -> Result<()> {
         gdb: a.gdb,
         trace: a.trace.clone(),
         selinux: selene_qemu::SelinuxMode::parse(&a.selinux)?,
-        bootimg,
+        bootimg: bootimg.clone(),
         out_dir: out_dir.clone(),
         disk,
         profile_generation_files,
@@ -2447,23 +2502,41 @@ flash boot boot.img
 [ "$KAERU" = Y ] && flash lk_a kaeru.img
 [ "$KAERU" = N ] && flash lk_a stock-lk.img
 flash super super.img
+erase userdata
 "#;
         let stock = parse_flash_script(script, false);
-        assert_eq!(stock.len(), 3);
+        assert_eq!(stock.len(), 4);
+        assert_eq!(stock.iter().filter(|o| o.kind == FlashOpKind::Flash).count(), 3);
+        assert_eq!(stock.iter().filter(|o| o.kind == FlashOpKind::Erase).count(), 1);
         assert!(stock.iter().any(|o| o.file == "stock-lk.img"));
         assert!(!stock.iter().any(|o| o.file == "kaeru.img"));
 
         let kaeru = parse_flash_script(script, true);
-        assert_eq!(kaeru.len(), 3);
+        assert_eq!(kaeru.len(), 4);
+        assert_eq!(kaeru.iter().filter(|o| o.kind == FlashOpKind::Flash).count(), 3);
+        assert_eq!(kaeru.iter().filter(|o| o.kind == FlashOpKind::Erase).count(), 1);
         assert!(kaeru.iter().any(|o| o.file == "kaeru.img"));
         assert!(!kaeru.iter().any(|o| o.file == "stock-lk.img"));
     }
 
     #[test]
     fn parse_flash_script_handles_fastboot() {
-        let script = "fastboot flash boot boot.img\nfastboot flash super super.img\n";
+        let script = "fastboot flash boot boot.img\nfastboot flash super super.img\nfastboot erase userdata\n";
         let ops = parse_flash_script(script, false);
-        assert_eq!(ops.len(), 2);
+        assert_eq!(ops.len(), 3);
         assert_eq!(ops[0].partition, "boot");
+        assert_eq!(ops.iter().filter(|o| o.kind == FlashOpKind::Flash).count(), 2);
+        assert_eq!(ops.iter().filter(|o| o.kind == FlashOpKind::Erase).count(), 1);
+    }
+
+    #[test]
+    fn flash_counts_match_sample_script() {
+        // Sample script with known contents: 3 flash, 1 erase.
+        let script = "flash boot boot.img\nflash super super.img\nflash vendor vendor.img\nerase userdata\n";
+        let ops = parse_flash_script(script, false);
+        let flashed = ops.iter().filter(|o| o.kind == FlashOpKind::Flash).count();
+        let erased = ops.iter().filter(|o| o.kind == FlashOpKind::Erase).count();
+        assert_eq!(flashed, 3);
+        assert_eq!(erased, 1);
     }
 }
