@@ -592,7 +592,7 @@
  
      vms->virtio_transports = NUM_VIRTIO_TRANSPORTS;
  
-@@ -4446,6 +4874,36 @@
+@@ -4446,6 +4874,37 @@
  }
  DEFINE_VIRT_MACHINE_AS_LATEST(11, 1)
  
