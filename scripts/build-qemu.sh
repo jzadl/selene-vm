@@ -114,6 +114,7 @@ if "selene.dispsys" not in ctxt:
             'create_unimplemented_device("selene.kp", 0x10010000, 0x1000);' + chr(10) + "        " +
             'create_unimplemented_device("selene.usb0", 0x11200000, 0x10000);' + chr(10) + "        " +
             'create_unimplemented_device("selene.usbphy", 0x11cc0000, 0x10000);' + chr(10) + "        "
+            'create_unimplemented_device("selene.msdc0", 0x11230000, 0x10000);' + chr(10) + "        "
         )
         ctxt = ctxt[:idx] + stubs + ctxt[idx:]
         if 'mc->name = "selene";' not in ctxt:
