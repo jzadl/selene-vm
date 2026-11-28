@@ -79,10 +79,10 @@ cd "qemu-${QEMU_VERSION}"
 
 # Apply patch (out-of-tree: patch is applied to the extracted source)
 echo "[INFO] Applying selene machine patch"
-if patch -p1 -R --dry-run < "$PATCH" >/dev/null 2>&1; then
+if patch -p2 -R --dry-run < "$PATCH" >/dev/null 2>&1; then
     echo "[INFO] Patch already applied"
-elif patch -p1 --dry-run < "$PATCH"; then
-    patch -p1 < "$PATCH"
+elif patch -p2 --dry-run < "$PATCH"; then
+    patch -p2 < "$PATCH"
 else
     echo "[FAIL] build-qemu.sh: patch does not apply cleanly"
     exit 1
