@@ -1,10 +1,10 @@
 # Status — selene-vm Master Plan
 
-**Next step:** STEP 1 — CI HEALTH. Cargo check passes both OS (run 46095627345). Test fails both OS. Need failed test names from job summary (GitHub UI) or `ci-logs-ubuntu-latest` artifact `test.txt`. Fix test, push, verify green, then Step 2.
+**Next step:** STEP 2 — PATCHED QEMU IN CI. Build QEMU 11.1.3 with selene patch in CI (ubuntu + macos-15-intel), smoke test with private Release `bootimg`, attach binary to Release `qemu-build-<patch hash>`, parse serial log into `reports/milestones.json`.
 
 | Step | Status | Evidence | Verified by |
 |------|--------|----------|-------------|
-| 1. CI HEALTH | IN_PROGRESS | Run 46095627345: check PASS both OS, Test FAIL both OS. Need test.txt failed names. | CI |
+| 1. CI HEALTH | DONE | Run 46097956246: PASS on ubuntu-latest and macos-15-intel; ci-logs branch active. | CI 46097956246 |
 | 2. PATCHED QEMU IN CI | TODO | — | — |
 | 3. DATA DRIVEN TARGETS AND TEST MATRIX | TODO | — | — |
 | 4. FAITHFUL eMMC (MSDC) | TODO | — | — |

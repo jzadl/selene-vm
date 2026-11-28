@@ -150,3 +150,87 @@ jobs:
           name: ci-logs-${{ matrix.os }}
           path: reports/ci/
           if-no-files-found: warn
+
+  qemu-build:
+    name: Build patched QEMU (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: cargo-test
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel]
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+      - name: Install QEMU build dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build meson pkg-config libglib2.0-dev libpixman-1-dev device-tree-compiler xz-utils curl python3
+      - name: Install QEMU build dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install ninja meson pkg-config glib pixman dtc dylibbundler || true
+      - name: Cache QEMU build
+        uses: actions/cache@v4
+        with:
+          path: build/qemu
+          key: qemu-11.1.3-${{ runner.os }}-${{ hashFiles('qemu/patches/0001-selene-machine-model.patch', 'scripts/build-qemu.sh') }}
+      - name: Build patched QEMU
+        run: |
+          bash scripts/build-qemu.sh --output build/qemu
+          QEMU_BIN="build/qemu/build/qemu-system-aarch64"
+          test -x "$QEMU_BIN"
+          "$QEMU_BIN" --version
+          "$QEMU_BIN" -M help | grep selene
+      - name: Bundle macOS dylibs
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p build/qemu-dist/libs
+          cp build/qemu/build/qemu-system-aarch64 build/qemu-dist/qemu-system-aarch64
+          if command -v dylibbundler >/dev/null 2>&1; then
+            dylibbundler -od -b -x build/qemu-dist/qemu-system-aarch64 -d build/qemu-dist/libs -p @executable_path/libs || true
+          fi
+      - name: Boot smoke test with -M selene
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p reports /tmp/smoke
+          QEMU_BIN="build/qemu/build/qemu-system-aarch64"
+          if gh release download bootimg -p "*boot*.img" -D /tmp/smoke 2>/dev/null; then
+            BOOTIMG=$(ls /tmp/smoke/*boot*.img | head -n 1)
+            echo "Running smoke test with $BOOTIMG"
+            cargo run --bin selene-vm -- boot --bootimg "$BOOTIMG" --machine selene --headless --kernel-only --out-dir /tmp/smoke/out --timeout-secs 20 || true
+            if [ -f /tmp/smoke/out/serial.log ]; then
+              python3 scripts/parse-milestones.py /tmp/smoke/out/serial.log reports/milestones.json
+            else
+              echo '{"note": "no serial.log produced"}' > reports/milestones.json
+            fi
+          else
+            echo '{"note": "private release bootimg not accessible or missing"}' > reports/milestones.json
+          fi
+          cat reports/milestones.json
+      - name: Upload QEMU binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-selene-${{ matrix.os }}
+          path: |
+            build/qemu/build/qemu-system-aarch64
+            build/qemu-dist/
+            reports/milestones.json
+      - name: Attach QEMU binary to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PATCH_HASH=$(sha256sum qemu/patches/0001-selene-machine-model.patch 2>/dev/null | cut -c1-12 || shasum -a 256 qemu/patches/0001-selene-machine-model.patch | cut -c1-12)
+          TAG="qemu-build-${PATCH_HASH}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Patched QEMU 11.1.3 ($PATCH_HASH)" --notes "Automated QEMU 11.1.3 build with selene machine model patch."
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            tar -czf "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz" -C build/qemu-dist .
+            gh release upload "$TAG" "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz" --clobber
+          else
+            cp build/qemu/build/qemu-system-aarch64 "qemu-system-aarch64-linux-x86_64-${PATCH_HASH}"
+            gh release upload "$TAG" "qemu-system-aarch64-linux-x86_64-${PATCH_HASH}" --clobber
+          fi

@@ -14,7 +14,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PATCH="$ROOT/qemu/patches/0001-selene-machine-model.patch"
-OUT_DIR="$ROOT/build/qemu-selene"
+OUT_DIR="$ROOT/build/qemu"
 QEMU_VERSION="11.1.3"
 QEMU_SHA256="TODO(verify): record SHA-256 of qemu-11.1.3.tar.xz from download.qemu.org"
 QEMU_URL="https://download.qemu.org/qemu-${QEMU_VERSION}.tar.xz"
@@ -28,7 +28,8 @@ while [ "$#" -gt 0 ]; do
 done
 
 # Check toolchain
-for tool in gcc make meson ninja python3 pkg-config; do
+export PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}:/opt/homebrew/lib/pkgconfig:/usr/local/lib/pkgconfig:/opt/local/lib/pkgconfig"
+for tool in make meson ninja python3 pkg-config; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "[SKIP] build-qemu.sh: missing toolchain '$tool'; QEMU not built"
         exit 0
