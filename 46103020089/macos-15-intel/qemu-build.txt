@@ -1,0 +1,300 @@
+Configuring qemu-plugins-ld64.symbols with command
+Program scripts/decodetree.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/decodetree.py)
+Program ../scripts/feature_to_c.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/gdbstub/../scripts/feature_to_c.py)
+Program ../scripts/modules/module_block.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/block/../scripts/modules/module_block.py)
+Program ../scripts/block-coroutine-wrapper.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/block/../scripts/block-coroutine-wrapper.py)
+Program scripts/modinfo-collect.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/modinfo-collect.py)
+Program scripts/modinfo-generate.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/modinfo-generate.py)
+Program scripts/rust/rust_root_crate.sh found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/rust/rust_root_crate.sh)
+Program scripts/entitlement.sh found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/entitlement.sh)
+Configuring 50-edk2-i386-secure.json using configuration
+Configuring 50-edk2-x86_64-secure.json using configuration
+Configuring 60-edk2-aarch64.json using configuration
+Configuring 60-edk2-arm.json using configuration
+Configuring 60-edk2-i386.json using configuration
+Configuring 60-edk2-x86_64.json using configuration
+Configuring 60-edk2-loongarch64.json using configuration
+Configuring 60-edk2-riscv64.json using configuration
+Program dtc found: YES (/usr/local/bin/dtc)
+Program qemu-keymap found: NO
+Program /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/sphinx-build skipped: feature docs disabled
+Program bash found: NO found 3.2.57 but need: '>= 4.0' (/bin/bash)
+Message: bash >= v4.0 not available ==> Disabled the qemu-iotests.
+Program /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/decodetree.py found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/decodetree.py)
+
+Executing subproject berkeley-softfloat-3 for machine: host 
+
+berkeley-softfloat-3| Project name: berkeley-softfloat-3
+berkeley-softfloat-3| Project version: undefined
+berkeley-softfloat-3| C compiler for the host machine: cc -m64 (clang 17.0.0 "Apple clang version 17.0.0 (clang-1700.0.13.5)")
+berkeley-softfloat-3| C linker for the host machine: cc -m64 ld64 1167.5
+berkeley-softfloat-3| Configuring platform.h using configuration
+berkeley-softfloat-3| Build targets in project: 579
+berkeley-softfloat-3| Subproject berkeley-softfloat-3 finished.
+
+
+Executing subproject berkeley-testfloat-3 for machine: host 
+
+berkeley-testfloat-3| Project name: berkeley-testfloat-3
+berkeley-testfloat-3| Project version: undefined
+berkeley-testfloat-3| C compiler for the host machine: cc -m64 (clang 17.0.0 "Apple clang version 17.0.0 (clang-1700.0.13.5)")
+berkeley-testfloat-3| C linker for the host machine: cc -m64 ld64 1167.5
+berkeley-testfloat-3| Configuring platform.h using configuration
+berkeley-testfloat-3| Compiler for C supports arguments -Wno-ignored-pragmas: YES
+berkeley-testfloat-3| Build targets in project: 581
+berkeley-testfloat-3| Subproject berkeley-testfloat-3 finished.
+
+Program diff found: YES (/usr/bin/diff)
+Program dbus-daemon found: NO
+Run-time dependency gvnc-1.0 found: NO  (tried pkg-config)
+Run-time dependency sysprof-capture-4 found: NO  (tried pkg-config)
+WARNING: Static library 'iconv' not found for dependency 'glib-2.0', may not be statically linked
+Run-time dependency glib-2.0 found: YES 2.88.3
+Program initrd-stress.sh found: YES (/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/tests/migration-stress/initrd-stress.sh)
+Build targets in project: 776
+
+qemu 11.1.3
+
+  Build environment
+    Build directory                 : /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene
+    Source path                     : /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3
+    Download dependencies           : YES
+
+  Directories
+    Install prefix                  : /usr/local
+    BIOS directory                  : share/qemu
+    firmware path                   : share/qemu-firmware
+    binary directory                : /usr/local/bin
+    library directory               : /usr/local/lib
+    module directory                : lib/qemu
+    libexec directory               : /usr/local/libexec
+    include directory               : /usr/local/include
+    config directory                : /usr/local/etc
+    local state directory           : /usr/local/var
+    Manual directory                : /usr/local/share/man
+    Doc directory                   : /usr/local/share/doc
+
+  Host binaries
+    python                          : /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 (version: 3.14)
+    sphinx-build                    : NO
+    gdb                             : 
+    iasl                            : NO
+    genisoimage                     : 
+
+  Configurable features
+    Documentation                   : NO
+    system-mode emulation           : YES
+    user-mode emulation             : NO
+    block layer                     : YES
+    Install blobs                   : YES
+    module support                  : NO
+    fuzzing support                 : NO
+    Audio drivers                   : coreaudio
+    Trace backends                  : log
+    QOM debugging                   : YES
+    Relocatable install             : YES
+    vhost-kernel support            : NO
+    vhost-net support               : NO
+    vhost-user support              : NO
+    vhost-user-crypto support       : NO
+    vhost-user-blk server support   : NO
+    vhost-vdpa support              : NO
+    build guest agent               : NO
+
+  Compilation
+    host CPU                        : x86_64
+    host endianness                 : little
+    C compiler                      : cc -m64
+    Host C compiler                 : cc -m64
+    C++ compiler                    : c++ -m64
+    Objective-C compiler            : clang -m64
+    Rust support                    : NO
+    CFLAGS                          : -g -O2
+    CXXFLAGS                        : -g -O2
+    OBJCFLAGS                       : -g -O2
+    QEMU_CFLAGS                     : -mcx16 -msse2 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -fno-pie -ftrivial-auto-var-init=zero -fzero-init-padding-bits=all -fzero-call-used-regs=used-gpr -fstack-protector-strong
+    QEMU_CXXFLAGS                   : -mcx16 -msse2 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -fno-pie -ftrivial-auto-var-init=zero -fzero-init-padding-bits=all -fzero-call-used-regs=used-gpr -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -fstack-protector-strong
+    QEMU_OBJCFLAGS                  : -mcx16 -msse2 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -fno-pie -ftrivial-auto-var-init=zero -fzero-init-padding-bits=all -fzero-call-used-regs=used-gpr
+    QEMU_LDFLAGS                    : -fstack-protector-strong
+    link-time optimization (LTO)    : NO
+    PIE                             : NO
+    static build                    : NO
+    malloc trim support             : NO
+    membarrier                      : NO
+    debug graph lock                : NO
+    debug stack usage               : NO
+    mutex debugging                 : NO
+    memory allocator                : system
+    avx2 optimization               : YES
+    avx512bw optimization           : YES
+    gcov                            : NO
+    thread sanitizer                : NO
+    CFI support                     : NO
+    strip binaries                  : NO
+    sparse                          : NO
+    mingw32 support                 : NO
+
+  Targets and accelerators
+    KVM support                     : NO
+    Nitro support                   : NO
+    HVF support                     : NO
+    WHPX support                    : NO
+    NVMM support                    : NO
+    MSHV support                    : NO
+    Xen support                     : NO
+    Xen emulation                   : NO
+    TCG support                     : YES
+    TCG backend                     : native (x86_64)
+    TCG plugins                     : YES
+    TCG debug enabled               : NO
+    target list                     : aarch64-softmmu
+    default devices                 : YES
+    out of process emulation        : NO
+    vfio-user server                : NO
+
+  Block layer support
+    coroutine backend               : sigaltstack
+    coroutine pool                  : YES
+    Block whitelist (rw)            : 
+    Block whitelist (ro)            : 
+    Use block whitelist in tools    : NO
+    VirtFS (9P) support             : YES
+    replication support             : YES
+    bochs support                   : YES
+    cloop support                   : YES
+    dmg support                     : YES
+    qcow v1 support                 : YES
+    vdi support                     : YES
+    vhdx support                    : YES
+    vmdk support                    : YES
+    vpc support                     : YES
+    vvfat support                   : YES
+    qed support                     : YES
+    parallels support               : YES
+    FUSE exports                    : NO
+    VDUSE block exports             : NO
+
+  Crypto
+    TLS priority                    : NORMAL
+    GNUTLS support                  : YES 3.8.13
+      GNUTLS crypto                 : YES
+      GNUTLS bug 1717 workaround    : NO
+    libgcrypt                       : NO
+    nettle                          : NO
+    SM4 ALG support                 : NO
+    SM3 ALG support                 : NO
+    AF_ALG support                  : NO
+    rng-none                        : NO
+    Linux keyring                   : NO
+    Linux keyutils                  : NO
+
+  User interface
+    Cocoa support                   : YES
+    D-Bus display                   : YES
+    SDL support                     : NO
+    SDL image support               : NO
+    GTK support                     : NO
+    pixman                          : YES 0.46.4
+    VTE support                     : NO
+    PNG support                     : YES 1.6.58
+    VNC support                     : YES
+    VNC SASL support                : YES
+    VNC JPEG support                : YES 3.2.0
+    VNC D-Bus server (qemu-vnc)     : YES
+    spice protocol support          : NO
+    curses support                  : YES
+    brlapi support                  : NO
+
+  Graphics backends
+    VirGL support                   : NO
+    Rutabaga support                : NO
+
+  Audio backends
+    CoreAudio support               : YES
+    PipeWire support                : NO
+    JACK support                    : NO
+
+  Network backends
+    vmnet.framework support         : YES
+    AF_XDP support                  : NO
+    passt support                   : NO
+    slirp support                   : NO
+    vde support                     : NO
+    netmap support                  : NO
+    l2tpv3 support                  : NO
+
+  Dependencies
+    libtasn1                        : YES 4.21.0
+    PAM                             : YES
+    iconv support                   : YES
+    blkio support                   : NO
+    curl support                    : YES 8.7.1
+    Multipath support               : NO
+    Linux AIO support               : NO
+    Linux io_uring support          : NO
+    ATTR/XATTR support              : NO
+    RDMA support                    : NO
+    fdt support                     : YES
+    libcap-ng support               : NO
+    bpf support                     : NO
+    rbd support                     : NO
+    smartcard support               : NO
+    U2F support                     : NO
+    libusb                          : YES 1.0.30
+    usb net redir                   : NO
+    OpenGL support (epoxy)          : NO
+    GBM                             : NO
+    libiscsi support                : NO
+    libnfs support                  : NO
+    seccomp support                 : NO
+    hv-balloon support              : YES
+    TPM support                     : YES
+    IGVM support                    : NO
+    libssh support                  : NO
+    lzo support                     : YES
+    snappy support                  : NO
+    bzip2 support                   : YES
+    lzfse support                   : NO
+    zstd support                    : YES 1.5.7
+    Query Processing Library support: NO
+    UADK Library support            : NO
+    qatzip support                  : NO
+    NUMA host support               : NO
+    capstone                        : NO
+    libpmem support                 : NO
+    libdaxctl support               : NO
+    libcbor support                 : NO
+    libudev                         : NO
+    FUSE lseek                      : NO
+    selinux                         : NO
+    libdw                           : NO
+    ParavirtualizedGraphics support : YES
+    valgrind                        : NO
+
+  Subprojects (for host machine)
+    berkeley-softfloat-3            : YES
+    berkeley-testfloat-3            : YES
+    keycodemapdb                    : YES
+
+  User defined options
+    Native files                    : config-meson.cross
+    b_pie                           : false
+    docs                            : disabled
+    hvf                             : disabled
+    kvm                             : disabled
+    plugins                         : true
+
+Found ninja-1.13.2 at /usr/local/bin/ninja
+Running postconf script '/Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/pyvenv/bin/python3.14 /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/scripts/symlink-install-tree.py'
+[INFO] Building qemu-system-aarch64
+[1/10] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[2/7] Compiling C object libsystem.a.p/hw_pci-host_gpex-acpi.c.o
+[3/7] Compiling C object libsystem.a.p/hw_uefi_ovmf-log.c.o
+[4/7] Compiling C object libsystem_arm.a.p/hw_arm_virt-acpi-build.c.o
+[5/7] Compiling C object libsystem_arm.a.p/hw_arm_virt.c.o
+[6/7] Linking target qemu-system-aarch64-unsigned
+[7/7] Generating qemu-system-aarch64 with a custom command
+[PASS] QEMU selene machine built: /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64
+[INFO] Verify with: /Users/runner/work/selene-vm/selene-vm/build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64 -M help | grep selene
+QEMU emulator version 11.1.3
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
