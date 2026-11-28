@@ -1,6 +1,14 @@
 --- a/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:02:16.271871898 +0000
-+++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:10:19.954103658 +0000
-@@ -432,6 +432,7 @@
++++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:26:40.840615764 +0000
+@@ -29,6 +29,7 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#include <libfdt.h>
+ #include "qemu/datadir.h"
+ #include "qemu/units.h"
+ #include "qemu/option.h"
+@@ -432,6 +433,7 @@
          const char *name;
      } regions[] = {
          { 0x1100b000, 0x1000, "selene.eem-fsm-stub" },
@@ -8,18 +16,30 @@
          { 0x10400000, 0x92000, "selene.sspm-mmio-stub" },
      };
  
-@@ -2759,6 +2760,41 @@
+@@ -2707,7 +2709,9 @@
+      * The SSPM registers themselves are an explicit zero-filled STUB.
+      */
+     nodename = g_strdup_printf("/reserved-memory");
+-    qemu_fdt_add_subnode(fdt, nodename);
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++    }
+     qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
+     qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
+     qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
+@@ -2759,6 +2763,44 @@
                             3, 0x1800, 4, 0x1000, 5, 0x1800,
                             6, 0x400000, 7, 0x9000, 8, 0x1000);
      g_free(nodename);
 +
 +    /* Reserved framebuffer RAM + atag,videolfb handoff for mtkfb (STUB). */
 +    nodename = g_strdup_printf("/reserved-memory");
-+    qemu_fdt_add_subnode(fdt, nodename);
-+    /* ignore "already exists" (logged by qemu_fdt_add_subnode) */
-+    qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
-+    qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
-+    qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++        qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
++        qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
++        qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
++    }
 +    g_free(nodename);
 +
 +    nodename = g_strdup_printf("/reserved-memory/reserve-memory-fb");
@@ -31,7 +51,9 @@
 +                                 2, 0x7f000000, 2, 0x01000000);
 +    g_free(nodename);
 +
-+    qemu_fdt_add_subnode(fdt, "/chosen");
++    if (fdt_path_offset(fdt, "/chosen") < 0) {
++        qemu_fdt_add_subnode(fdt, "/chosen");
++    }
 +    /* /chosen/atag,videolfb (tag_videolfb, little-endian, 24 bytes) */
 +    {
 +        uint8_t vb[24] = { 0 };
