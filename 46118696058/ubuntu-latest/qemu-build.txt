@@ -1,0 +1,5 @@
+[INFO] Applying selene machine patch
+[INFO] Cached source differs from patch; re-extracting QEMU 11.1.3
+patching file hw/arm/virt.c
+patch: **** malformed patch at line 632:      VirtMachineClass *vmc = VIRT_MACHINE_CLASS(OBJECT_CLASS(mc));
+
