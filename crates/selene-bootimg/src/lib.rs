@@ -507,7 +507,7 @@ pub fn android_dt_fdt_blob(dtb: &[u8]) -> Result<Vec<u8>> {
     let _ = total_size;
     let mut out = Vec::new();
     // Select entry 0 when multiple DTBs are present in the Android DT table.
-    for i in 0..1 {
+    for i in 0usize..1 {
         let off = entries_offset.saturating_add(i.saturating_mul(entry_size));
         let raw = dtb.get(off..off.saturating_add(32)).context("truncated Android DT table entry")?;
         let mut e = Cursor::new(raw);
