@@ -88,6 +88,20 @@ else
     exit 1
 fi
 
+# Ensure VirtMachineClass has `bool selene;` in include/hw/arm/virt.h
+python3 - <<'PY'
+from pathlib import Path
+h = Path("include/hw/arm/virt.h")
+txt = h.read_text()
+if "bool selene;" not in txt:
+    target = "struct VirtMachineClass {"
+    assert target in txt, "VirtMachineClass not found in include/hw/arm/virt.h"
+    txt = txt.replace(target, target + "
+    bool selene;", 1)
+    h.write_text(txt)
+    print("[INFO] Added bool selene; to VirtMachineClass in include/hw/arm/virt.h")
+PY
+
 # Configure (aarch64-softmmu only)
 echo "[INFO] Configuring QEMU (aarch64-softmmu only)"
 mkdir -p build-selene
