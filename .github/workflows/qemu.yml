@@ -93,6 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -e
           PATCH_HASH=$(sha256sum qemu/patches/0001-selene-machine-model.patch 2>/dev/null | cut -c1-12 || shasum -a 256 qemu/patches/0001-selene-machine-model.patch | cut -c1-12)
           TAG="qemu-build-${PATCH_HASH}-${GITHUB_RUN_NUMBER}"
           printf '%s\n' \
@@ -110,7 +111,9 @@ jobs:
             gh release upload "$TAG" reports/ci/screen.png --clobber || true
           fi
           if [ "${{ runner.os }}" = "macOS" ]; then
+            ls -la build/qemu-dist
             tar -czf "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz" -C build/qemu-dist .
+            ls -la "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz"
             gh release upload "$TAG" "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz" --clobber
           else
             cp build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64 "qemu-system-aarch64-linux-x86_64-${PATCH_HASH}"
