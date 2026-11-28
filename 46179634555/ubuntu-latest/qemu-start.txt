@@ -1,0 +1,2 @@
+qemu-system-aarch64: terminating on signal 15 from pid 12741 (timeout)
+qemu-start exit code: 124
