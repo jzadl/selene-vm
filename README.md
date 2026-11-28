@@ -1,5 +1,4 @@
 # selene-vm
-
 `selene-vm` is a greenfield Rust workspace for a **host-side virtual Xiaomi
 Redmi 10 2022 (`selene`) device**. Phases 1, 2, and 3 are delivered on this
 branch. Phase 1 builds a reproducible device profile from the repaired
