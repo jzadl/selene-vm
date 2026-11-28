@@ -59,9 +59,9 @@ python3 - <<'PY'
 from pathlib import Path
 h = Path("include/hw/arm/virt.h")
 txt = h.read_text()
-target = "struct VirtMachineClass {"
+target = "MachineClass parent;"
 if target not in txt:
-    raise SystemExit("[FAIL] VirtMachineClass not found in include/hw/arm/virt.h")
+    raise SystemExit("[FAIL] MachineClass parent; not found in include/hw/arm/virt.h")
 if "bool selene;" not in txt:
     txt = txt.replace(target, target + "\n    bool selene;", 1)
     h.write_text(txt)
