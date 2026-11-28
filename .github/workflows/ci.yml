@@ -202,14 +202,14 @@ jobs:
         run: |
           mkdir -p reports /tmp/smoke
           QEMU_BIN="build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64"
-          if gh release download bootimg -p "*boot*.img" -D /tmp/smoke 2>/dev/null; then
+          if gh release download lineage-bootimg -p "*boot*.img" -D /tmp/smoke 2>/dev/null || gh release download bootimg -p "*boot*.img" -D /tmp/smoke 2>/dev/null; then
             for img in /tmp/smoke/*boot*.img; do
               [ -f "$img" ] || continue
               SHA=$(sha256sum "$img" 2>/dev/null | awk '{print $1}' || shasum -a 256 "$img" | awk '{print $1}')
               echo "bootimg asset $(basename "$img"): sha256=$SHA" | tee -a "$GITHUB_STEP_SUMMARY"
             done
             BOOTIMG=$(ls /tmp/smoke/*boot*.img | head -n 1)
-            cargo run --bin selene-vm -- boot --bootimg "$BOOTIMG" --machine selene --headless --kernel-only --out-dir /tmp/smoke/out --timeout-secs 20 || true
+            cargo run --bin selene-vm -- boot --bootimg "$BOOTIMG" --machine selene --headless --gpu --kernel-only --out-dir /tmp/smoke/out --timeout-secs 20 || true
             if [ -S /tmp/smoke/out/qmp.sock ]; then
               python3 scripts/qmp-screendump.py /tmp/smoke/out/qmp.sock reports/screen.png || true
             fi
