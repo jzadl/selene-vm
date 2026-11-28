@@ -1,0 +1,300 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/selene-avb/a1eaaa3aae553ceb/out/selene_avb-a1eaaa3aae553ceb)
+
+running 6 tests
+test tests::avb_footer_round_trips ... ok
+test tests::oversized_vbmeta_is_rejected_against_the_exact_partition_size ... ok
+test tests::parses_and_inspects_a_vbmeta_image ... ok
+test tests::tampered_vbmeta_hash_fails_with_the_right_reason ... ok
+test tests::verification_disabled_flag_explains_locked_vs_unlocked ... ok
+test tests::broken_hash_descriptor_fails_when_partition_image_is_supplied ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/selene-bootimg/ed09aab74359dd46/out/selene_bootimg-ed09aab74359dd46)
+
+running 7 tests
+test tests::android_dt_table_is_split_without_guessing_offsets ... ok
+test tests::corrupted_magic_fails_closed ... ok
+test tests::dtbo_table_parses_entries_and_dtbs ... ok
+test tests::v0_header_is_fully_inspected ... ok
+test tests::validate_rejects_oversized_image ... ok
+test tests::validate_warns_on_unverified_header_version ... ok
+test tests::vendor_boot_v3_parses ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/selene-brom/61a141435c5e7385/out/selene_brom-61a141435c5e7385)
+
+running 14 tests
+test bootmode::tests::detect_is_pure ... ok
+test bootmode::tests::parse_all_modes ... ok
+test bootmode::tests::select_maps_targets ... ok
+test scatter::tests::checked_in_stub_fixture_parses ... ok
+test scatter::tests::downloadable_entry_requires_file_name ... ok
+test scatter::tests::duplicate_names_fail_closed ... ok
+test scatter::tests::missing_partition_name_fails_closed ... ok
+test scatter::tests::parses_a_valid_stub_scatter ... ok
+test state::tests::error_recovery ... ok
+test state::tests::happy_path_transitions ... ok
+test state::tests::invalid_transition_errors ... ok
+test tests::public_source_is_named ... ok
+test tests::real_brom_and_da_paths_fail_closed ... ok
+test tests::status_is_explicit_stub ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/debug/build/selene-brom/7c76a84399b528ea/out/conformance-7c76a84399b528ea)
+
+running 1 test
+test mtkclient_conformance_skips_when_module_is_absent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/debug/build/selene-dt/8b0c47e19e6c2382/out/selene_dt-8b0c47e19e6c2382)
+
+running 4 tests
+test tests::fails_closed_on_empty_dts ... ok
+test tests::fails_closed_without_input ... ok
+test tests::every_node_appears_in_the_report ... ok
+test tests::trim_produces_qemu_nodes_and_full_report ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/selene-dt-trim.rs (target/debug/build/selene-dt/02db386e5ab0709c/out/selene_dt_trim-02db386e5ab0709c)
+
+running 1 test
+test tests::parser_requires_explicit_source ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/selene-fastboot/74ea373282fb918c/out/selene_fastboot-74ea373282fb918c)
+
+running 20 tests
+test backend::tests::memory_backend_records_flash_erase_and_reboot ... ok
+test backend::tests::memory_backend_round_trips_variables_and_slot ... ok
+test client::tests::finish_rejects_unexpected_data_phase ... ok
+test client::tests::getvar_info_lines_parse_keys_with_colons ... ok
+test protocol::tests::data_phase_independent_byte_level_client ... ok
+test protocol::tests::data_phase_multi_frame_accumulates_until_size ... ok
+test protocol::tests::data_phase_single_frame_round_trips ... ok
+test protocol::tests::data_phase_rejects_empty_frame ... ok
+test protocol::tests::oversized_frame_is_rejected ... ok
+test protocol::tests::malformed_handshake_is_rejected ... ok
+test protocol::tests::response_round_trips ... ok
+test protocol::tests::tcp_frame_round_trips_and_clean_eof_is_detected ... ok
+test server::tests::download_data_phase_is_written_before_reading ... ok
+test server::tests::getvar_all_and_unknown_variable_round_trip ... ok
+test server::tests::response_cap_is_applied_to_info_lines ... ok
+test server::tests::tcp_handshake_helper_accepts_fb01 ... ok
+test tests::aosp_source_is_named ... ok
+test tests::status_is_implemented_but_explicit_about_stubs ... ok
+test tests::transport_policy_is_explicit ... ok
+test server::tests::serve_survives_a_bad_connection ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/conformance.rs (target/debug/build/selene-fastboot/b4d48ae61c12eae7/out/conformance-b4d48ae61c12eae7)
+
+running 1 test
+test external_fastboot_conformance_skips_when_binary_is_absent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden_tcp.rs (target/debug/build/selene-fastboot/8b0219a08eb6e6e4/out/golden_tcp-8b0219a08eb6e6e4)
+
+running 2 tests
+test version_bootloader_via_tcp_is_not_0_5 ... ok
+test getvar_all_via_tcp_matches_ref_dump_1_except_volatile ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/tcp_roundtrip.rs (target/debug/build/selene-fastboot/3c3ab8eb1b0821d4/out/tcp_roundtrip-3c3ab8eb1b0821d4)
+
+running 1 test
+test tcp_client_and_server_complete_a_fastboot_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running unittests src/lib.rs (target/debug/build/selene-gpt/b3ca56a2a332a9b6/out/selene_gpt-b3ca56a2a332a9b6)
+
+running 5 tests
+test guid::tests::deterministic_guid_is_stable_and_versioned ... ok
+test guid::tests::linux_guid_parses_and_mixed_endian_round_trips ... ok
+test tests::corrupted_entry_crc_is_detected ... ok
+test tests::write_read_verify_round_trip ... ok
+test tests::profile_extents_exclude_wrappers_and_boot_partitions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/selene-image/84fc4fcab5a51d73/out/selene_image-84fc4fcab5a51d73)
+
+running 14 tests
+test device::tests::base_image_stays_pristine_after_writes ... ok
+test device::tests::boot_partition_mapping_is_honored ... ok
+test device::tests::oversized_image_is_rejected ... ok
+test device::tests::snapshot_name_cannot_escape_the_directory ... ok
+test sparse::tests::bad_magic_is_rejected ... ok
+test sparse::tests::expanded_size_is_available_from_header_only ... ok
+test sparse::tests::fill_and_dont_care_chunks_expand ... ok
+test sparse::tests::raw_to_sparse_round_trips ... ok
+test tests::discard_and_commit_behave_as_expected ... ok
+test tests::out_of_range_writes_are_rejected ... ok
+test tests::overlay_writes_do_not_touch_the_base ... ok
+test device::tests::snapshot_wipe_restore_returns_userdata ... ok
+test tests::partial_block_write_preserves_base_bytes ... ok
+test tests::sparse_copy_round_trips_dirty_blocks ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/selene-profile/d68ef93b345750b7/out/selene_profile-d68ef93b345750b7)
+
+running 26 tests
+test dt::tests::dts_without_reg_fails_closed ... ok
+test dt::tests::generated_region_is_cited_to_exact_line ... ok
+test dt::tests::missing_dts_fails_closed ... ok
+test dt::tests::synthetic_dts_yields_cited_regions_and_interrupts ... ok
+test generation::tests::detection_does_not_pick_a_closest_match ... ok
+test generation::tests::detection_matches_all_os_version_cmdline_and_miui_fields ... ok
+test generation::tests::exact_detection_rejects_ambiguity ... ok
+test getvar::tests::diff_ignores_only_volatile_keys ... ok
+test generation::tests::open_ended_manifest_loads_a_third_key_without_code_changes ... ok
+test getvar::tests::empty_values_and_prefixed_keys_parse ... ok
+test getvar::tests::export_keeps_trailing_space_for_empty_values ... ok
+test getvar::tests::host_noise_is_ignored ... ok
+test getvar::tests::multiple_wrap_artifacts_are_repaired ... ok
+test import::tests::generated_identifiers_are_not_real_device_values ... ok
+test import::tests::import_keeps_exact_slot_state_and_bootloader_flags ... ok
+test import::tests::import_is_deterministic_and_reports_provenance ... ok
+test import::tests::reject_mismatched_size_and_type_tables ... ok
+test import::tests::merge_preserves_supplied_dts_facts ... ok
+test tests::flash_target_resolution_uses_current_slot ... ok
+test tests::import_produces_204_ordered_entries ... ok
+test tests::import_produces_exact_partition_table ... ok
+test tests::merge_keeps_hand_maintained_sections ... ok
+test tests::re_export_diff_is_empty_except_volatile_keys ... ok
+test tests::validation_reports_todo_and_exact_facts ... ok
+test tests::wrapped_lines_and_host_noise_are_tolerated ... ok
+test tests::asymmetric_sizes_survive_toml_round_trip ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/bin/selene-dt-to-toml.rs (target/debug/build/selene-profile/e7c02f6f40ef016f/out/selene_dt_to_toml-e7c02f6f40ef016f)
+
+running 1 test
+test tests::parser_leaves_dts_absent_unless_supplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/selene-qemu/b25f432df6fc1aaa/out/selene_qemu-b25f432df6fc1aaa)
+
+running 21 tests
+test mmio::tests::hardening_detects_out_of_region ... ok
+test mmio::tests::hardening_detects_out_of_region_and_unaligned ... ok
+test mmio::tests::hardening_detects_unaligned ... ok
+test mmio::tests::trace_generates_events ... ok
+test mmio::tests::trace_records_and_counts ... ok
+test msdc::tests::emmc_init_is_stub ... ok
+test msdc::tests::msdc_addresses_match_dtb ... ok
+test msdc::tests::virtio_shortcut_warns ... ok
+test tests::argv_uses_virt_pl011_virtio_and_headless_defaults ... ok
+test tests::boot_modes_and_kernel_only_stages ... ok
+test tests::cpio_newc_has_header_and_trailer ... ok
+test tests::failure_classification_and_avc_grouping ... ok
+test tests::new_generation_needs_no_code_change ... ok
+test tests::pstore_extraction_finds_ramoops ... ok
+test tests::qmp_snapshot_plan_has_save_load_and_seconds ... ok
+test tests::selinux_switch_is_data_driven ... ok
+test tests::service_overrides_are_filtered_by_data_not_code ... ok
+test tests::skip_report_never_claims_pass ... ok
+test tests::status_is_explicitly_unsupported ... ok
+test tests::virt_does_not_pass_mediatek_dtb ... ok
+test tests::gunzip_kernel_checks_armd_magic ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/selene-super/0c5e2ea319b56f3b/out/selene_super-0c5e2ea319b56f3b)
+
+running 6 tests
+test tests::aosp_liblp_constants_match_the_named_public_header ... ok
+test tests::bad_geometry_magic_fails_closed ... ok
+test tests::duplicate_names_are_rejected ... ok
+test tests::oversized_group_is_rejected ... ok
+test tests::super_larger_than_partition_is_rejected ... ok
+test tests::pack_list_extract_round_trip ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/lib.rs (target/debug/build/selene-testkit/51c3491a9f0ea75f/out/selene_testkit-51c3491a9f0ea75f)
+
+running 5 tests
+test tests::missing_stdout_substring_fails ... ok
+test tests::phase2_scenario_parses ... ok
+test tests::parse_and_evaluate_a_scenario ... ok
+test tests::phase3_scenario_parses_and_is_parametrized ... ok
+test tests::runs_a_real_binary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/selene-testkit.rs (target/debug/build/selene-testkit/4f089a89047c27f3/out/selene_testkit-4f089a89047c27f3)
+
+running 1 test
+test tests::parser_accepts_a_scenario_path ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/selene-vm/ba3ba95b202312ca/out/selene_vm-ba3ba95b202312ca)
+
+running 7 tests
+test fixtures::tests::synthetic_images_are_valid ... ok
+test tests::flash_counts_match_sample_script ... ok
+test tests::image_map_has_no_duplicate_targets_except_nvram ... ok
+test tests::parse_flash_script_handles_fastboot ... ok
+test tests::parse_flash_script_handles_kaeru ... ok
+test tests::patch_vbmeta_flags_sets_expected_bits ... ok
+test tests::boot_rules_come_from_the_profile ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fake_tools.rs (target/debug/build/selene-vm/6f3253bd53b5de8a/out/fake_tools-6f3253bd53b5de8a)
+
+running 6 tests
+test fake_7z_pass_path ... ok
+test fake_adb_pass_path ... ok
+test fake_fastboot_pass_path ... ok
+test fake_dtc_pass_path ... ok
+test fake_qemu_pass_path ... ok
+test fake_mtkclient_pass_path ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase1.rs (target/debug/build/selene-vm/4267f962040503e8/out/phase1-4267f962040503e8)
+
+running 1 test
+test phase1_end_to_end_acceptance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+
+     Running tests/phase2.rs (target/debug/build/selene-vm/4389ba68ab19f703/out/phase2-4389ba68ab19f703)
+
+running 1 test
+test phase2_end_to_end_acceptance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/phase3.rs (target/debug/build/selene-vm/a0f313a55afb856a/out/phase3-a0f313a55afb856a)
+
+running 2 tests
+test phase3_generation_axis_and_shim_work_without_firmware ... ok
+test boot_report_classifies_panic_and_boot_skips_cleanly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/portability.rs (target/debug/build/selene-vm/e4d50f597e7b9bf8/out/portability-e4d50f597e7b9bf8)
+
+running 2 tests
+test fetch_script_uses_portable_python_verification ... ok
+test portable_helpers_simulate_gnu_and_bsd ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
