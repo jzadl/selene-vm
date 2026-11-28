@@ -9,7 +9,7 @@
 | 3. DATA DRIVEN TARGETS AND TEST MATRIX | TODO | — | — |
 | 4. FAITHFUL eMMC (MSDC) | TODO | — | — |
 | 5. DISPLAY AND RECOVERY UI | IN_PROGRESS | DTB `mediatek,mtkfb` + `dispsys` (`0x14000000..0x14030000`) documented in `docs/DISPLAY_RESEARCH.md`; `[display]` added to `gen-l24.toml`. | repo |
-| 6. INPUT AND USB | TODO | — | — |
+| 6. INPUT AND USB | IN_PROGRESS | DTB keypad `/kp@10010000`, touch `/touch`+`/xiaomi_touch`, USB `usb0@11200000` (`mediatek,mt6768-usb20` / musb) documented in `docs/INPUT_USB_RESEARCH.md`. | repo |
 | 7. ANDROID USERSPACE | TODO | — | — |
 | 8. HALIUM, UBUNTU TOUCH, DROIDIAN | TODO | — | — |
 | 9. PHASE 4: BROM, PRELOADER, LK | TODO | — | — |
