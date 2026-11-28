@@ -1,0 +1,26 @@
+[INFO] Applying selene machine patch
+checking file hw/arm/virt.c
+Reversed (or previously applied) patch detected!  Assume -R? [n] 
+Apply anyway? [n] 
+Skipping patch.
+14 out of 14 hunks ignored
+checking file target/arm/cpu.h
+Reversed (or previously applied) patch detected!  Assume -R? [n] 
+Apply anyway? [n] 
+Skipping patch.
+1 out of 1 hunk ignored
+checking file target/arm/cpu.c
+Reversed (or previously applied) patch detected!  Assume -R? [n] 
+Apply anyway? [n] 
+Skipping patch.
+1 out of 1 hunk ignored
+checking file target/arm/helper.c
+Hunk #1 succeeded at 9667 (offset 21 lines).
+checking file target/arm/tcg/op_helper.c
+Reversed (or previously applied) patch detected!  Assume -R? [n] 
+Apply anyway? [n] 
+Skipping patch.
+1 out of 1 hunk ignored
+[FAIL] build-qemu.sh: patch does not apply cleanly
+QEMU emulator version 11.1.3
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
