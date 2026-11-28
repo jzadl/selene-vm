@@ -2,6 +2,8 @@
 
 See user message for full plan. Saved 2026-11-28.
 
+**Priority order (updated):** 2 (finish), 5, 6, 4, 3, 7, 8, 9, 10.
+
 ## 0. GOAL
 
 selene-vm is a virtual Xiaomi Redmi 10 2022 (selene, MediaTek MT6768) that can test ANY ROM, recovery (TWRP, OrangeFox, PBRP, stock), custom kernel, GSI, Halium or Ubuntu Touch image, and Droidian image, running the REAL, UNMODIFIED kernel that ships with that image. Known kernels: 4.14.186 (MIUI 14), 4.19.325 (LineageOS 24), others later. A 6.6 port exists but has no usable DTB yet: mark it UNSUPPORTED until one exists.
