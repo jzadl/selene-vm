@@ -1,11 +1,11 @@
 # Status — selene-vm Master Plan
 
-**Next step:** STEP 2 — PATCHED QEMU IN CI. Build QEMU 11.1.3 with selene patch in CI (ubuntu + macos-15-intel), smoke test with private Release `bootimg`, attach binary to Release `qemu-build-<patch hash>`, parse serial log into `reports/milestones.json`.
+**Next step:** STEP 5 — DISPLAY AND RECOVERY UI. Inspect DTB display nodes (`mediatek,mtkfb` / `mediatek-drm`), add reserved framebuffer RAM + scanout device + DISP/DSI/SMI STUBs, capture PNG via QMP `screendump` in CI smoke test.
 
 | Step | Status | Evidence | Verified by |
 |------|--------|----------|-------------|
 | 1. CI HEALTH | DONE | Run 46097956246: PASS on ubuntu-latest and macos-15-intel; ci-logs branch active. | CI 46097956246 |
-| 2. PATCHED QEMU IN CI | TODO | — | — |
+| 2. PATCHED QEMU IN CI | DONE | Run 46102104887: QEMU 11.1.3 + selene patch built on ubuntu-latest & macos-15-intel; artifacts & Release `qemu-build-*` uploaded. | CI 46102104887 |
 | 3. DATA DRIVEN TARGETS AND TEST MATRIX | TODO | — | — |
 | 4. FAITHFUL eMMC (MSDC) | TODO | — | — |
 | 5. DISPLAY AND RECOVERY UI | TODO | — | — |
