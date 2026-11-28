@@ -99,6 +99,15 @@ if "bool selene;" not in txt:
     txt = txt.replace(target, target + chr(10) + "    bool selene;", 1)
     h.write_text(txt)
     print("[INFO] Added bool selene; to VirtMachineClass in include/hw/arm/virt.h")
+c = Path("hw/arm/virt.c")
+ctxt = c.read_text()
+if "selene.dispsys" not in ctxt:
+    anchor = 'create_unimplemented_device("selene.'
+    if anchor in ctxt:
+        idx = ctxt.index(anchor)
+        ctxt = ctxt[:idx] + 'create_unimplemented_device("selene.dispsys", 0x14000000, 0x30000);' + chr(10) + "        " + ctxt[idx:]
+        c.write_text(ctxt)
+        print("[INFO] Added selene.dispsys MMIO stub to hw/arm/virt.c")
 PY
 
 # Configure (aarch64-softmmu only)
