@@ -44,6 +44,11 @@ cd "qemu-${QEMU_VERSION}"
 
 echo "[INFO] Applying patch $PATCH with -p2"
 patch -p2 < "$PATCH"
+PATCH2="$ROOT/qemu/patches/0002-selene-display-stubs.patch"
+if [ -f "$PATCH2" ]; then
+  echo "[INFO] Applying patch $PATCH2 with -p2"
+  patch -p2 < "$PATCH2"
+fi
 
 echo "=== STAGE A: grep -n selene hw/arm/virt.c ==="
 if ! grep -n "selene" hw/arm/virt.c | head -n 30; then

@@ -1,0 +1,77 @@
+--- a/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:02:16.271871898 +0000
++++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:00:27.555370271 +0000
+@@ -432,6 +432,7 @@
+         const char *name;
+     } regions[] = {
+         { 0x1100b000, 0x1000, "selene.eem-fsm-stub" },
++        { 0x14000000, 0x30000, "selene.dispsys-stub" },
+         { 0x10400000, 0x92000, "selene.sspm-mmio-stub" },
+     };
+ 
+@@ -2759,6 +2760,46 @@
+                            3, 0x1800, 4, 0x1000, 5, 0x1800,
+                            6, 0x400000, 7, 0x9000, 8, 0x1000);
+     g_free(nodename);
++
++    /* Reserved framebuffer RAM + atag,videolfb handoff for mtkfb (STUB). */
++    nodename = g_strdup_printf("/reserved-memory");
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++        qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
++        qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
++        qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
++    }
++    g_free(nodename);
++
++    nodename = g_strdup_printf("/reserved-memory/reserve-memory-fb");
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++    }
++    qemu_fdt_setprop_string(fdt, nodename, "compatible",
++                            "mediatek,reserve-memory-fb");
++    qemu_fdt_setprop(fdt, nodename, "no-map", NULL, 0);
++    qemu_fdt_setprop_sized_cells(fdt, nodename, "reg",
++                                 2, 0x7f000000, 2, 0x01000000);
++    g_free(nodename);
++
++    if (fdt_path_offset(fdt, "/chosen") < 0) {
++        qemu_fdt_add_subnode(fdt, "/chosen");
++    }
++    /* /chosen/atag,videolfb (tag_videolfb, little-endian, 24 bytes) */
++    {
++        uint8_t vb[24] = { 0 };
++        vb[0] = 1080 & 0xff; vb[1] = (1080 >> 8) & 0xff;
++        vb[2] = 2400 & 0xff; vb[3] = (2400 >> 8) & 0xff;
++        vb[4] = 32 & 0xff;   vb[5] = 0;
++        vb[6] = 4320 & 0xff; vb[7] = (4320 >> 8) & 0xff;
++        vb[8] = 0x00; vb[9] = 0x00; vb[10] = 0x00; vb[11] = 0x7f;
++        vb[12] = 0x00; vb[13] = 0x00; vb[14] = 0x00; vb[15] = 0x01;
++        vb[16] = 8; vb[17] = 16;
++        vb[18] = 8; vb[19] = 8;
++        vb[20] = 8; vb[21] = 0;
++        vb[22] = 8; vb[23] = 24;
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb", vb, sizeof(vb));
++    }
+ }
+ 
+ static void virt_build_smbios(VirtMachineState *vms)
+--- a/qemu-11.1.3/hw/arm/boot.c	2026-11-28 20:00:11.975298407 +0000
++++ b/qemu-11.1.3/hw/arm/boot.c	2026-11-28 20:00:30.147382223 +0000
+@@ -509,10 +509,13 @@
+         return 0;
+     }
+ 
+-    acells = qemu_fdt_getprop_cell(fdt, "/", "#address-cells",
+-                                   NULL, &error_fatal);
+-    scells = qemu_fdt_getprop_cell(fdt, "/", "#size-cells",
+-                                   NULL, &error_fatal);
++    {
++        int _alen = 0, _slen = 0;
++        uint32_t _a = qemu_fdt_getprop_cell(fdt, "/", "#address-cells", &_alen, NULL);
++        uint32_t _s = qemu_fdt_getprop_cell(fdt, "/", "#size-cells", &_slen, NULL);
++        if (_alen > 0) { acells = _a; } else { acells = 2; fprintf(stderr, "selene: DTB missing #address-cells; defaulting to 2 (STUB)\n"); }
++        if (_slen > 0) { scells = _s; } else { scells = 2; fprintf(stderr, "selene: DTB missing #size-cells; defaulting to 2 (STUB)\n"); }
++    }
+     if (acells == 0 || scells == 0) {
+         fprintf(stderr, "dtb file invalid (#address-cells or #size-cells 0)\n");
+         goto fail;

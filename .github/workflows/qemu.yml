@@ -37,23 +37,13 @@ jobs:
           mkdir -p reports/ci
           bash scripts/build-qemu.sh --output build/qemu 2>&1 | tee reports/ci/qemu-build.txt
           test ${PIPESTATUS[0]} -eq 0
-      - name: Real start test (-M selene -S, 5s)
+      - name: Real start test (-M selene, 5s) + QMP screendump
+        env:
+          QEMU_BIN: build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64
         run: |
-          QEMU_BIN="build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64"
-          set +e
-          python3 -c "import subprocess, sys; exec('try: sys.exit(subprocess.run(sys.argv[1:], timeout=5).returncode)\nexcept subprocess.TimeoutExpired: sys.exit(124)')" "$QEMU_BIN" -M selene -display none -S -monitor none 2>&1 | tee reports/ci/qemu-start.txt
-          RC=${PIPESTATUS[0]}
-          set -e
-          echo "qemu-start exit code: $RC" | tee -a reports/ci/qemu-start.txt
-          if grep -qi "unsupported machine type" reports/ci/qemu-start.txt; then
-            echo "[FAIL] unsupported machine type: selene"
-            exit 1
-          fi
-          if [ "$RC" -ne 124 ] && [ "$RC" -ne 0 ]; then
-            echo "[FAIL] unexpected exit code $RC"
-            exit 1
-          fi
-          echo "[PASS] -M selene started cleanly"
+          mkdir -p reports/ci
+          rm -f reports/ci/screen.png /tmp/selene-qmp.sock
+          python3 scripts/qemu-smoke.py
       - name: Bundle macOS dylibs
         if: runner.os == 'macOS'
         run: |
@@ -80,8 +70,8 @@ jobs:
             git checkout --orphan ci-logs
           fi
           mkdir -p "$RUN_ID/$OS"
-          for f in "$TMP_DIR/logs"/*.txt; do
-            [ -f "$f" ] && tail -n 300 "$f" > "$RUN_ID/$OS/$(basename "$f")"
+          for f in "$TMP_DIR/logs"/*; do
+            [ -f "$f" ] && cp "$f" "$RUN_ID/$OS/$(basename "$f")"
           done
           git add "$RUN_ID/$OS" || true
           git commit -m "QEMU build logs: $RUN_ID ($OS)" || true
@@ -116,6 +106,9 @@ jobs:
             "  sudo apt-get install -y libglib2.0-0 libpixman-1-0" > /tmp/README-qemu.txt
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Patched QEMU 11.1.3 ($PATCH_HASH)" --notes "Automated QEMU 11.1.3 build with selene machine model patch."
           gh release upload "$TAG" /tmp/README-qemu.txt --clobber
+          if [ -f reports/ci/screen.png ]; then
+            gh release upload "$TAG" reports/ci/screen.png --clobber || true
+          fi
           if [ "${{ runner.os }}" = "macOS" ]; then
             tar -czf "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz" -C build/qemu-dist .
             gh release upload "$TAG" "qemu-system-aarch64-macos-intel-${PATCH_HASH}.tar.gz" --clobber
