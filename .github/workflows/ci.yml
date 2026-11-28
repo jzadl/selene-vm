@@ -210,6 +210,9 @@ jobs:
             done
             BOOTIMG=$(ls /tmp/smoke/*boot*.img | head -n 1)
             cargo run --bin selene-vm -- boot --bootimg "$BOOTIMG" --machine selene --headless --kernel-only --out-dir /tmp/smoke/out --timeout-secs 20 || true
+            if [ -S /tmp/smoke/out/qmp.sock ]; then
+              python3 scripts/qmp-screendump.py /tmp/smoke/out/qmp.sock reports/screen.png || true
+            fi
             if [ -f /tmp/smoke/out/serial.log ]; then
               python3 scripts/parse-milestones.py /tmp/smoke/out/serial.log reports/milestones.json
             else
