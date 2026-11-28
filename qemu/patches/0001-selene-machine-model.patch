@@ -609,7 +609,8 @@
 +
 +    arm_virt_compat_default_set(mc);
 +    vmc->selene = true;
-+    mc->desc = "MediaTek MT6768 (selene) prototype machine model";
++    mc->name = "selene";
+    mc->desc = "MediaTek MT6768 (selene) prototype machine model";
 +    mc->max_cpus = 8;
 +}
 +
