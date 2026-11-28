@@ -105,6 +105,12 @@ if "bool selene;" not in txt:
     print("[INFO] Added bool selene; to VirtMachineClass in include/hw/arm/virt.h")
 c = Path("hw/arm/virt.c")
 ctxt = c.read_text()
+if 'DEFINE_MACHINE("selene"' not in ctxt:
+    ctxt = ctxt.replace('type_init(selene_machine_register);', 'DEFINE_MACHINE("selene", selene_machine_register)', 1)
+    ctxt = ctxt.replace('static void selene_machine_register(void)', 'static void selene_machine_register(MachineClass *mc)', 1)
+    ctxt = ctxt.replace('    type_register_static(&selene_machine_info);', '    selene_machine_class_init(OBJECT_CLASS(mc), NULL);', 1)
+    c.write_text(ctxt)
+    print("[INFO] Registered selene via DEFINE_MACHINE in hw/arm/virt.c")
 if "selene.dispsys" not in ctxt:
     anchor = 'create_unimplemented_device("selene.'
     if anchor in ctxt:
@@ -117,22 +123,7 @@ if "selene.dispsys" not in ctxt:
             'create_unimplemented_device("selene.msdc0", 0x11230000, 0x10000);' + chr(10) + "        "
         )
         ctxt = ctxt[:idx] + stubs + ctxt[idx:]
-        if 'DEFINE_MACHINE("selene"' not in ctxt:
-            ctxt = ctxt.replace(
-                'type_init(selene_machine_register);',
-                'DEFINE_MACHINE("selene", selene_machine_register)',
-                1
-            )
-            ctxt = ctxt.replace(
-                'static void selene_machine_register(void)',
-                'static void selene_machine_register(MachineClass *mc)',
-                1
-            )
-            ctxt = ctxt.replace(
-                '    type_register_static(&selene_machine_info);',
-                '    selene_machine_class_init(OBJECT_CLASS(mc), NULL);',
-                1
-            )
+
         fdt_anchor = 'qemu_fdt_setprop_string(ms->fdt, "/chosen", "stdout-path", nodename);'
         if fdt_anchor in ctxt and "atag,videolfb" not in ctxt:
             videolfb = fdt_anchor + chr(10) + """        if (VIRT_MACHINE_GET_CLASS(vms)->selene) {
