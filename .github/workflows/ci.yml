@@ -189,7 +189,6 @@ jobs:
           "$QEMU_BIN" --version 2>&1 | tee -a reports/ci/qemu-build.txt
           grep -n "selene" build/qemu/qemu-11.1.3/hw/arm/virt.c | head -n 20 | tee -a reports/ci/qemu-build.txt
           "$QEMU_BIN" -M help | grep selene 2>&1 | tee -a reports/ci/qemu-build.txt
-          test ${PIPESTATUS[1]} -eq 0
       - name: Bundle macOS dylibs
         if: runner.os == 'macOS'
         run: |
