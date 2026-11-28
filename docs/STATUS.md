@@ -8,7 +8,7 @@
 | 2. PATCHED QEMU IN CI | DONE | Run 46102104887: QEMU 11.1.3 + selene patch built on ubuntu-latest & macos-15-intel; artifacts & Release `qemu-build-*` uploaded. | CI 46102104887 |
 | 3. DATA DRIVEN TARGETS AND TEST MATRIX | TODO | — | — |
 | 4. FAITHFUL eMMC (MSDC) | TODO | — | — |
-| 5. DISPLAY AND RECOVERY UI | TODO | — | — |
+| 5. DISPLAY AND RECOVERY UI | IN_PROGRESS | DTB `mediatek,mtkfb` + `dispsys` (`0x14000000..0x14030000`) documented in `docs/DISPLAY_RESEARCH.md`; `[display]` added to `gen-l24.toml`. | repo |
 | 6. INPUT AND USB | TODO | — | — |
 | 7. ANDROID USERSPACE | TODO | — | — |
 | 8. HALIUM, UBUNTU TOUCH, DROIDIAN | TODO | — | — |

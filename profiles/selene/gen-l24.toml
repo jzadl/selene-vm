@@ -35,3 +35,12 @@ android_sdk = "TODO(verify)"
 cpu = "cortex-a76"
 cpu_reason = "QEMU selene machine uses cortex-a76 as big-core stand-in; real DTB has A55/A75."
 adb_host_port = 5555
+
+[display]
+driver = "mediatek,mtkfb"
+width = 1080
+height = 2400
+bpp = 32
+fb_base = 2130706432
+fb_size = 16777216
+atag_videolfb = true
