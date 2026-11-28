@@ -1,0 +1,2 @@
+/Users/runner/work/_temp/aacd7e67-50d2-4ad8-8eca-8541be903569.sh: line 3: timeout: command not found
+qemu-start exit code: 127
