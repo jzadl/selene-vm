@@ -1,0 +1,8 @@
+[INFO] Applying selene machine patch
+[INFO] Cached source differs from patch; re-extracting QEMU 11.1.3
+patching file 'hw/arm/virt.c'
+1 out of 14 hunks failed--saving rejects to 'hw/arm/virt.c.rej'
+patching file 'target/arm/cpu.h'
+patching file 'target/arm/cpu.c'
+patching file 'target/arm/helper.c'
+patching file 'target/arm/tcg/op_helper.c'
