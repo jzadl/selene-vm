@@ -44,14 +44,27 @@ jobs:
           mkdir -p reports/ci
           rm -f reports/ci/screen.png /tmp/selene-qmp.sock
           python3 scripts/qemu-smoke.py
-      - name: Bundle macOS dylibs
+      - name: Bundle macOS dylibs and firmware
         if: runner.os == 'macOS'
         run: |
-          mkdir -p build/qemu-dist/libs
+          mkdir -p build/qemu-dist/libs build/qemu-dist/pc-bios
           cp build/qemu/qemu-11.1.3/build-selene/qemu-system-aarch64 build/qemu-dist/qemu-system-aarch64
           if command -v dylibbundler >/dev/null 2>&1; then
             dylibbundler -od -b -x build/qemu-dist/qemu-system-aarch64 -d build/qemu-dist/libs -p @executable_path/libs || true
           fi
+          # Ship pc-bios so the binary finds efi-virtio.rom etc. without MacPorts
+          if [ -d build/qemu/qemu-11.1.3/pc-bios ]; then
+            cp -R build/qemu/qemu-11.1.3/pc-bios/. build/qemu-dist/pc-bios/
+          elif [ -d build/qemu/qemu-11.1.3/build-selene/pc-bios ]; then
+            cp -R build/qemu/qemu-11.1.3/build-selene/pc-bios/. build/qemu-dist/pc-bios/
+          fi
+          # Wrapper that points QEMU at the bundled pc-bios
+          cat > build/qemu-dist/run-qemu.sh <<'WRAPPER'
+#!/bin/sh
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/qemu-system-aarch64" -L "$DIR/pc-bios" "$@"
+WRAPPER
+          chmod +x build/qemu-dist/run-qemu.sh
       - name: Push qemu-build logs to ci-logs
         if: always()
         run: |
@@ -100,7 +113,9 @@ jobs:
             "Patched QEMU 11.1.3 (selene machine model, patch $PATCH_HASH)" \
             "" \
             "macOS (Intel):" \
-            "  xattr -dr com.apple.quarantine qemu-system-aarch64 libs/" \
+            "  xattr -dr com.apple.quarantine qemu-system-aarch64 libs/ pc-bios/" \
+            "  Run via: ./run-qemu.sh -M selene ...   (sets -L pc-bios automatically)" \
+            "  Or pass -L ./pc-bios to qemu-system-aarch64" \
             "  Runtime packages (if not bundled): glib, pixman, dtc (brew install glib pixman dtc)" \
             "" \
             "Linux (Ubuntu/Debian):" \
