@@ -27,7 +27,7 @@
      qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
      qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
      qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
-@@ -2759,6 +2763,54 @@
+@@ -2759,6 +2763,56 @@
                             3, 0x1800, 4, 0x1000, 5, 0x1800,
                             6, 0x400000, 7, 0x9000, 8, 0x1000);
      g_free(nodename);
