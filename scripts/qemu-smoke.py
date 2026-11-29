@@ -11,7 +11,6 @@ os.makedirs(os.path.dirname(screen), exist_ok=True)
 
 proc = subprocess.Popen(
     [qemu_bin, "-M", "selene", "-display", "none", "-S",
-     "-device", "selene-fb",
      "-qmp", "unix:%s,server,nowait" % qmp_sock,
      "-monitor", "none"],
     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
