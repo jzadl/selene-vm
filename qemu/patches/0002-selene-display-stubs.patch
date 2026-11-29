@@ -27,7 +27,7 @@
      qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
      qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
      qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
-@@ -2759,6 +2763,56 @@
+@@ -2759,6 +2763,61 @@
                             3, 0x1800, 4, 0x1000, 5, 0x1800,
                             6, 0x400000, 7, 0x9000, 8, 0x1000);
      g_free(nodename);
@@ -73,12 +73,17 @@
 +        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb", vb, sizeof(vb));
 +    }
 +
-+    /* MTKFB platform device so the kernel mtkfb driver probes. */
++    /* MTKFB platform device so the kernel mtkfb driver probes.
++     * Try both uppercase and lowercase compatible strings: different MTK
++     * kernel versions use different casing in mtkfb_of_ids. */
 +    nodename = g_strdup_printf("/mtkfb");
 +    if (fdt_path_offset(fdt, nodename) < 0) {
 +        qemu_fdt_add_subnode(fdt, nodename);
 +    }
-+    qemu_fdt_setprop_string(fdt, nodename, "compatible", "mediatek,mtkfb");
++    {
++        char *compat[] = { "mediatek,MTKFB", "mediatek,mtkfb" };
++        qemu_fdt_setprop_string_array(fdt, nodename, "compatible", compat, 2);
++    }
 +    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0x14000000, 0x30000);
 +    g_free(nodename);
  }
