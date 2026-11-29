@@ -1,0 +1,3 @@
+qemu-system-aarch64: -device selene-fb: Parameter 'driver' expects a dynamic sysbus device type for the machine
+
+qemu exit code: 1
