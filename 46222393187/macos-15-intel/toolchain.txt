@@ -1,0 +1,6 @@
+=== rustc ===
+rustc 1.100.1 (20ddd0171 2026-11-25)
+=== cargo ===
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+=== os ===
+Darwin sjc20-av646-07eb1e06-3ee9-4154-862b-b86f2706fec4-7A06C90A86AA.local 24.6.0 Darwin Kernel Version 24.6.0: Tue Jul 21 20:50:07 PDT 2026; root:xnu-11417.140.69.711.44~1/RELEASE_X86_64 x86_64
