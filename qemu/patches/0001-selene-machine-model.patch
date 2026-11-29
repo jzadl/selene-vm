@@ -410,7 +410,7 @@
      if (uart == VIRT_UART0) {
          qemu_fdt_setprop_string(ms->fdt, "/chosen", "stdout-path", nodename);
          qemu_fdt_setprop_string(ms->fdt, "/aliases", "serial0", nodename);
-@@ -2355,6 +2653,112 @@
+@@ -2355,6 +2653,113 @@
  
      *fdt_size = board->fdt_size;
      return ms->fdt;
@@ -446,6 +446,7 @@
 +
 +static void selene_modify_dtb(const struct arm_boot_info *binfo, void *fdt)
 +{
++    fprintf(stderr, "selene: selene_modify_dtb running (STUB)\n");
 +    uint8_t orig_dram_info[72] = { 0 };
 +    char *nodename;
 +
