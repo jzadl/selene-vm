@@ -87,8 +87,8 @@
 +        qemu_fdt_add_subnode(fdt, nodename);
 +    }
 +    {
-+        char *compat[] = { "mediatek,MTKFB", "mediatek,mtkfb" };
-+        qemu_fdt_setprop_string_array(fdt, nodename, "compatible", compat, 2);
++        char *compat[] = { "mediatek,mtkfb" };
++        qemu_fdt_setprop_string_array(fdt, nodename, "compatible", compat, 1);
 +    }
 +    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0x14000000, 0x30000);
 +    qemu_fdt_setprop_string(fdt, nodename, "status", "okay");
