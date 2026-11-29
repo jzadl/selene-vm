@@ -362,13 +362,9 @@ impl QemuConfig {
             a.push("-trace".into());
             a.push(format!("events={}", events));
         }
-        if self.virtio_gpu {
+        if self.virtio_gpu && self.machine != "selene" {
             a.push("-device".into());
-            if self.machine == "selene" {
-                a.push("selene-fb".into());
-            } else {
-                a.push("virtio-gpu-pci".into());
-            }
+            a.push("virtio-gpu-pci".into());
         }
         a
     }
