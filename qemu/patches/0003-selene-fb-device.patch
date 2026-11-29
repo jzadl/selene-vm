@@ -1,13 +1,16 @@
 --- a/qemu-11.1.3/hw/arm/virt.c	2026-11-29 01:25:35.586017840 +0000
 +++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-29 01:25:22.965861049 +0000
-@@ -5141,3 +5141,78 @@
+@@ -5141,3 +5141,81 @@
      mc->auto_enable_numa_with_memdev = false;
  }
  DEFINE_VIRT_MACHINE(5, 0)
 +
 +
-+/* Selene framebuffer scan-out (STUB): scans out guest RAM at 0x7f000000. */
++#include "ui/console.h"
++#include "system/physmem.h"
 +#include "qom/object.h"
++
++/* Selene framebuffer scan-out (STUB): scans out guest RAM at 0x7f000000. */
 +
 +#define TYPE_SELENE_FB "selene-fb"
 +OBJECT_DECLARE_SIMPLE_TYPE(SeleneFBState, SELENE_FB)
