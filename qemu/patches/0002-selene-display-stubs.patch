@@ -54,20 +54,22 @@
 +    if (fdt_path_offset(fdt, "/chosen") < 0) {
 +        qemu_fdt_add_subnode(fdt, "/chosen");
 +    }
-+    /* /chosen/atag,videolfb (struct tag_videolfb, 24 bytes + null-terminated lcmname) */
++    /* /chosen/atag,videolfb (struct tag_videolfb: u64 fb_base, u32 islcmfound,
++     * u32 fps, u32 vram, char lcmname[]). Empty lcmname lets the kernel pick
++     * the first compiled-in LCM driver, matching LK single-driver behaviour. */
 +    {
-+        uint8_t vb[25] = { 0 };
-+        vb[0] = 1080 & 0xff; vb[1] = (1080 >> 8) & 0xff;
-+        vb[2] = 2400 & 0xff; vb[3] = (2400 >> 8) & 0xff;
-+        vb[4] = 32 & 0xff;   vb[5] = 0;
-+        vb[6] = 4320 & 0xff; vb[7] = (4320 >> 8) & 0xff;
-+        vb[8] = 0x00; vb[9] = 0x00; vb[10] = 0x00; vb[11] = 0x7f;
-+        vb[12] = 0x00; vb[13] = 0x00; vb[14] = 0x00; vb[15] = 0x01;
-+        vb[16] = 8; vb[17] = 16;
-+        vb[18] = 8; vb[19] = 8;
-+        vb[20] = 8; vb[21] = 0;
-+        vb[22] = 8; vb[23] = 24;
-+        vb[24] = 0; /* null-terminated empty lcmname */
++        uint8_t vb[24] = { 0 };
++        /* fb_base = 0x7f000000 (little-endian u64) */
++        vb[0] = 0x00; vb[1] = 0x00; vb[2] = 0x00; vb[3] = 0x7f;
++        vb[4] = 0x00; vb[5] = 0x00; vb[6] = 0x00; vb[7] = 0x00;
++        /* islcmfound = 1 (little-endian u32) */
++        vb[8] = 0x01; vb[9] = 0x00; vb[10] = 0x00; vb[11] = 0x00;
++        /* fps = 6000 (little-endian u32) */
++        vb[12] = 0x70; vb[13] = 0x17; vb[14] = 0x00; vb[15] = 0x00;
++        /* vram = 0x01000000 (little-endian u32) */
++        vb[16] = 0x00; vb[17] = 0x00; vb[18] = 0x00; vb[19] = 0x01;
++        /* lcmname = "" (null-terminated) */
++        vb[20] = 0; vb[21] = 0; vb[22] = 0; vb[23] = 0;
 +        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb", vb, sizeof(vb));
 +    }
 +
@@ -76,7 +78,7 @@
 +    if (fdt_path_offset(fdt, nodename) < 0) {
 +        qemu_fdt_add_subnode(fdt, nodename);
 +    }
-+    qemu_fdt_setprop_string(fdt, nodename, "compatible", "mediatek,MTKFB");
++    qemu_fdt_setprop_string(fdt, nodename, "compatible", "mediatek,mtkfb");
 +    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0x14000000, 0x30000);
 +    g_free(nodename);
  }
