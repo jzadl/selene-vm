@@ -69,6 +69,15 @@
 +        vb[22] = 8; vb[23] = 24;
 +        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb", vb, sizeof(vb));
 +    }
++
++    /* MTKFB platform device so the kernel mtkfb driver probes. */
++    nodename = g_strdup_printf("/mtkfb");
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++    }
++    qemu_fdt_setprop_string(fdt, nodename, "compatible", "mediatek,MTKFB");
++    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0x14000000, 0x30000);
++    g_free(nodename);
  }
  
  static void virt_build_smbios(VirtMachineState *vms)
