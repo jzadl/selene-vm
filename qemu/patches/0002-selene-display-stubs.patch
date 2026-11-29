@@ -54,9 +54,9 @@
 +    if (fdt_path_offset(fdt, "/chosen") < 0) {
 +        qemu_fdt_add_subnode(fdt, "/chosen");
 +    }
-+    /* /chosen/atag,videolfb (tag_videolfb, little-endian, 24 bytes) */
++    /* /chosen/atag,videolfb (struct tag_videolfb, 24 bytes + null-terminated lcmname) */
 +    {
-+        uint8_t vb[24] = { 0 };
++        uint8_t vb[25] = { 0 };
 +        vb[0] = 1080 & 0xff; vb[1] = (1080 >> 8) & 0xff;
 +        vb[2] = 2400 & 0xff; vb[3] = (2400 >> 8) & 0xff;
 +        vb[4] = 32 & 0xff;   vb[5] = 0;
@@ -67,6 +67,7 @@
 +        vb[18] = 8; vb[19] = 8;
 +        vb[20] = 8; vb[21] = 0;
 +        vb[22] = 8; vb[23] = 24;
++        vb[24] = 0; /* null-terminated empty lcmname */
 +        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb", vb, sizeof(vb));
 +    }
 +
