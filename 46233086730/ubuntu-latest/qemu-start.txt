@@ -1,0 +1,6 @@
+selene: selene_modify_dtb running (STUB)
+selene: /mtkfb node created, compatible=mediatek,MTKFB+mediatek,mtkfb (STUB)
+selene: /mtkfb node verified present in DTB (STUB)
+qemu-system-aarch64: terminating on signal 15 from pid 12937 (python3)
+
+qemu exit code: 0
