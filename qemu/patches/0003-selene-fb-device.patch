@@ -1,6 +1,6 @@
 --- a/qemu-11.1.3/hw/arm/virt.c	2026-11-29 01:25:35.586017840 +0000
 +++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-29 01:25:22.965861049 +0000
-@@ -5141,3 +5141,83 @@
+@@ -5141,3 +5141,85 @@
      mc->auto_enable_numa_with_memdev = false;
  }
  DEFINE_VIRT_MACHINE(5, 0)
