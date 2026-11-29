@@ -68,6 +68,7 @@
 +static void selene_fb_class_init(ObjectClass *oc, const void *data)
 +{
 +    DeviceClass *dc = DEVICE_CLASS(oc);
++    set_bit(DEVICE_CATEGORY_DISPLAY, dc->categories);
 +    dc->realize = selene_fb_realize;
 +    dc->user_creatable = true;
 +    dc->desc = "Selene framebuffer scan-out (STUB)";
@@ -75,7 +76,7 @@
 +
 +const TypeInfo selene_fb_info = {
 +    .name = TYPE_SELENE_FB,
-+    .parent = TYPE_SYS_BUS_DEVICE,
++    .parent = TYPE_DYNAMIC_SYS_BUS_DEVICE,
 +    .instance_size = sizeof(SeleneFBState),
 +    .class_init = selene_fb_class_init,
 +};
