@@ -92,3 +92,13 @@
      if (acells == 0 || scells == 0) {
          fprintf(stderr, "dtb file invalid (#address-cells or #size-cells 0)\n");
          goto fail;
+
+
+--- a/qemu-11.1.3/hw/arm/virt.c
++++ b/qemu-11.1.3/hw/arm/virt.c
+@@ -426,4 +426,6 @@ static void create_selene_stub_mmio(MemoryRegion *sysmem,
+                                     VirtMachineState *vms)
+ {
++    extern void selene_fb_register(void);
++    selene_fb_register();
+     struct {
