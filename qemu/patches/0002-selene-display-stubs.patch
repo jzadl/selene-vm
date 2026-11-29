@@ -27,7 +27,7 @@
      qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
      qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
      qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
-@@ -2759,6 +2763,76 @@
+@@ -2759,6 +2763,70 @@
                             3, 0x1800, 4, 0x1000, 5, 0x1800,
                             6, 0x400000, 7, 0x9000, 8, 0x1000);
      g_free(nodename);
@@ -76,13 +76,7 @@
 +    /* MTKFB platform device so the kernel mtkfb driver probes.
 +     * Try both uppercase and lowercase compatible strings: different MTK
 +     * kernel versions use different casing in mtkfb_of_ids. */
-+    /* Ensure /soc exists (QEMU virt creates it, but guard anyway). */
-+    if (fdt_path_offset(fdt, "/soc") < 0) {
-+        qemu_fdt_add_subnode(fdt, "/soc");
-+        qemu_fdt_setprop_cells(fdt, "/soc", "#address-cells", 2);
-+        qemu_fdt_setprop_cells(fdt, "/soc", "#size-cells", 2);
-+    }
-+    nodename = g_strdup_printf("/soc/mtkfb");
++    nodename = g_strdup_printf("/mtkfb@0");
 +    if (fdt_path_offset(fdt, nodename) < 0) {
 +        qemu_fdt_add_subnode(fdt, nodename);
 +    }
@@ -90,15 +84,15 @@
 +        char *compat[] = { "mediatek,mtkfb" };
 +        qemu_fdt_setprop_string_array(fdt, nodename, "compatible", compat, 1);
 +    }
-+    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0x14000000, 0x30000);
++    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0);
 +    qemu_fdt_setprop_string(fdt, nodename, "status", "okay");
-+    fprintf(stderr, "selene: /soc/mtkfb node created, compatible=%s (STUB)\n",
++    fprintf(stderr, "selene: /mtkfb@0 node created, compatible=%s (STUB)\n",
 +            "mediatek,MTKFB+mediatek,mtkfb");
 +    /* Verify node exists in DTB */
-+    if (fdt_path_offset(fdt, "/soc/mtkfb") >= 0) {
-+        fprintf(stderr, "selene: /soc/mtkfb node verified present in DTB (STUB)\n");
++    if (fdt_path_offset(fdt, "/mtkfb@0") >= 0) {
++        fprintf(stderr, "selene: /mtkfb@0 node verified present in DTB (STUB)\n");
 +    } else {
-+        fprintf(stderr, "selene: ERROR /soc/mtkfb node NOT found in DTB!\n");
++        fprintf(stderr, "selene: ERROR /mtkfb@0 node NOT found in DTB!\n");
 +    }
 +    g_free(nodename);
  }
