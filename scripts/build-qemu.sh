@@ -49,6 +49,11 @@ if [ -f "$PATCH2" ]; then
   echo "[INFO] Applying patch $PATCH2 with -p2"
   patch -p2 < "$PATCH2"
 fi
+PATCH3="$ROOT/qemu/patches/0003-selene-fb-device.patch"
+if [ -f "$PATCH3" ]; then
+  echo "[INFO] Applying patch $PATCH3 with -p2"
+  patch -p2 < "$PATCH3"
+fi
 
 echo "=== STAGE A: grep -n selene hw/arm/virt.c ==="
 if ! grep -n "selene" hw/arm/virt.c | head -n 30; then

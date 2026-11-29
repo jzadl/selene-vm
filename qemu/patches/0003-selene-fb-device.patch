@@ -1,0 +1,81 @@
+--- a/qemu-11.1.3/hw/arm/virt.c	2026-11-29 01:25:35.586017840 +0000
++++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-29 01:25:22.965861049 +0000
+@@ -5141,3 +5141,78 @@
+     mc->auto_enable_numa_with_memdev = false;
+ }
+ DEFINE_VIRT_MACHINE(5, 0)
++
++
++/* Selene framebuffer scan-out (STUB): scans out guest RAM at 0x7f000000. */
++#include "qom/object.h"
++
++#define TYPE_SELENE_FB "selene-fb"
++OBJECT_DECLARE_SIMPLE_TYPE(SeleneFBState, SELENE_FB)
++
++typedef struct SeleneFBState {
++    SysBusDevice parent;
++    QemuConsole *con;
++    DisplaySurface *ds;
++    uint32_t width, height;
++} SeleneFBState;
++
++static void selene_fb_gfx_update(void *opaque)
++{
++    SeleneFBState *s = opaque;
++    if (s->ds) {
++        qemu_console_update_full(s->con);
++    }
++}
++
++static const GraphicHwOps selene_fb_ops = {
++    .gfx_update = selene_fb_gfx_update,
++};
++
++static void selene_fb_realize(DeviceState *dev, Error **errp)
++{
++    SeleneFBState *s = SELENE_FB(dev);
++    s->width = 1080;
++    s->height = 2400;
++    hwaddr addr = 0x7f000000;
++    hwaddr size = (hwaddr)s->width * s->height * 4;
++    hwaddr mapsize = size;
++    void *data = physical_memory_map(addr, &mapsize, false);
++    if (!data || mapsize != size) {
++        if (data) {
++            physical_memory_unmap(data, mapsize, 0, 0);
++        }
++        error_setg(errp, "selene-fb: could not map framebuffer at 0x%lx", (unsigned long)addr);
++        return;
++    }
++    for (uint32_t y = 0; y < s->height; y++) {
++        for (uint32_t x = 0; x < s->width; x++) {
++            uint32_t *pp = (uint32_t *)data + y * s->width + x;
++            *pp = 0xff000000 | ((x * 255 / s->width) << 16) | ((y * 255 / s->height) << 8) | 0x80;
++        }
++    }
++    pixman_format_code_t format = PIXMAN_x8r8g8b8;
++    s->ds = qemu_create_displaysurface_from(s->width, s->height, format,
++                                            s->width * 4, data);
++    s->con = graphic_console_init(dev, 0, &selene_fb_ops, s);
++    qemu_console_set_surface(s->con, s->ds);
++}
++
++static void selene_fb_class_init(ObjectClass *oc, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(oc);
++    dc->realize = selene_fb_realize;
++    dc->desc = "Selene framebuffer scan-out (STUB)";
++}
++
++static const TypeInfo selene_fb_info = {
++    .name = TYPE_SELENE_FB,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(SeleneFBState),
++    .class_init = selene_fb_class_init,
++};
++
++static void selene_fb_register(void)
++{
++    type_register_static(&selene_fb_info);
++}
++type_init(selene_fb_register)

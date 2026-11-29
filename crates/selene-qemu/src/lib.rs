@@ -365,7 +365,7 @@ impl QemuConfig {
         if self.virtio_gpu {
             a.push("-device".into());
             if self.machine == "selene" {
-                a.push("ramfb".into());
+                a.push("selene-fb".into());
             } else {
                 a.push("virtio-gpu-pci".into());
             }
