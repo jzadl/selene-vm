@@ -27,7 +27,7 @@
      qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
      qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
      qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
-@@ -2759,6 +2763,71 @@
+@@ -2759,6 +2763,68 @@
                             3, 0x1800, 4, 0x1000, 5, 0x1800,
                             6, 0x400000, 7, 0x9000, 8, 0x1000);
      g_free(nodename);
@@ -81,14 +81,11 @@
 +        qemu_fdt_add_subnode(fdt, nodename);
 +    }
 +    {
-+        char *compat[] = { "mediatek,mtkfb" };
-+        qemu_fdt_setprop_string_array(fdt, nodename, "compatible", compat, 1);
++        char *compat[] = { "mediatek,MTKFB", "mediatek,mtkfb" };
++        qemu_fdt_setprop_string_array(fdt, nodename, "compatible", compat, 2);
 +    }
-+    qemu_fdt_setprop_cells(fdt, nodename, "reg", 0, 0);
-+    qemu_fdt_setprop_string(fdt, nodename, "device_type", "mtkfb");
 +    qemu_fdt_setprop_string(fdt, nodename, "status", "okay");
-+    fprintf(stderr, "selene: /mtkfb@0 node created, compatible=%s (STUB)\n",
-+            "mediatek,MTKFB+mediatek,mtkfb");
++    fprintf(stderr, "selene: /mtkfb@0 node created, compatible=mediatek,MTKFB+mediatek,mtkfb (STUB)\n");
 +    /* Verify node exists in DTB */
 +    if (fdt_path_offset(fdt, "/mtkfb@0") >= 0) {
 +        fprintf(stderr, "selene: /mtkfb@0 node verified present in DTB (STUB)\n");
