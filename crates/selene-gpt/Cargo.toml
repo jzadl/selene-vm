@@ -1,0 +1,20 @@
+[package]
+name = "selene-gpt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+selene-profile = { path = "../selene-profile" }
+anyhow.workspace = true
+serde.workspace = true
+crc32fast.workspace = true
+hex.workspace = true
+sha2.workspace = true
+byteorder.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

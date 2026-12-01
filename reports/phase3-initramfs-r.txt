@@ -1,0 +1,9 @@
+# selene-vm CLI report: phase3-initramfs-r
+# command: selene-vm phase3 initramfs --generation r --out /tmp/tmp.VRT0xOAWId/phase3-shim-r.cpio
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:39Z
+
+generation r (explicit --generation)
+detection: explicit; no closest match was chosen
+[STUB] generation r: wrote 4 initramfs shim entries to /tmp/tmp.VRT0xOAWId/phase3-shim-r.cpio (newc CPIO, not a stock ramdisk)
+tradeoffs: virtio-blk exposes one block device; the real MT6768 has eMMC user area plus BOOT1/BOOT2 and UFS-like aliases that are not modelled. | by-name symlinks are created from GPT labels; a stock MediaTek fstab that refers to /dev/block/platform/bootdevice/by-name still needs a bind mount or initrc override. | A/B suffix aliases follow the active slot from the profile; real bootloader slot arbitration is not emulated.

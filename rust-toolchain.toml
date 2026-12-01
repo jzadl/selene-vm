@@ -1,0 +1,5 @@
+# Stable Rust only. No nightly features are used anywhere in this workspace.
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

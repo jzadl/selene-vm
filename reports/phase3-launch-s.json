@@ -1,0 +1,104 @@
+{
+  "status": "SKIP",
+  "generation": "s",
+  "argv": [],
+  "config": {
+    "generation": "s",
+    "machine": "virt",
+    "cpu": "cortex-a76",
+    "cpu_reason": "DTB reports arm,cortex-a55 little cores and arm,cortex-a75 big cores; QEMU virt supports cortex-a76 as the closest big-core model, not an A75/ A55 big.LITTLE reproduction.",
+    "smp": 8,
+    "memory_mb": 2048,
+    "kernel": "TODO(verify)",
+    "initrd": "TODO(verify)",
+    "dtb": "/tmp/selene-qemu-s/qemu.dtb",
+    "disk": "/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img",
+    "append": "console=ttyAMA0 earlycon=pl011,0x9000000 androidboot.slot_suffix=_a ",
+    "serial_log": "/tmp/selene-qemu-s/serial.log",
+    "qmp_socket": "/tmp/selene-qemu-s/qmp.sock",
+    "adb_host_port": 5555,
+    "adb_guest_port": 5555,
+    "headless": true,
+    "no_kvm": false,
+    "gdb": false,
+    "trace": null,
+    "selinux": "permissive",
+    "virtio_gpu": false,
+    "fidelity": "STUB",
+    "provenance": "FIRMWARE:s + DERIVED(QEMU virt)"
+  },
+  "boot_stages": [
+    "direct_kernel"
+  ],
+  "missing_tools": [
+    "qemu-system-aarch64",
+    "fastboot",
+    "adb"
+  ],
+  "missing_files": [
+    "system.img or GSI system.img",
+    "virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)"
+  ],
+  "report": {
+    "generation": "s",
+    "status": "SKIP",
+    "fidelity": "UNSUPPORTED",
+    "provenance": "TODO(verify)",
+    "timeline": [
+      {
+        "name": "kernel started",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "first init",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "mounts done",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "zygote",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "boot completed",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      },
+      {
+        "name": "first fatal",
+        "reached": false,
+        "evidence": "NOT_REACHED"
+      }
+    ],
+    "last_50_relevant_log_lines": [],
+    "failure_class": "skip",
+    "failure_detail": "SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing inputs [system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)]",
+    "avc_denials": [],
+    "missing_tools": [
+      "qemu-system-aarch64",
+      "fastboot",
+      "adb"
+    ],
+    "missing_files": [
+      "system.img or GSI system.img",
+      "virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)"
+    ],
+    "notes": [
+      "SKIP is not PASS: no kernel was started, no init log was printed, and no ADB property was read",
+      "SKIP: missing host tools [qemu-system-aarch64, fastboot, adb]; missing inputs [system.img or GSI system.img, virtual GPT disk (/home/runner/work/selene-vm/selene-vm/crates/selene-vm/../../disk.base.img)]"
+    ]
+  },
+  "notes": [
+    "Fidelity ladder: payload bytes EXACT; QEMU virt/DT replacements FAITHFUL/SPEC; initramfs and service overrides STUB; virtio-gpu UNSUPPORTED until explicitly enabled",
+    "KVM is used only on aarch64 hosts; all other hosts use TCG",
+    "serial.log path is passed to QEMU; live tail and pstore/ramoops extraction are from that log",
+    "virtio-net user-mode networking forwards the ADB port; if adbd never starts the boot report says ADB_UNREACHABLE",
+    "STUB initramfs shim written to /tmp/selene-qemu-s/initramfs-shim.cpio (4 entries)"
+  ]
+}

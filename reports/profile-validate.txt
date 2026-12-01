@@ -1,0 +1,13 @@
+# selene-vm CLI report: profile-validate
+# command: selene-vm profile-validate --profile /home/runner/work/selene-vm/selene-vm/selene.toml
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:32Z
+
+[PASS] profile format version is supported
+[PASS] 61 unique partitions, total user-area sizes sum to 0x1d22700000
+[PASS] asymmetric tee_a=0x600000 / tee_b=0x500000 preserved
+[PASS] asymmetric logo_a=0x800000 / logo_b=0x880000 preserved
+[PASS] getvar table has 204 ordered entries
+[WARN] USB IDs are UNSUPPORTED/TODO(verify): no repo DTS and no descriptor dump
+[WARN] memory map is UNSUPPORTED/TODO(verify): supply a selene DTS to selene-dt-to-toml
+[WARN] boot image header version is TODO(verify): supply boot.img

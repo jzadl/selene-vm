@@ -1,0 +1,17 @@
+[package]
+name = "selene-bootimg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+hex.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+sha2.workspace = true
+byteorder.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

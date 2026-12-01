@@ -1,0 +1,46 @@
+# Generation L24 overlay (LineageOS 24, local-only).
+# `l24` is a label only, not an Android version. Values are TODO(verify)
+# until a real LineageOS 24 boot.img is supplied locally.
+key = "l24"
+label = "Lineage24"
+vendor_era = "LineageOS 24 era vendor"
+fidelity = "TODO(verify)"
+provenance = "FIRMWARE:l24 (local, TODO(verify))"
+
+[detection]
+# TODO(verify): fill from real boot.img header when available.
+os_version_major = 0
+os_version_minor = 0
+os_version_patch = 0
+os_patch_level = "TODO(verify)"
+android_version = "TODO(verify)"
+miui_version = "TODO(verify)"
+build_fingerprint_contains = "TODO(verify)"
+cmdline_contains = "TODO(verify)"
+header_version = 0
+
+[detected]
+android_version = "TODO(verify)"
+android_version_provenance = "FIRMWARE:l24 (TODO(verify))"
+miui_version = "TODO(verify)"
+miui_version_provenance = "FIRMWARE:l24 (TODO(verify))"
+os_patch_level = "TODO(verify)"
+os_patch_level_provenance = "FIRMWARE:l24 (TODO(verify))"
+build_fingerprint = "TODO(verify)"
+build_fingerprint_provenance = "FIRMWARE:l24 (TODO(verify))"
+android_release_string = "TODO(verify)"
+android_sdk = "TODO(verify)"
+
+[qemu]
+cpu = "cortex-a76"
+cpu_reason = "QEMU selene machine uses cortex-a76 as big-core stand-in; real DTB has A55/A75."
+adb_host_port = 5555
+
+[display]
+driver = "mediatek,mtkfb"
+width = 1080
+height = 2400
+bpp = 32
+fb_base = 2130706432
+fb_size = 16777216
+atag_videolfb = true

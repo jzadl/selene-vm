@@ -1,0 +1,15 @@
+# selene-vm CLI report: phase3-generations
+# command: selene-vm phase3 generations
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:39Z
+
+vendor-generation axis: s, r
+manifest: profiles/selene/generations.toml
+firmware manifest: /home/runner/work/selene-vm/selene-vm/firmware/MANIFEST.toml
+generation s label=SVendor era=MIUI 13/14 era vendor status=REAL overlay=profiles/selene/gen-s.toml
+  firmware: firmware/s/14.0.7.0.TKUMIXM_boot.img
+  missing: system.img or GSI system.img, qemu-system-aarch64, dtc
+generation r label=RVendor era=MIUI 12 era vendor status=PARTIAL_SKIP overlay=profiles/selene/gen-r.toml
+  firmware: firmware/r/12.5.12.0.RKUCNXM_boot.img
+  missing: vendor_boot.img if any, vbmeta, super/lpdump output, system.img or GSI system.img, qemu-system-aarch64, dtc
+Adding a key needs only a new overlay TOML and a manifest entry; zero Rust code changes.

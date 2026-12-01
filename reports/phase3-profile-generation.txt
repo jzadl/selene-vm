@@ -1,0 +1,16 @@
+# Phase 3 generated per-generation profiles
+
+base: /home/runner/work/selene-vm/selene-vm/selene.toml
+manifest: /home/runner/work/selene-vm/selene-vm/profiles/selene/generations.toml
+
+generation s: profiles/selene/selene-s.toml
+  overlay: profiles/selene/gen-s.toml
+  patches: profiles/selene/dt-s.toml
+  firmware: firmware/s/14.0.7.0.TKUMIXM_boot.img
+  status: REAL
+
+generation r: profiles/selene/selene-r.toml
+  overlay: profiles/selene/gen-r.toml
+  patches: profiles/selene/dt-r.toml
+  firmware: firmware/r/12.5.12.0.RKUCNXM_boot.img
+  status: PARTIAL_SKIP

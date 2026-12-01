@@ -1,0 +1,13 @@
+# selene-vm CLI report: phase3-bootimg-validate-s
+# command: selene-vm bootimg validate /home/runner/work/selene-vm/selene-vm/firmware/s/14.0.7.0.TKUMIXM_boot.img --generation s
+# exit_code: 0
+# generated_utc: 2026-11-27T03:43:40Z
+
+generation s (explicit --generation)
+detection: explicit; no closest match was chosen
+[PASS] image fits in boot partition 0x4000000
+[PASS] page_size 0x800 is sane
+[PASS] header_version 2 matches the profile
+[PASS] ramdisk compression detected: gzip
+[PASS] 1 DTB(s) found
+[WARN] expected androidboot.* cmdline keys are TODO(verify) in the profile; none checked

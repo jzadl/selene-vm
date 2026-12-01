@@ -13,3 +13,4 @@ reports/vendor-s/ramdisk.cpio.gz
 # Local build scratch
 build/
 .qemu/
+.DS_Store
