@@ -1,0 +1,176 @@
+--- a/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:02:16.271871898 +0000
++++ b/qemu-11.1.3/hw/arm/virt.c	2026-11-28 20:26:40.840615764 +0000
+@@ -29,6 +29,7 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#include <libfdt.h>
+ #include "qemu/datadir.h"
+ #include "qemu/units.h"
+ #include "qemu/option.h"
+@@ -432,6 +433,15 @@
+         const char *name;
+     } regions[] = {
+         { 0x1100b000, 0x1000, "selene.eem-fsm-stub" },
++        /*
++         * STUB: inert zero-filled RAM covering the MT6768 display MMIO
++         * block; addresses from the real device DTB (reports/s-dtb.dts
++         * lines 3168-3222, 3314-3390): mmsys_config@14000000,
++         * disp_mutex0@14001000, smi_common@14002000, smi_larb0@14003000,
++         * disp blocks through dsi0@14014000, mm_mutex@14016000.
++         * Not an emulation of any of those peripherals.
++         */
++        { 0x14000000, 0x30000, "selene.dispsys-stub" },
+         { 0x10400000, 0x92000, "selene.sspm-mmio-stub" },
+     };
+ 
+@@ -2707,7 +2710,9 @@
+      * The SSPM registers themselves are an explicit zero-filled STUB.
+      */
+     nodename = g_strdup_printf("/reserved-memory");
+-    qemu_fdt_add_subnode(fdt, nodename);
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++    }
+     qemu_fdt_setprop_cells(fdt, nodename, "#address-cells", 2);
+     qemu_fdt_setprop_cells(fdt, nodename, "#size-cells", 2);
+     qemu_fdt_setprop(fdt, nodename, "ranges", NULL, 0);
+@@ -2759,6 +2764,92 @@
+                            3, 0x1800, 4, 0x1000, 5, 0x1800,
+                            6, 0x400000, 7, 0x9000, 8, 0x1000);
+     g_free(nodename);
++
++    /*
++     * MTKFB platform device, faithful to the real device DTB decompiled
++     * from the actual 14.0.7.0.TKUMIXM boot.img (reports/s-dtb.dts:3356,
++     * re-decompiled from vendor-firmware/images/boot.img as
++     * reports/vendor-s/s-vendor.dts): /mtkfb@0, compatible
++     * "mediatek,mtkfb", no reg/interrupts/status properties.
++     * The uppercase string "mediatek,MTKFB" is verified present in the
++     * actual kernel binary (reports/vendor-s/kernel.bin strings).
++     */
++    nodename = g_strdup_printf("/mtkfb@0");
++    if (fdt_path_offset(fdt, nodename) < 0) {
++        qemu_fdt_add_subnode(fdt, nodename);
++    }
++    {
++        char *compat[] = { "mediatek,mtkfb", "mediatek,MTKFB" };
++        qemu_fdt_setprop_string_array(fdt, nodename, "compatible",
++                                      compat, ARRAY_SIZE(compat));
++    }
++    g_free(nodename);
++    if (fdt_path_offset(fdt, "/mtkfb@0") >= 0) {
++        fprintf(stderr, "selene: /mtkfb@0 in guest DTB (STUB; sources: "
++                "reports/vendor-s/s-vendor.dts, kernel.bin strings)\n");
++    } else {
++        fprintf(stderr, "selene: ERROR /mtkfb@0 NOT found in guest DTB\n");
++    }
++    /*
++     * /chosen atag,videolfb handoff for mtkfb (STUB): replicates the
++     * split-property mechanism the real firmware uses.  Every value is
++     * sourced from real firmware artifacts, none fabricated:
++     *  - Property names: verified in the actual kernel binary
++     *    (reports/vendor-s/kernel.bin strings: atag,videolfb,
++     *    atag,videolfb-fb_base_h/-fb_base_l/-islcmfound/-islcm_inited/
++     *    -fps/-vramSize/-lcmname) and in vendor-firmware/images/lk.img.
++     *    Values are big-endian DT cells, read by the kernel with
++     *    of_read_number (kernel mtkfb.c __parse_tag_videolfb_extra).
++     *  - islcmfound=1, islcm_inited=0, fps=6000 (0x1770),
++     *    vramSize=0x17e8000: shipped defaults in the firmware's own
++     *    dtbo.img, fragment@4 (reports/vendor-s/s-vendor-dtbo.dts:230-236).
++     *  - lcmname: real selene LK panel driver name taken from lk.img
++     *    (dsi_panel_k19a_36_02_0a_dsc_vdo_lcm_drv, lk.img:0x968b0),
++     *    which is also compiled into the actual kernel (kernel.bin
++     *    strings).  STUB choice among the three names LK carries
++     *    (k19a_36_02_0a, k19a_43_02_0b, k19s_36_03_0c): the dtbo's baked
++     *    default name belongs to another MT6768 variant and is absent
++     *    from this kernel binary.
++     *  - fb_base: QEMU-side STUB placement 0x7f000000, backed by the
++     *    selene.fb RAM region (create_selene_stub_mmio).  On real
++     *    hardware LK rewrites fb_base_h/l at runtime; here the value is
++     *    the QEMU placement the scan-out device reads.
++     *  islcmfound=1 is an explicit STUB claim that the bootloader found
++     *  a panel; QEMU has no real panel.  islcm_inited=0 (the firmware
++     *  default) makes the guest kernel run its own DSI init against the
++     *  dispsys MMIO stubs, which surfaces real diagnostics.
++     */
++    if (fdt_path_offset(fdt, "/chosen") < 0) {
++        qemu_fdt_add_subnode(fdt, "/chosen");
++    }
++    {
++        /* Big-endian DT cells (kernel reads via of_read_number). */
++        const uint8_t fb_base_h[4] = { 0x00, 0x00, 0x00, 0x00 }; /* 0 */
++        const uint8_t fb_base_l[4] = { 0x7f, 0x00, 0x00, 0x00 }; /* 0x7f000000 */
++        const uint8_t islcmfound[4] = { 0x00, 0x00, 0x00, 0x01 }; /* 1 */
++        const uint8_t islcm_inited[4] = { 0x00, 0x00, 0x00, 0x00 }; /* 0 */
++        const uint8_t fps[4] = { 0x00, 0x00, 0x17, 0x70 };  /* 6000 */
++        const uint8_t vram_size[4] =
++            { 0x01, 0x7e, 0x80, 0x00 }; /* 0x17e8000 */
++
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb-fb_base_h",
++                         fb_base_h, sizeof(fb_base_h));
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb-fb_base_l",
++                         fb_base_l, sizeof(fb_base_l));
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb-islcmfound",
++                         islcmfound, sizeof(islcmfound));
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb-islcm_inited",
++                         islcm_inited, sizeof(islcm_inited));
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb-fps",
++                         fps, sizeof(fps));
++        qemu_fdt_setprop(fdt, "/chosen", "atag,videolfb-vramSize",
++                         vram_size, sizeof(vram_size));
++        qemu_fdt_setprop_string(fdt, "/chosen", "atag,videolfb-lcmname",
++                                "dsi_panel_k19a_36_02_0a_dsc_vdo_lcm_drv");
++    }
++    fprintf(stderr, "selene: atag,videolfb handoff emitted (STUB; values "
++            "sourced from vendor-firmware dtbo.img fragment@4, lk.img, "
++            "kernel.bin strings)\n");
+ }
+ 
+ static void virt_build_smbios(VirtMachineState *vms)
+--- a/qemu-11.1.3/hw/arm/boot.c	2026-11-28 20:00:11.975298407 +0000
++++ b/qemu-11.1.3/hw/arm/boot.c	2026-11-28 20:00:30.147382223 +0000
+@@ -509,10 +509,13 @@
+         return 0;
+     }
+ 
+-    acells = qemu_fdt_getprop_cell(fdt, "/", "#address-cells",
+-                                   NULL, &error_fatal);
+-    scells = qemu_fdt_getprop_cell(fdt, "/", "#size-cells",
+-                                   NULL, &error_fatal);
++    {
++        int _alen = 0, _slen = 0;
++        uint32_t _a = qemu_fdt_getprop_cell(fdt, "/", "#address-cells", &_alen, NULL);
++        uint32_t _s = qemu_fdt_getprop_cell(fdt, "/", "#size-cells", &_slen, NULL);
++        if (_alen > 0) { acells = _a; } else { acells = 2; fprintf(stderr, "selene: DTB missing #address-cells; defaulting to 2 (STUB)\n"); }
++        if (_slen > 0) { scells = _s; } else { scells = 2; fprintf(stderr, "selene: DTB missing #size-cells; defaulting to 2 (STUB)\n"); }
++    }
+     if (acells == 0 || scells == 0) {
+         fprintf(stderr, "dtb file invalid (#address-cells or #size-cells 0)\n");
+         goto fail;
+
+
+--- a/qemu-11.1.3/hw/arm/virt.c
++++ b/qemu-11.1.3/hw/arm/virt.c
+@@ -426,3 +426,21 @@ static void create_selene_stub_mmio(MemoryRegion *sysmem,
+                                     VirtMachineState *vms)
+ {
++    extern void selene_fb_register(void);
++    selene_fb_register();
++    /*
++     * STUB: back the QEMU-side framebuffer scan-out RAM at 0x7f000000.
++     * Size 0x17e8000 is the real firmware's atag,videolfb-vramSize
++     * (vendor-firmware/images/dtbo.img fragment@4,
++     * reports/vendor-s/s-vendor-dtbo.dts:235); it bounds the guest
++     * framebuffer allocation.  Panel geometry 1080x2400 is sourced from
++     * the same firmware: dtbo.img tpd-resolution = <0x438 0x960>
++     * (= <1080 2400>) and the boot-logo payload in logo.bin, which
++     * decompresses to exactly 1080*2400*4 BGRA bytes (2,592,000 px).
++     */
++    MemoryRegion *selene_fb_mr = g_new(MemoryRegion, 1);
++    memory_region_init_ram(selene_fb_mr, NULL, "selene.fb",
++                          (size_t)0x17e8000, &error_fatal);
++    memory_region_add_subregion(sysmem, 0x7f000000, selene_fb_mr);
++    DeviceState *selene_fb_dev = qdev_new("selene-fb");
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(selene_fb_dev), &error_fatal);
+     struct {

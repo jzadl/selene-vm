@@ -1,0 +1,15 @@
+# Vendor firmware ROMs are user-supplied artifacts (multi-GB); inspected copies
+# stay out of the repository.  See docs/DISPLAY_RESEARCH.md for the inspection
+# reports that ARE committed.
+vendor-firmware/
+
+# Heavy generated artifacts from firmware inspection (regenerable; the cited
+# evidence lives in reports/vendor-s/kernel-strings-evidence.txt)
+reports/vendor-s/kernel.bin
+reports/vendor-s/kernel.gz
+reports/vendor-s/ramdisk.cpio
+reports/vendor-s/ramdisk.cpio.gz
+
+# Local build scratch
+build/
+.qemu/
