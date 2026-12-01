@@ -1,0 +1,7 @@
+selene-fb: STUB scanout of QEMU fb RAM at 0x7f000000; initial content is a QEMU test pattern, not guest output
+selene: selene_modify_dtb running (STUB)
+selene: /mtkfb@0 in guest DTB (STUB; sources: reports/vendor-s/s-vendor.dts, kernel.bin strings)
+selene: atag,videolfb handoff emitted (STUB; values sourced from vendor-firmware dtbo.img fragment@4, lk.img, kernel.bin strings)
+qemu-system-aarch64: terminating on signal 15 from pid 21064 (<unknown process>)
+
+qemu exit code: 0
